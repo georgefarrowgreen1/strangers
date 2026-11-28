@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/archive-old-postage-test"
-EXPECTED = "bb42fc301c1eaf90d8f403c4e2e899c2b69452f1"
-PRIOR = "38951ce3e9b5d419c4212559e7aeec5890ff501a"
+BRANCH = "release/guided-royal-mail-dispatch"
+EXPECTED = "8e7c111e9bae5e620e5bcec24294f44c95308fba"
+PRIOR = "f16ae613522b805a490099b2cb84d833c8bed2cc"
 TIMED_OUT_TEST_RUN = None
-TITLE = "Archive a historical wholesale test postage request"
+TITLE = "Guide wholesale packing and dispatch through the first Royal Mail scan"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

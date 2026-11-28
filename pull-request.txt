@@ -1,5 +1,5 @@
-Archive the historical test request in the Royal Mail dispatch queue, delivery issues and outstanding label lists. The original order and postage reservation stay available in order history. Existing bookings keep their duplicate-purchase protection.
+Unify wholesale dispatch in Staff and Admin. Operators can check customer instructions, pack and weigh a delivery, review postage, and print a label in one guided journey. Done returns to the To prepare queue for the next parcel while the labelled parcel awaits the daily collection. A matched physical Royal Mail scan completes dispatch once every box is in carrier custody.
 
-The migration checks the reference digest, request time, operation and carrier evidence. A later confirmed booking is visible through the usual shipping screens. Focused coverage includes migration safety, queue counts, archive visibility on desktop and mobile, and stale browser requests.
+Refine the layout and actions for desktop and mobile and make progress, queue filters, address review and split-box allocation easier to use with a keyboard. Preserve financial and duplicate-postage safeguards and reuse confirmed bookings for reprints.
 
-The phone tracking-link check waits for the order sheet to finish opening before measuring its 44-pixel tap target.
+Migration 62 adds scan evidence and a dedicated dispatch queue index while retaining the previous queue index for rolling releases. Verified with sample orders and simulated carrier responses. The account menu and archived-postage retry changes remain outside this release.
