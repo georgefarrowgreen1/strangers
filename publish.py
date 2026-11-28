@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/guided-royal-mail-dispatch"
-EXPECTED = "3700c15e755b842bb0d3191a6e08d844a60919b4"
-PRIOR = "8e7c111e9bae5e620e5bcec24294f44c95308fba"
+EXPECTED = "3f12ee62aa7ec3a593b1540fd4401a9756810ebb"
+PRIOR = "3700c15e755b842bb0d3191a6e08d844a60919b4"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Guide wholesale packing and dispatch through the first Royal Mail scan"
 DRAFT_ONLY = False
