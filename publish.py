@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feature/wholesale-delivery-improvements"
-EXPECTED = "ffc5fab35bdd611c3c6e6fe8b66450ed7f4b5a23"
-PRIOR = "491896fbc22df926e55dc92e2b668fb5b0656505"
+BRANCH = "fix/archive-old-postage-test"
+EXPECTED = "38951ce3e9b5d419c4212559e7aeec5890ff501a"
+PRIOR = "4c33a1d3622083d42f676ed09b6a05fe94ae1c02"
 TIMED_OUT_TEST_RUN = None
-TITLE = "Review wholesale postage, manage delivery issues and track multi-box orders"
+TITLE = "Archive a historical wholesale test postage request"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
