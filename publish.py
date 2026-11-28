@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feature/wholesale-delivery-improvements"
-EXPECTED = "491896fbc22df926e55dc92e2b668fb5b0656505"
-PRIOR = "bebefc99cf18c55c18ac5e1bb3fcb26decf5eff5"
+EXPECTED = "ffc5fab35bdd611c3c6e6fe8b66450ed7f4b5a23"
+PRIOR = "491896fbc22df926e55dc92e2b668fb5b0656505"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Review wholesale postage, manage delivery issues and track multi-box orders"
 DRAFT_ONLY = False
