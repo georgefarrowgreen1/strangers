@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/consumer-footer-and-orders"
-EXPECTED = "46a4715bed4cdaf7bb0efdc5f68b09621e749fd4"
-PRIOR = "40c608c528aeba8b8b48a659bfe954010f2ad52e"
+EXPECTED = "aa99f01df098127131dc6ab5682abd081af98976"
+PRIOR = "46a4715bed4cdaf7bb0efdc5f68b09621e749fd4"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Refine the consumer preview footer, branding and order history"
 DRAFT_ONLY = False

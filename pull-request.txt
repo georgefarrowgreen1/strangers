@@ -2,4 +2,4 @@ Use the pentagon mark in the storefront header and the new inset footer. Simplif
 
 Refine the account greeting and order cards. Put tracking first, keep the order status and total readable on small screens, and switch to a vertical delivery timeline on narrow cards.
 
-This release contains consumer storefront changes only.
+Verify the editor restores the new pentagon when a logo edit is undone.
