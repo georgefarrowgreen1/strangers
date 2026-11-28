@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/guided-royal-mail-dispatch"
-EXPECTED = "3f12ee62aa7ec3a593b1540fd4401a9756810ebb"
-PRIOR = "3700c15e755b842bb0d3191a6e08d844a60919b4"
+BRANCH = "fix/admin-signin-interruptions"
+EXPECTED = "e109e881fa463ba222e357946168397b3582254b"
+PRIOR = "176169b1081dee65aa29dd9da07936964bb8dcc3"
 TIMED_OUT_TEST_RUN = None
-TITLE = "Guide wholesale packing and dispatch through the first Royal Mail scan"
+TITLE = "Keep Admin sign-in checks quiet during active work"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

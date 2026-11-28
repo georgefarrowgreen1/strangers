@@ -1,5 +1,3 @@
-Unify wholesale dispatch in Staff and Admin. Operators can check customer instructions, pack and weigh a delivery, review postage, and print a label in one guided journey. Done returns to the To prepare queue for the next parcel while the labelled parcel awaits the daily collection. A matched physical Royal Mail scan completes dispatch once every box is in carrier custody.
+Verify the signed-in account in the background when connectivity returns to an active Admin tab. Protected requests wait for the current account and role. On a window switch, hide private content immediately and show the branded indicator only if verification takes over 250 ms after return. Discard stale results and pending saves when the account changes.
 
-Refine the layout and actions for desktop and mobile and make progress, queue filters, address review and split-box allocation easier to use with a keyboard. Preserve financial and duplicate-postage safeguards and reuse confirmed bookings for reprints.
-
-Migration 62 adds scan evidence and a dedicated dispatch queue index while retaining the previous queue index for rolling releases. Verified with sample orders and simulated carrier responses. The account menu and archived-postage retry changes remain outside this release.
+Print Royal Mail labels in their own document without forcing a focus change. Add browser regressions for reconnects, private forms, account switches and label printing.

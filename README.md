@@ -1,3 +1,3 @@
 # Strangers release publisher
 
-Publishes the reviewed guided wholesale dispatch journey through the existing Tests and Workers Builds deployment. The source commit is `3f12ee62aa7ec3a593b1540fd4401a9756810ebb` based on `f16ae613522b805a490099b2cb84d833c8bed2cc`.
+Publishes the tested Admin sign-in and label printing update from commit `e109e881fa463ba222e357946168397b3582254b` through the repository tests and Cloudflare Workers build.
