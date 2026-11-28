@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/archive-old-postage-test"
-EXPECTED = "38951ce3e9b5d419c4212559e7aeec5890ff501a"
-PRIOR = "4c33a1d3622083d42f676ed09b6a05fe94ae1c02"
+EXPECTED = "bb42fc301c1eaf90d8f403c4e2e899c2b69452f1"
+PRIOR = "38951ce3e9b5d419c4212559e7aeec5890ff501a"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Archive a historical wholesale test postage request"
 DRAFT_ONLY = False
