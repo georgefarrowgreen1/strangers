@@ -1,1 +1,3 @@
-Correct the wholesale Click & Drop booking receipt handling and recovery display. Keep the local one-purchase guard for unconfirmed requests. Verification uses synthetic carrier fixtures and read-only live release checks.
+Staff and Admin can review the exact billing, destination, contents and weight before requesting postage. Split wholesale orders have a label and tracking number for each box, with one customer dispatch email. The Admin delivery issues screen shows booking problems, missed handovers and carrier exceptions.
+
+Includes D1 migrations for box plans and scan checks. Existing Royal Mail bookings keep their purchase and recovery protections. Tested locally with a simulated carrier, including the two-box booking flow and concurrent invoice and packing changes. The normal release workflow runs the repository tests before merging to production.
