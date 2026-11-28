@@ -1,3 +1,5 @@
-Verify the signed-in account in the background when connectivity returns to an active Admin tab. Protected requests wait for the current account and role. On a window switch, hide private content immediately and show the branded indicator only if verification takes over 250 ms after return. Discard stale results and pending saves when the account changes.
+Use the pentagon mark in the storefront header and the new inset footer. Simplify the footer links and remove its account shortcut and preview notice.
 
-Print Royal Mail labels in their own document without forcing a focus change. Add browser regressions for reconnects, private forms, account switches and label printing.
+Refine the account greeting and order cards. Put tracking first, keep the order status and total readable on small screens, and switch to a vertical delivery timeline on narrow cards.
+
+This release contains consumer storefront changes only.

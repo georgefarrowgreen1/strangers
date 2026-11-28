@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/admin-signin-interruptions"
-EXPECTED = "e109e881fa463ba222e357946168397b3582254b"
-PRIOR = "176169b1081dee65aa29dd9da07936964bb8dcc3"
+BRANCH = "release/consumer-footer-and-orders"
+EXPECTED = "46a4715bed4cdaf7bb0efdc5f68b09621e749fd4"
+PRIOR = "40c608c528aeba8b8b48a659bfe954010f2ad52e"
 TIMED_OUT_TEST_RUN = None
-TITLE = "Keep Admin sign-in checks quiet during active work"
+TITLE = "Refine the consumer preview footer, branding and order history"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

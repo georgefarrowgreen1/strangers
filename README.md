@@ -1,3 +1,3 @@
 # Strangers release publisher
 
-Publishes the tested Admin sign-in and label printing update from commit `e109e881fa463ba222e357946168397b3582254b` through the repository tests and Cloudflare Workers build.
+Publishes the consumer preview refinements from commit `46a4715bed4cdaf7bb0efdc5f68b09621e749fd4` through the repository tests and Cloudflare Workers build.
