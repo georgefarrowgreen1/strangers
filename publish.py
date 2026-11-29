@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/staff-workspace-speed"
-EXPECTED = "a2c8403c173e8f556f79e3641f0fc5d5e9322227"
-PRIOR = "bf8f6a89d51961c4d2ab81a5c42d4e6371fa2aeb"
+BRANCH = "fix/diary-tab-badge"
+EXPECTED = "4c9d2163da76db659b852218c39eb6e71f1d45b2"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
-TITLE = "Speed up Admin, Rota, staff wholesale and Kitchen Diary"
+TITLE = "Keep Kitchen Diary tab labels aligned when notifications appear"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

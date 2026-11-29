@@ -1,3 +1,3 @@
-Load Admin and staff workspace features on demand. Scope order queue reads to the active view, include the first packing order in the initial response, and fetch other orders when selected. Load Rota shifts and holiday data concurrently after session verification. Defer Kitchen Diary document editors and hidden forms.
+Keep staff tab labels vertically centered when a notification badge appears. Place the badge above the label so both fit on narrow phones, using the same layout for Diary and Rota.
 
-The release includes coverage for account changes, revoked wholesale access, delayed writes across Diary sites and Royal Mail label recovery. Paired local Chromium tests used 216 visits across cold and repeat sessions.
+The browser regression holds the initial records response and checks that the labels stay centered when a real notification count arrives at 320px and 393px. The narrow Rota tab check and browser build also passed.
