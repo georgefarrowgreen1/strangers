@@ -17,6 +17,7 @@ BRANCH = "feat/consumer-preview-dm-sans"
 EXPECTED = "3c51c5817f6f1fcbf73cb161bea02f02fe72bb9f"
 PRIOR = "4625a6e2f1c7a8e3ab25de2a387eb46e69093215"
 TIMED_OUT_TEST_RUN = None
+REVIEWED_BROWSER_RETRY = 46307983644
 TITLE = "Use DM Sans throughout the consumer preview"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -284,6 +285,13 @@ def publish(env, progress, work):
                 run = tests[0]
                 identity = (run["id"], run.get("run_attempt", 1))
                 if retried_test == identity and time.monotonic() - retried_at < 60:
+                    time.sleep(5)
+                    continue
+                if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
+                    command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
+                    retried_test, retried_at = identity, time.monotonic()
+                    progress.update("Retrying two browser test timing failures",
+                                    f"[{url}]({url})\n\nRerunning the existing required job on the same reviewed typography commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
