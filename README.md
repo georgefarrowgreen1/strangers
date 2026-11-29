@@ -1,3 +1,3 @@
 # Strangers release publisher
 
-Publishes the consumer preview refinements from commit `aa99f01df098127131dc6ab5682abd081af98976` through the repository tests and Cloudflare Workers build.
+Publishes the staff workspace performance improvements from commit `1603bca121e73032c0151ccabd01f6578ed9fc4e` through the production pull request, repository tests and Cloudflare Workers build.

@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/consumer-footer-and-orders"
-EXPECTED = "aa99f01df098127131dc6ab5682abd081af98976"
-PRIOR = "46a4715bed4cdaf7bb0efdc5f68b09621e749fd4"
+BRANCH = "release/staff-workspace-speed"
+EXPECTED = "1603bca121e73032c0151ccabd01f6578ed9fc4e"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
-TITLE = "Refine the consumer preview footer, branding and order history"
+TITLE = "Speed up Admin, Rota, staff wholesale and Kitchen Diary"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
