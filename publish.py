@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/consumer-preview-dm-sans"
-EXPECTED = "4625a6e2f1c7a8e3ab25de2a387eb46e69093215"
-PRIOR = None
+EXPECTED = "3c51c5817f6f1fcbf73cb161bea02f02fe72bb9f"
+PRIOR = "4625a6e2f1c7a8e3ab25de2a387eb46e69093215"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Use DM Sans throughout the consumer preview"
 DRAFT_ONLY = False
