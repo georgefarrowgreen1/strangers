@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/staff-workspace-speed"
-EXPECTED = "bf8f6a89d51961c4d2ab81a5c42d4e6371fa2aeb"
-PRIOR = "1603bca121e73032c0151ccabd01f6578ed9fc4e"
+EXPECTED = "a2c8403c173e8f556f79e3641f0fc5d5e9322227"
+PRIOR = "bf8f6a89d51961c4d2ab81a5c42d4e6371fa2aeb"
 TIMED_OUT_TEST_RUN = None
 TITLE = "Speed up Admin, Rota, staff wholesale and Kitchen Diary"
 DRAFT_ONLY = False
