@@ -1,3 +1,3 @@
-Keep staff tab labels vertically centered when a notification badge appears. Place the badge above the label so both fit on narrow phones, using the same layout for Diary and Rota.
+Apply the approved DM Sans typography to the consumer preview, including headings, product information, checkout controls and the My account screens. Use the headline sizes from the demo and serve the variable font from the preview host.
 
-The browser regression holds the initial records response and checks that the labels stay centered when a real notification count arrives at 320px and 393px. The narrow Rota tab check and browser build also passed.
+Match the storefront font while editing text on the Admin canvas. Tests verify the font preload on every page, preview-only asset access and rendering in the editor. Existing font files remain available to previously loaded releases.

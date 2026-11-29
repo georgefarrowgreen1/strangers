@@ -13,11 +13,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/diary-tab-badge"
-EXPECTED = "4c9d2163da76db659b852218c39eb6e71f1d45b2"
+BRANCH = "feat/consumer-preview-dm-sans"
+EXPECTED = "4625a6e2f1c7a8e3ab25de2a387eb46e69093215"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
-TITLE = "Keep Kitchen Diary tab labels aligned when notifications appear"
+TITLE = "Use DM Sans throughout the consumer preview"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

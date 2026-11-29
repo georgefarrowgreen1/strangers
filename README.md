@@ -1,3 +1,3 @@
 # Strangers release publisher
 
-Publishes the verified Kitchen Diary notification layout fix through the required GitHub checks and Cloudflare production build.
+Publishes the approved DM Sans typography for the consumer preview through the required GitHub checks and Cloudflare production build.
