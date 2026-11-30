@@ -17,7 +17,7 @@ BRANCH = "fix/royal-mail-booking-audit"
 EXPECTED = "5d7d26749ea6b5eb8782bee587b06de708f9796c"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = None
+REVIEWED_BROWSER_RETRY = 46516905166
 TITLE = "Harden Royal Mail booking recovery and consignment fulfilment"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -291,7 +291,7 @@ def publish(env, progress, work):
                     command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
                     retried_test, retried_at = identity, time.monotonic()
                     progress.update("Retrying the staff diary browser job",
-                                    f"[{url}]({url})\n\nThe site chooser changed while the existing phone test inspected its layout. Rerunning the failed shard on the same reviewed storefront commit.", url=url)
+                                    f"[{url}]({url})\n\nThe staff diary browser test read the weekly sign-off before the saved signature was visible. Rerunning the failed shard on the same reviewed Royal Mail commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
