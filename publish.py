@@ -14,7 +14,7 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/royal-mail-tracking-connection"
-EXPECTED = "831abd609d12c1772aae84792601f01f201bb2d5"
+EXPECTED = "bd39b585128a07d026c72e4bef29ee5a54a67d33"
 PRIOR = "a9cba9cc4343303eafe1bab4982d19772a76d45e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
