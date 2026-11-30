@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/consumer-account-sign-in-layout"
-EXPECTED = "d147be8494fc4f0f792003b8dceaf5e4f363c199"
+BRANCH = "design/consumer-account-dashboard"
+EXPECTED = "dd04311b8b9d4430d4a9324b0edf4f5120c7af63"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Simplify the storefront sign-in page"
+TITLE = "Refine the signed-in storefront account"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
