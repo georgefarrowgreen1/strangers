@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "design/consumer-account-dashboard"
-EXPECTED = "dd04311b8b9d4430d4a9324b0edf4f5120c7af63"
+BRANCH = "design/consumer-receipt"
+EXPECTED = "98cffa9ab3e4e8afda6573aa9c6a0a45cf45eed7"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Refine the signed-in storefront account"
+TITLE = "Brand the downloadable storefront receipt"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

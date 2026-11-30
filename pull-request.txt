@@ -1,10 +1,10 @@
 ## Changes
 
-- Give the latest order a compact status card and show past orders in collapsible rows.
-- Offer Royal Mail tracking when an order is dispatched with a valid number. Direct cancelled orders to order help and preserve prior recorded events under Order activity.
-- Keep saved checkout details in their own tab and show the order's original delivery address inside that order.
-- Use a friendly shipping service name on the account page and downloadable receipt. Keep existing saved editor designs readable after retiring duplicate fields.
+- Style the customer receipt with the storefront's pentagon mark, DM Sans, cream and green palette, and a clear order total.
+- Name the letterhead Strangers Coffee Company and keep the no-payment note in the body for test orders.
+- Embed the logo and fonts in the HTML download and include a white A4 print layout.
+- Check the active session after stationery loads so a pending download can't cross an account switch.
 
 ## Verification
 
-Local mobile and desktop browser checks passed with sample account data, including cancellation, delivery tracking, collection, empty history, a narrow viewport, receipts and address saving. The editor, storefront packaging and account session-isolation tests also passed.
+Downloaded the receipt from the actual local account page and verified offline rendering at phone and desktop sizes. Checked paid, collection, test and multi-page print examples. The targeted account and receipt session tests, Worker routes, typecheck and storefront packaging passed.
