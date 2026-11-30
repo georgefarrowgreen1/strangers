@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/royal-mail-tracking-connection"
-EXPECTED = "45bd42b78176ad8ded0aca07eec7f8679160b0e1"
-PRIOR = "bd39b585128a07d026c72e4bef29ee5a54a67d33"
+EXPECTED = "2292ffd4b8d084e482fd3d1d60282b7a72bb8d20"
+PRIOR = "45bd42b78176ad8ded0aca07eec7f8679160b0e1"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Handle rejected Royal Mail Tracking API credentials"
