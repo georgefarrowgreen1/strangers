@@ -13,14 +13,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "royal-mail-customer-service"
-EXPECTED = "547b47f1d3a1176612cd9eb94b3c61dc0bc270d2"
-PRIOR = "70bdf173752a3b63f88efb98862616849a255327"
+BRANCH = "fix/royal-mail-tracking-connection"
+EXPECTED = "45bd42b78176ad8ded0aca07eec7f8679160b0e1"
+PRIOR = "bd39b585128a07d026c72e4bef29ee5a54a67d33"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Royal Mail service per business, and staff labels for Never invoice businesses"
+TITLE = "Handle rejected Royal Mail Tracking API credentials"
 DRAFT_ONLY = False
-UPDATE_EXISTING_PR = 279
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -209,31 +208,11 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
-    if UPDATE_EXISTING_PR:
-        metadata = json.loads(command([
-            "gh", "pr", "view", str(UPDATE_EXISTING_PR), "--repo", TARGET,
-            "--json", "state,headRefOid,headRefName,baseRefName,isCrossRepository",
-        ], env=env))
-        if (metadata["state"] != "OPEN" or metadata["headRefOid"] not in (PRIOR, EXPECTED)
-                or metadata["headRefName"] != BRANCH or metadata["baseRefName"] != "main"
-                or metadata["isCrossRepository"]):
-            raise RuntimeError("The open pull request differs from the reviewed update.")
     command(
         ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
          "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
         env=env, cwd=source,
     )
-    if UPDATE_EXISTING_PR:
-        result = json.loads(command([
-            "gh", "pr", "view", str(UPDATE_EXISTING_PR), "--repo", TARGET,
-            "--json", "headRefOid,url",
-        ], env=env))
-        if result["headRefOid"] != EXPECTED:
-            raise RuntimeError("The updated pull request head could not be verified.")
-        progress.update("Verified requested pull request update",
-                        "The repository's required Tests and existing auto-merge run on the new head.",
-                        conclusion="success", url=result["url"])
-        return
     prs = json.loads(command(
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "open", "--json", "url"], env=env,
