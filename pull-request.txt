@@ -1,3 +1,9 @@
-Pause automatic parcel scans when Royal Mail rejects the saved Tracking V2 credentials. Show the rejection in Delivery issues and Shipping settings. A successful carrier check or a replacement credential pair lets scanning resume. Click & Drop bookings, label downloads and public tracking links remain available.
+## Changes
 
-Verified the carrier response, credential rotation and recovery paths locally with mocked Royal Mail responses. The Admin warning and navigation passed desktop and mobile Chromium checks.
+- Give signed-out shoppers one compact sign-in card with a single heading and short description.
+- Give the sign-in button a full-width row, with password recovery and account creation below it.
+- Use the same layout for setup and reset while keeping the signed-in account dashboard and editor previews available.
+
+## Verification
+
+Checked the layout and recovery navigation in local Chromium at 320px, 393px and 1280px. The consumer editor, storefront packaging and account session-isolation tests passed.
