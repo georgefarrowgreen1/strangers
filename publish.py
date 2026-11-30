@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/consumer-checkout-ios"
-EXPECTED = "843fb4272afdad0c6dc8a4a53e5a84676653f5f3"
+BRANCH = "perf/verified-staff-admin-startup"
+EXPECTED = "99bce80c6ba1c4c375a4b4747dd6e7ebb4c46df7"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Fix mobile checkout and order history layouts"
+TITLE = "Speed up verified Admin and Staff workspaces"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

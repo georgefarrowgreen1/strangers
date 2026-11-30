@@ -1,11 +1,13 @@
 ## Changes
 
-- Return to the top when moving between checkout stages so the shipping banner is fully visible.
-- Keep the native collection date control within its card and align the Order summary disclosure arrow with the total.
-- Give order history badges enough room for the status dot and full label in WebKit.
+- Reduce database calls during sign-in and Admin Overview, and batch Staff Wholesale payment flags without changing authorization or write checks.
+- Use the dedicated Invoicing, Insights and Tabs reads. Keep the wholesale navigation badge with a small authorized endpoint.
+- Start selected screen reads alongside their assets where they can be verified again at display time. Keep Dispatch permission checks after its public assets load.
+- Reduce eager Diary and phone packing code, retain offline Diary views and maintain keyboard focus while the desktop packing controls load.
+- Reuse unchanged staff and Admin assets across releases while keeping module dependencies and rollback assets pinned.
 
 ## Verification
 
-- All 16 storefront browser tests passed using the local Worker and synthetic orders.
-- WebKit and Chromium checks at narrow and desktop widths, including keyboard access to order details.
-- TypeScript checks and the local Cloudflare deployment dry run.
+- TypeScript, focused browser and server checks, and paired synthetic workspace benchmarks.
+- Tests for delayed asset loads, remote role and order access revocation, shared-device switches, stale responses and signed-out route restrictions.
+- Existing GitHub Tests remain required before the production Worker deployment.
