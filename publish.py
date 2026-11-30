@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/consumer-shopping-refinements"
-EXPECTED = "0147c015a7491cb186c1eb21d34d6557e8626a6c"
-PRIOR = None
+EXPECTED = "390f33677aacdf3c110132f7d07624d0b996c678"
+PRIOR = "0147c015a7491cb186c1eb21d34d6557e8626a6c"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Refine the consumer shopping and fulfilment flows"
