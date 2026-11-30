@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/hosted-consumer-receipt"
-EXPECTED = "e4dea5ac7d518fd72f9feb490fe4834a99a31236"
+BRANCH = "feat/consumer-shopping-refinements"
+EXPECTED = "0147c015a7491cb186c1eb21d34d6557e8626a6c"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Host retail receipts with an authenticated PDF download"
+TITLE = "Refine the consumer shopping and fulfilment flows"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
