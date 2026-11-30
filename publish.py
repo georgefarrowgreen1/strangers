@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/consumer-preview-mobile-menu"
-EXPECTED = "b0a3b9cf61082136f8cd6be71ef4952854200d78"
+BRANCH = "fix/royal-mail-tracking-connection"
+EXPECTED = "831abd609d12c1772aae84792601f01f201bb2d5"
 PRIOR = "a9cba9cc4343303eafe1bab4982d19772a76d45e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Prioritise the storefront mobile menu and extend its announcement into the safe area"
+TITLE = "Handle rejected Royal Mail Tracking API credentials"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

@@ -1,5 +1,3 @@
-Lead the consumer preview's mobile menu with Online shop and Find my coffee. Keep Locations, Brew guides, About and My account readily accessible. Preserve the saved editor labels and destinations across the revised order.
+Pause automatic parcel scans when Royal Mail rejects the saved Tracking V2 credentials. Show the rejection in Delivery issues and Shipping settings. A successful carrier check or a replacement credential pair lets scanning resume. Click & Drop bookings, label downloads and public tracking links remain available.
 
-Extend the shipping announcement behind the phone's status area using the viewport safe-area insets. Keep text and controls clear of phone cutouts and retain scrolling on short screens.
-
-Scoped browser coverage checks the menu order, navigation, keyboard focus, coffee finder and portrait and landscape insets. Server rendering coverage verifies saved mobile and desktop menu edits.
+Verified the carrier response, credential rotation and recovery paths locally with mocked Royal Mail responses. The Admin warning and navigation passed desktop and mobile Chromium checks.
