@@ -1,3 +1,5 @@
-Apply the approved DM Sans typography to the consumer preview, including headings, product information, checkout controls and the My account screens. Use the headline sizes from the demo and serve the variable font from the preview host.
+Lead the consumer preview's mobile menu with Online shop and Find my coffee. Keep Locations, Brew guides, About and My account readily accessible. Preserve the saved editor labels and destinations across the revised order.
 
-Match the storefront font while editing text on the Admin canvas. Tests verify the font preload on every page, preview-only asset access and rendering in the editor. Existing font files remain available to previously loaded releases.
+Extend the shipping announcement behind the phone's status area using the viewport safe-area insets. Keep text and controls clear of phone cutouts and retain scrolling on short screens.
+
+Scoped browser coverage checks the menu order, navigation, keyboard focus, coffee finder and portrait and landscape insets. Server rendering coverage verifies saved mobile and desktop menu edits.

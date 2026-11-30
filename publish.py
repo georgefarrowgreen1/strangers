@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/consumer-preview-dm-sans"
-EXPECTED = "3c51c5817f6f1fcbf73cb161bea02f02fe72bb9f"
-PRIOR = "4625a6e2f1c7a8e3ab25de2a387eb46e69093215"
+BRANCH = "fix/consumer-preview-mobile-menu"
+EXPECTED = "b0a3b9cf61082136f8cd6be71ef4952854200d78"
+PRIOR = "a9cba9cc4343303eafe1bab4982d19772a76d45e"
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = 46307983644
-TITLE = "Use DM Sans throughout the consumer preview"
+REVIEWED_BROWSER_RETRY = None
+TITLE = "Prioritise the storefront mobile menu and extend its announcement into the safe area"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
