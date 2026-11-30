@@ -13,7 +13,7 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "perf/verified-staff-admin-startup"
+BRANCH = "fix/verified-staff-admin-performance"
 EXPECTED = "99bce80c6ba1c4c375a4b4747dd6e7ebb4c46df7"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
