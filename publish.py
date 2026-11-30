@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/consumer-shopping-refinements"
-EXPECTED = "f1b690644ce97073c7591fc50d858682eb200579"
-PRIOR = "0147c015a7491cb186c1eb21d34d6557e8626a6c"
+BRANCH = "fix/royal-mail-booking-audit"
+EXPECTED = "5d7d26749ea6b5eb8782bee587b06de708f9796c"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = 46507880728
-TITLE = "Refine the consumer shopping and fulfilment flows"
+REVIEWED_BROWSER_RETRY = None
+TITLE = "Harden Royal Mail booking recovery and consignment fulfilment"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

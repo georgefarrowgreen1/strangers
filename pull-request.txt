@@ -1,12 +1,12 @@
 ## Changes
 
-- Match delivery pricing and estimates across the shop, basket and checkout using the existing cart rules.
-- Add coffee search, taste and stock filtering, show the bag behind each starting price, and restore filters when customers return from a product.
-- Refine order confirmation with status, collection directions or Royal Mail tracking, receipts, PDF downloads and order help. Guests can copy the existing private order link.
-- Validate Norwich collection against the selected café and date. Show the booked date and hours in the confirmation and Admin order view. Let Admin edit collection availability, regular hours and holiday exceptions.
+- Keep uncertain postage reserved and verify a recovered booking against the saved parcel.
+- Preserve the chosen delivery location and guard against business service changes during booking.
+- Keep the recorded booking mode for multi-box orders and verify tracking for every box before releasing a combined label.
+- Restore background scan checks for recovered consignments and allow Admin dispatch during a scan outage after the parcels have left.
 
 ## Verification
 
-Passed focused storefront, receipt authorization, Admin asset and editor tests, the Worker dry run, and a two-Worker Chromium rehearsal covering delivery and collection at phone and desktop widths. The rehearsal verified that checkout recovers when a café closes after review and that later schedule edits preserve recorded pickup details. No live test orders were submitted.
-
-Retail service version 18 was deployed before this change. The existing preview catalogue and all three café schedules responded successfully afterward.
+- 155 focused API and integration tests passed.
+- 58 Chromium browser tests passed. The carrier and invoice fixtures used simulated responses.
+- TypeScript checks and the Cloudflare production deployment dry run passed.
