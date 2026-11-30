@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "royal-mail-customer-service"
-EXPECTED = "eff8af94457ee3bc0f20627baa9d9aab5f70cf25"
-PRIOR = "6d17d185142179a3f4e2f9f9217c3a6df2f59045"
+EXPECTED = "32b653f8864ef9ef5e57936202ca621e1c918772"
+PRIOR = "eff8af94457ee3bc0f20627baa9d9aab5f70cf25"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Royal Mail service per business, and staff labels for Never invoice businesses"
