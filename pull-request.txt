@@ -1,10 +1,10 @@
 ## Changes
 
-- Style the customer receipt with the storefront's pentagon mark, DM Sans, cream and green palette, and a clear order total.
-- Name the letterhead Strangers Coffee Company and keep the no-payment note in the body for test orders.
-- Embed the logo and fonts in the HTML download and include a white A4 print layout.
-- Check the active session after stationery loads so a pending download can't cross an account switch.
+- Open View receipt as a branded webpage directly from My account.
+- Generate a real A4 PDF on demand from Download PDF.
+- Verify the retail session and order owner separately on both requests, using the existing signed order lookup. Keep receipt responses private and out of caches and search results.
+- Clear the displayed receipt on a session change and return the customer to the receipt after signing in.
 
 ## Verification
 
-Downloaded the receipt from the actual local account page and verified offline rendering at phone and desktop sizes. Checked paid, collection, test and multi-page print examples. The targeted account and receipt session tests, Worker routes, typecheck and storefront packaging passed.
+The local Worker and browser checks covered owner HTML and PDF access, denial for anonymous and other-account requests, sign-in return and stale receipt concealment. Verified the actual PDF download and the hosted page at phone and desktop widths using a sample order. Type checking and the targeted storefront, account and editor tests passed.
