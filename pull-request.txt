@@ -1,12 +1,11 @@
 ## Changes
 
-- Keep uncertain postage reserved and verify a recovered booking against the saved parcel.
-- Preserve the chosen delivery location and guard against business service changes during booking.
-- Keep the recorded booking mode for multi-box orders and verify tracking for every box before releasing a combined label.
-- Restore background scan checks for recovered consignments and allow Admin dispatch during a scan outage after the parcels have left.
+- Return to the top when moving between checkout stages so the shipping banner is fully visible.
+- Keep the native collection date control within its card and align the Order summary disclosure arrow with the total.
+- Give order history badges enough room for the status dot and full label in WebKit.
 
 ## Verification
 
-- 155 focused API and integration tests passed.
-- 58 Chromium browser tests passed. The carrier and invoice fixtures used simulated responses.
-- TypeScript checks and the Cloudflare production deployment dry run passed.
+- All 16 storefront browser tests passed using the local Worker and synthetic orders.
+- WebKit and Chromium checks at narrow and desktop widths, including keyboard access to order details.
+- TypeScript checks and the local Cloudflare deployment dry run.
