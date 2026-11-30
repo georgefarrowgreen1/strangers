@@ -17,7 +17,7 @@ BRANCH = "design/consumer-receipt"
 EXPECTED = "98cffa9ab3e4e8afda6573aa9c6a0a45cf45eed7"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = None
+REVIEWED_BROWSER_RETRY = 46475503128
 TITLE = "Brand the downloadable storefront receipt"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -290,8 +290,8 @@ def publish(env, progress, work):
                 if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
                     command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
                     retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying two browser test timing failures",
-                                    f"[{url}]({url})\n\nRerunning the existing required job on the same reviewed typography commit.", url=url)
+                    progress.update("Retrying the staff Contacts browser job",
+                                    f"[{url}]({url})\n\nThe Contacts button timed out in the existing phone test. Rerunning the failed job on the same reviewed receipt commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
