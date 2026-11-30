@@ -17,7 +17,7 @@ BRANCH = "feat/consumer-shopping-refinements"
 EXPECTED = "f1b690644ce97073c7591fc50d858682eb200579"
 PRIOR = "0147c015a7491cb186c1eb21d34d6557e8626a6c"
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = None
+REVIEWED_BROWSER_RETRY = 46507880728
 TITLE = "Refine the consumer shopping and fulfilment flows"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -290,8 +290,8 @@ def publish(env, progress, work):
                 if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
                     command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
                     retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying the staff Contacts browser job",
-                                    f"[{url}]({url})\n\nThe Contacts button timed out in the existing phone test. Rerunning the failed job on the same reviewed receipt commit.", url=url)
+                    progress.update("Retrying the staff diary browser job",
+                                    f"[{url}]({url})\n\nThe site chooser changed while the existing phone test inspected its layout. Rerunning the failed shard on the same reviewed storefront commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
