@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/parcel-tracking-reliability"
-EXPECTED = "f6faea21a7b45ad9c22e90226c0e44223d2f38dc"
-PRIOR = None
+EXPECTED = "687122a19e3d6a35b921cf969cdf578e65f6eb43"
+PRIOR = "f6faea21a7b45ad9c22e90226c0e44223d2f38dc"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Use Strangers tracking for every wholesale parcel and retire Tracking V2"
