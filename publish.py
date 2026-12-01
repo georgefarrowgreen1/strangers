@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/first-party-parcel-tracking"
-EXPECTED = "597435b4800d869b13da28c87e91f1d1e6bddd64"
+BRANCH = "feat/parcel-tracking-reliability"
+EXPECTED = "f6faea21a7b45ad9c22e90226c0e44223d2f38dc"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = 46691422979
-TITLE = "Track Royal Mail parcels and show confirmed wholesale delivery"
+REVIEWED_BROWSER_RETRY = None
+TITLE = "Use Strangers tracking for every wholesale parcel and retire Tracking V2"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
