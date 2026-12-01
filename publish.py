@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/tracking-evidence-safeguards"
-EXPECTED = "72f1f8253fc42cec5257b1c39c14fa8b5e6d10cc"
-PRIOR = None
+EXPECTED = "d7b20365f98c0f3dbe2173e9d4903705c06a0c49"
+PRIOR = "72f1f8253fc42cec5257b1c39c14fa8b5e6d10cc"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Show parcel check history and protect dispatch evidence"
