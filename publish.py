@@ -1,5 +1,6 @@
 """Publish a verified change using an encrypted repository deployment secret."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -169,6 +170,25 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
+def verify_live_release(sha, url, progress, work):
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise RuntimeError("Unexpected production revision.")
+    progress.update("Checking the live release", f"Waiting for Cloudflare and checking production routes for `{sha}`.", url=url)
+    with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
+        script = response.read(65537)
+    blob = b"blob " + str(len(script)).encode() + b"\x00" + script
+    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "e11ae47dd5753dc1d31aae76aeb2b5d375841edb":
+        raise RuntimeError("The repository smoke script changed. Review it before checking this release.")
+    path = work / "production-smoke.mjs"
+    path.write_bytes(script)
+    # Run the existing public-repository smoke check with the workflow's own token.
+    check_env = {"PATH": os.environ["PATH"], "GH_TOKEN": progress.token, "GITHUB_REPOSITORY": TARGET, "GITHUB_SHA": sha}
+    result = command(["node", str(path)], env=check_env, cwd=work)
+    if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
+        raise RuntimeError("The production check did not confirm the release on the live routes.")
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the protected routes passed their checks.", conclusion="success", url=url)
+
+
 def publish(env, progress, work):
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
     merged = json.loads(command(
@@ -189,7 +209,7 @@ def publish(env, progress, work):
                 raise RuntimeError("A duplicate PR URL did not match the verified repository.")
             command(["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{number}",
                      "-f", "state=closed"], env=env)
-        progress.update("Verified release already squash-merged", f"[{already['url']}]({already['url']})\n\nMerged as `{already['mergeCommit']['oid']}`. No duplicate PR or branch was created.", conclusion="success", url=already["url"])
+        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work)
         return
     if DRAFT_ONLY:
         open_prs = json.loads(command(
@@ -265,7 +285,7 @@ def publish(env, progress, work):
         if pr["headRefOid"] != EXPECTED:
             raise RuntimeError("The PR head changed; no merge was requested by this publisher.")
         if pr["state"] == "MERGED":
-            progress.update("Verified release squash-merged", f"[{url}]({url})\n\nMerged as `{pr['mergeCommit']['oid']}`. Cloudflare can now deploy main.", conclusion="success", url=url)
+            verify_live_release(pr["mergeCommit"]["oid"], url, progress, work)
             return True
         if pr["state"] != "OPEN":
             raise RuntimeError("The PR closed without merging; no merge was requested by this publisher.")
