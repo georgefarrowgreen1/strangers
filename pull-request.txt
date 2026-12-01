@@ -1,11 +1,3 @@
-## Changes
+Use the approved forest-green espresso machine on the same sage background as checkout confirmation. The brew paddle moves once and a brown stream pours into the cup, using the 860 ms rhythm from the approved comparison.
 
-- Refine the artwork around the photographed La Marzocco machine with a taller brushed-steel cabinet, black paddle and deeper drip tray.
-- Play one espresso-machine pour while the real consumer sign-in request is in flight. Show a small confirmation check on success and restore the form and error on refusal.
-- Keep the sign-in form in flow to preserve its height. Use text status when reduced motion is enabled.
-- Continue on the existing verified return path as soon as the server accepts sign-in.
-
-## Verification
-
-- Chromium checks passed for sign-in success and refusal, compact and desktop layout, reduced motion, checkout and receipt returns, and private account concealment.
-- Mobile WebKit checks passed for sign-in feedback and recovery at 320, 393 and 820 px. The storefront manifest and TypeScript checks passed.
+This release changes the consumer account page illustration and stylesheet. It uses the existing sign-in response, success indicator and reduced-motion handling.

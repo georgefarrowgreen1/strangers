@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/consumer-espresso-sign-in"
-EXPECTED = "9ef7cc0edc709022c285e75e90da8f96a0f51a7f"
-PRIOR = "227b63f571dffb897bb7c8deeaca1163dca4388a"
+BRANCH = "fix/consumer-signin-silhouette"
+EXPECTED = "7b9908b63e4aa686adc3eb9b59e63c449c359259"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Animate consumer sign-in with the Strangers espresso machine"
+TITLE = "Match the consumer sign-in silhouette to order confirmation"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
