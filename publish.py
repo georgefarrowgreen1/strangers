@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/admin-activity-date-layout"
-EXPECTED = "15b8c4bd6667dcd7cbbe4f6b0aba413584252f47"
+BRANCH = "fix/consumer-espresso-sign-in"
+EXPECTED = "227b63f571dffb897bb7c8deeaca1163dca4388a"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Fit Admin Activity date fields on phones"
+TITLE = "Animate consumer sign-in with the Strangers espresso machine"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
