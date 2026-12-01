@@ -1,14 +1,13 @@
-## Shipping and tracking
+## Strangers tracking
 
-Staff and Admin now use the Strangers tracker for all parcel updates. The credentialed Royal Mail Tracking V2 transport, cron, setup controls and credential rejection banner have been removed. Click & Drop continues to verify bookings, create postage and serve the original label PDFs. Refresh tracking requests a scheduled read and does not contact the booking API.
+- Open **View tracked parcels** from **Admin → Wholesale → Royal Mail → Shipping settings**. Search by full wholesale order number or tracking reference and expand each parcel's check history. Multi-box orders show every box separately. Times use UK time.
+- Display the most recent attempt separately from the latest confirmed update. Migrations add a 90-day check history tied to the physical booking and recover the most recent saved check for older entries where available.
 
-## Dispatch reliability
+## Dispatch safeguards
 
-- Bind each observation to the current parcel, booking and connection. Record when a public state was first seen, preserve dated historical evidence and require a custody receipt for every box before automatic dispatch or invoicing.
-- Route a first observation of delivery without sufficient custody evidence to Dispatch needs review.
-- Bound lookups, recover expired claims, back off isolated failures, and distinguish Cloudflare quotas from Royal Mail restrictions. The existing standard limit remains three lookups per 15-minute tick.
-- Use the confirmed UK handover cutoff to schedule outstanding checks while reserving capacity for moving parcels. Admins can compare sampled boxes across five actual collection days against Click & Drop Tracking.
+- Hold reused tracking numbers for review so a scan from an earlier parcel cannot trigger dispatch or invoicing. Keep returns to sender distinct from delivery to the customer.
+- Retry unfamiliar parcel statuses individually while keeping shared backoff for carrier-wide failures.
 
 ## Verification
 
-Fixtures exercise upgrade of existing observations, stale and contradictory results, current and replaced bookings, multi-box dispatch, invoice idempotency, role isolation, disabled legacy credentials and protected manual refresh. Browser tests cover the staff and admin shipping screens and the operational comparison. The dispatch browser fixture uses the production tracking configuration. The passkey revocation fixture checks the same browser session and authenticator after the diary has finished its own navigation.
+Verified with local D1 migrations, parser and scheduler tests, wholesale dispatch and tracking regressions, and mobile and desktop Chromium flows for the Admin page. Two fictional orders were used for the preview.

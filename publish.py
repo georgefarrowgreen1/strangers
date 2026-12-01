@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/parcel-tracking-reliability"
-EXPECTED = "7730b8b441f63d23533eec2a0b76aed002af9ceb"
-PRIOR = "687122a19e3d6a35b921cf969cdf578e65f6eb43"
+BRANCH = "fix/tracking-evidence-safeguards"
+EXPECTED = "72f1f8253fc42cec5257b1c39c14fa8b5e6d10cc"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Use Strangers tracking for every wholesale parcel and retire Tracking V2"
+TITLE = "Show parcel check history and protect dispatch evidence"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
