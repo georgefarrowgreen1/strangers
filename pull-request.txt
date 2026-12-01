@@ -6,7 +6,8 @@
 
 ## Verification
 
-- Reviewed 55 workspace routes at phone and desktop widths and checked Staff Login with a local test account.
+- Checked 67 workspace routes at phone and desktop widths and reviewed Staff Login with a local test account.
 - Ran targeted Chromium workflows for the diary, Admin Overview, wholesale orders and printing, dispatch collection handover, Rota, holidays, and payroll.
 - Added responsive navigation coverage for 320, 393, 1024 and 1440 px, including keyboard focus and retaining the selected section after using Skip to content.
+- Confirmed that the Diary Records count clears its label and that Rota holiday navigation targets remain 44 px.
 - TypeScript and the production asset build passed.

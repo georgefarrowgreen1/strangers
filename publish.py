@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/refine-staff-workspace-ux"
-EXPECTED = "2932c51d88805d2cdbdc2dd1ef11dac1ec826859"
-PRIOR = "bae094385862f6dc529a6dd52d07165f93cf33b2"
+EXPECTED = "2bfcdc46663c8ee0c5b09d081eb8068799115de5"
+PRIOR = "2932c51d88805d2cdbdc2dd1ef11dac1ec826859"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Refine staff workspaces across phone and desktop"
