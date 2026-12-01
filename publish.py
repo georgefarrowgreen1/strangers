@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/rounded-staff-workspaces"
-EXPECTED = "46f31eef49d3ee764c023f2b3e4e42defcbcc5aa"
+BRANCH = "feat/refine-staff-workspace-ux"
+EXPECTED = "bae094385862f6dc529a6dd52d07165f93cf33b2"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Unify the rounded design across Strangers staff workspaces"
+TITLE = "Refine staff workspaces across phone and desktop"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

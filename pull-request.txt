@@ -1,11 +1,12 @@
 ## Changes
 
-- Apply the shared rounded design to Admin, Kitchen Diary, Rota, Staff Wholesale, and Staff Login.
-- Use the approved DM Sans and lavender theme alongside the existing workspace colours on browsers without light-dark support.
-- Keep the stylesheet scoped to staff pages and serve its font from the staff asset routes.
+- Standardize navigation, active states, focus indicators and touch targets across Admin, Kitchen Diary, Rota and Staff Wholesale.
+- Improve Daily Diary progress and date controls, Admin shortcuts and queue filters, Rota period navigation and shift cards, and Wholesale order and dispatch layouts at narrow widths.
+- Align dialog surfaces, packing and collection controls, account menus, and Staff Login with the rounded light and dark design.
 
 ## Verification
 
-- The production asset build and TypeScript checks passed.
-- The targeted Admin asset, Admin, and wholesale domain tests passed.
-- The equivalent preview styling was checked in the browser across 46 workspace sections, including task dialogs and menus.
+- Reviewed 55 workspace routes at phone and desktop widths and checked Staff Login with a local test account.
+- Ran targeted Chromium workflows for the diary, Admin Overview, wholesale orders and printing, dispatch collection handover, Rota, holidays, and payroll.
+- Added responsive navigation coverage for 320, 393, 1024 and 1440 px, including keyboard focus and retaining the selected section after using Skip to content.
+- TypeScript and the production asset build passed.
