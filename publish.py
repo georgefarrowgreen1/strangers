@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/consumer-espresso-sign-in"
-EXPECTED = "227b63f571dffb897bb7c8deeaca1163dca4388a"
-PRIOR = None
+EXPECTED = "9ef7cc0edc709022c285e75e90da8f96a0f51a7f"
+PRIOR = "227b63f571dffb897bb7c8deeaca1163dca4388a"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Animate consumer sign-in with the Strangers espresso machine"

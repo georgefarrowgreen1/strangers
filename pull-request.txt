@@ -1,5 +1,6 @@
 ## Changes
 
+- Refine the artwork around the photographed La Marzocco machine with a taller brushed-steel cabinet, black paddle and deeper drip tray.
 - Play one espresso-machine pour while the real consumer sign-in request is in flight. Show a small confirmation check on success and restore the form and error on refusal.
 - Keep the sign-in form in flow to preserve its height. Use text status when reduced motion is enabled.
 - Continue on the existing verified return path as soon as the server accepts sign-in.
