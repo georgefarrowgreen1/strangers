@@ -11,4 +11,4 @@ Staff and Admin now use the Strangers tracker for all parcel updates. The creden
 
 ## Verification
 
-Fixtures exercise upgrade of existing observations, stale and contradictory results, current and replaced bookings, multi-box dispatch, invoice idempotency, role isolation, disabled legacy credentials and protected manual refresh. Browser tests cover the staff and admin shipping screens and the operational comparison. Release through the existing Wrangler workflow after all required checks pass.
+Fixtures exercise upgrade of existing observations, stale and contradictory results, current and replaced bookings, multi-box dispatch, invoice idempotency, role isolation, disabled legacy credentials and protected manual refresh. Browser tests cover the staff and admin shipping screens and the operational comparison. The dispatch browser fixture uses the production tracking configuration. The passkey revocation fixture checks the same browser session and authenticator after the diary has finished its own navigation.
