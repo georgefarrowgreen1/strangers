@@ -17,7 +17,7 @@ BRANCH = "feat/first-party-parcel-tracking"
 EXPECTED = "597435b4800d869b13da28c87e91f1d1e6bddd64"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = None
+REVIEWED_BROWSER_RETRY = 46691422979
 TITLE = "Track Royal Mail parcels and show confirmed wholesale delivery"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -290,8 +290,8 @@ def publish(env, progress, work):
                 if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
                     command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
                     retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying the staff diary browser job",
-                                    f"[{url}]({url})\n\nThe site chooser changed while the existing phone test inspected its layout. Rerunning the failed shard on the same reviewed storefront commit.", url=url)
+                    progress.update("Retrying the employee-contact browser test shard",
+                                    f"[{url}]({url})\n\nThe phone employee-contact test timed out waiting for its row. The iPad case and the other three shards passed. Rerunning the failed shard on the same wholesale tracking commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
