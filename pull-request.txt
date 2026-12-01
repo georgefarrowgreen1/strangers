@@ -1,13 +1,9 @@
 ## Changes
 
-- Reduce database calls during sign-in and Admin Overview, and batch Staff Wholesale payment flags without changing authorization or write checks.
-- Use the dedicated Invoicing, Insights and Tabs reads. Keep the wholesale navigation badge with a small authorized endpoint.
-- Start selected screen reads alongside their assets where they can be verified again at display time. Keep Dispatch permission checks after its public assets load.
-- Reduce eager Diary and phone packing code, retain offline Diary views and maintain keyboard focus while the desktop packing controls load.
-- Reuse unchanged staff and Admin assets across releases while keeping module dependencies and rollback assets pinned.
+- Size the From and To fields within their grid columns and stack them on phones at 360 px or narrower.
+- Keep the native date picker, filtering and Clear dates available.
 
 ## Verification
 
-- TypeScript, focused browser and server checks, and paired synthetic workspace benchmarks.
-- Tests for delayed asset loads, remote role and order access revocation, shared-device switches, stale responses and signed-out route restrictions.
-- Existing GitHub Tests remain required before the production Worker deployment.
+- All 19 Admin browser tests passed in Chromium, including the new date filter regression.
+- WebKit passed empty and filled date layout and filtering checks at six viewport widths.

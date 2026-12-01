@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/verified-staff-admin-performance"
-EXPECTED = "e6f7e93eab4e27606d23eb7147b164607f3d8f45"
-PRIOR = "62854eedbb6abe4c141b13a15c2d0322dd61f30e"
+BRANCH = "fix/admin-activity-date-layout"
+EXPECTED = "15b8c4bd6667dcd7cbbe4f6b0aba413584252f47"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Speed up verified Admin and Staff workspaces"
+TITLE = "Fit Admin Activity date fields on phones"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
