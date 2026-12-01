@@ -1,3 +1,5 @@
-Use the approved forest-green espresso machine on the same sage background as checkout confirmation. The brew paddle moves once and a brown stream pours into the cup, using the 860 ms rhythm from the approved comparison.
+Make the staff initials in the Wholesale Orders header and the name in its footer open the account menu. The menu follows the signed-in person's role and device permissions. Switching people clears the active order workspace.
 
-This release changes the consumer account page illustration and stylesheet. It uses the existing sign-in response, success indicator and reduced-motion handling.
+Align Open order, Print order and the next packing step in one row on the desktop active order panel.
+
+The final local build passed all 23 Staff Orders browser tests. Mobile touch, desktop keyboard navigation, session changes and the packing row at 1240 and 1920 pixels were also checked.

@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/consumer-signin-silhouette"
-EXPECTED = "7b9908b63e4aa686adc3eb9b59e63c449c359259"
+BRANCH = "fix/dispatch-action-row"
+EXPECTED = "527b73171929f6b040ffa0ac7d4d534c63d1733f"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Match the consumer sign-in silhouette to order confirmation"
+TITLE = "Open the Wholesale staff account menu and align packing actions"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
