@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/tracking-evidence-safeguards"
-EXPECTED = "d7b20365f98c0f3dbe2173e9d4903705c06a0c49"
-PRIOR = "72f1f8253fc42cec5257b1c39c14fa8b5e6d10cc"
+BRANCH = "fix/tracking-retry-visibility"
+EXPECTED = "d8fe36ac0180e48111d44501240849e5e68d8bb8"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Show parcel check history and protect dispatch evidence"
+TITLE = "Read Parcelforce status headings and show tracking retries"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

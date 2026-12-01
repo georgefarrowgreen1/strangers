@@ -1,13 +1,13 @@
-## Strangers tracking
+## Carrier tracking
 
-- Open **View tracked parcels** from **Admin → Wholesale → Royal Mail → Shipping settings**. Search by full wholesale order number or tracking reference and expand each parcel's check history. Multi-box orders show every box separately. Times use UK time.
-- Display the most recent attempt separately from the latest confirmed update. Migrations add a 90-day check history tied to the physical booking and recover the most recent saved check for older entries where available.
+- Read Royal Mail and Parcelforce’s exact current status heading when the result icon is absent or has no label. The heading must be visible in the same result card as the exact tracking reference. Conflicting status evidence, verification screens and rate limits still prevent confirmation.
+- A matched “We’ve got it” continues to confirm handover through the existing dispatch checks. A matching “Delivered” heading uses the existing delivery evidence rules.
 
-## Dispatch safeguards
+## Admin tracking page
 
-- Hold reused tracking numbers for review so a scan from an earlier parcel cannot trigger dispatch or invoicing. Keep returns to sender distinct from delivery to the customer.
-- Retry unfamiliar parcel statuses individually while keeping shared backoff for carrier-wide failures.
+- Show when a parcel is eligible for its next check and distinguish known Royal Mail and Cloudflare Browser Run limits. Show active shared pauses that extend past the usual scheduler slot, and retain the last confirmed status on a failed check.
+- Reload reads the saved results. The scheduler, carrier limits and dispatch safeguards keep their existing behavior. No database migration is required.
 
 ## Verification
 
-Verified with local D1 migrations, parser and scheduler tests, wholesale dispatch and tracking regressions, and mobile and desktop Chromium flows for the Admin page. Two fictional orders were used for the preview.
+Local parser, scheduler, downstream dispatch, Admin access and D1 API tests passed. A Chromium test exercised the heading against the carrier’s markup structure, and the Admin retry states were checked on desktop and mobile with fictional orders. TypeScript and the Wrangler dry run passed.
