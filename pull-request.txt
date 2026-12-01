@@ -1,13 +1,13 @@
-## Carrier tracking
+## Five-minute parcel tracking trial
 
-- Read Royal Mail and Parcelforce’s exact current status heading when the result icon is absent or has no label. The heading must be visible in the same result card as the exact tracking reference. Conflicting status evidence, verification screens and rate limits still prevent confirmation.
-- A matched “We’ve got it” continues to confirm handover through the existing dispatch checks. A matching “Delivered” heading uses the existing delivery evidence rules.
+- Enable the existing five-minute profile in the Worker configuration. Check up to six due parcels per run, with a 30-minute recheck for parcels awaiting handover and two hours for moving parcels. Use the saved UK collection cut-off for the existing handover priority window.
+- Keep sequential request spacing and carrier/Cloudflare backoffs. This uses the existing Worker and Cloudflare billing plan.
 
-## Admin tracking page
+## Browser usage
 
-- Show when a parcel is eligible for its next check and distinguish known Royal Mail and Cloudflare Browser Run limits. Show active shared pauses that extend past the usual scheduler slot, and retain the last confirmed status on a failed check.
-- Reload reads the saved results. The scheduler, carrier limits and dispatch safeguards keep their existing behavior. No database migration is required.
+- Record tracker checks, matched results, and reported browser milliseconds by UTC day alongside the existing counters. Keep the recent daily figures in the Admin tracking comparison under **Monitor usage**. Days with missing duration headers show partial usage. Account-wide usage remains in Cloudflare.
+- Migration 73 creates the daily summary table. The managed production deployment applies it before the Worker switches.
 
 ## Verification
 
-Local parser, scheduler, downstream dispatch, Admin access and D1 API tests passed. A Chromium test exercised the heading against the carrier’s markup structure, and the Admin retry states were checked on desktop and mobile with fictional orders. TypeScript and the Wrangler dry run passed.
+Run the scheduler, metering, Admin access and mobile browser checks. Verify the five-minute profile in the Wrangler build and confirm the live Worker matches the exact tested release.

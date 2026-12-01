@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/tracking-retry-visibility"
-EXPECTED = "d8fe36ac0180e48111d44501240849e5e68d8bb8"
+BRANCH = "ops/five-minute-parcel-tracking"
+EXPECTED = "b006a0dc2368e92058ac2d547ab57512ce30479e"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Read Parcelforce status headings and show tracking retries"
+TITLE = "Enable five-minute parcel tracking and record daily browser usage"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
