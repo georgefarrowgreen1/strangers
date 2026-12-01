@@ -13,12 +13,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/dispatch-action-row"
-EXPECTED = "527b73171929f6b040ffa0ac7d4d534c63d1733f"
+BRANCH = "feat/first-party-parcel-tracking"
+EXPECTED = "597435b4800d869b13da28c87e91f1d1e6bddd64"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Open the Wholesale staff account menu and align packing actions"
+TITLE = "Track Royal Mail parcels and show confirmed wholesale delivery"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

@@ -1,5 +1,5 @@
-Make the staff initials in the Wholesale Orders header and the name in its footer open the account menu. The menu follows the signed-in person's role and device permissions. Switching people clears the active order workspace.
+Enable scheduled Royal Mail tracking for wholesale deliveries in the staff Worker. Cloudflare Browser Run checks the public tracking page for up to three due parcels every 15 minutes, matching each result to the current booking and parcel reference. Carrier access limits and unreadable pages pause checks.
 
-Align Open order, Print order and the next packing step in one row on the desktop active order panel.
+A verified “We’ve got it” confirms carrier custody. The existing workflow dispatches a split order once every current box is in custody and runs the usual invoicing rules. Staff, Admin and wholesale customers see partial delivery counts and Delivered when every current box has arrived. Label generation continues through Click & Drop.
 
-The final local build passed all 23 Staff Orders browser tests. Mobile touch, desktop keyboard navigation, session changes and the packing row at 1240 and 1920 pixels were also checked.
+This release includes the monitoring tables and enables the binding in the Wrangler configuration used by the connected Cloudflare build. Local tests covered delivery status, customer boundaries, booking replacements and duplicate invoice prevention. The Wrangler dry run included the browser binding. Verification with an actual parcel depends on Royal Mail returning a reference-matched result.
