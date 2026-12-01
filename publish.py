@@ -14,8 +14,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "fix/verified-staff-admin-performance"
-EXPECTED = "62854eedbb6abe4c141b13a15c2d0322dd61f30e"
-PRIOR = "4f95d49759aa06df047f360e908c42811df30c9c"
+EXPECTED = "e6f7e93eab4e27606d23eb7147b164607f3d8f45"
+PRIOR = "62854eedbb6abe4c141b13a15c2d0322dd61f30e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Speed up verified Admin and Staff workspaces"
