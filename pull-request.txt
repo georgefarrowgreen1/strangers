@@ -1,5 +1,11 @@
-Adds **Daily collection** to Admin and Staff Wholesale dispatch. Staff confirm the labelled boxes that physically went with the collection and send those orders to Admin. The Admin Overview links straight to pending staff handovers. Admin can review those requests or confirm a collection directly.
+## Changes
 
-Each confirmation is tied to the exact order and booking shown during review. The release uses the existing manual dispatch workflow for notifications and eligible automatic invoices. Existing carrier-confirmed dispatch and label generation continue to use their current workflow.
+- Apply the shared rounded design to Admin, Kitchen Diary, Rota, Staff Wholesale, and Staff Login.
+- Use the approved DM Sans and lavender theme alongside the existing workspace colours on browsers without light-dark support.
+- Keep the stylesheet scoped to staff pages and serve its font from the staff asset routes.
 
-Migration 74 stores staff handover requests. The managed Cloudflare deployment applies it before switching the Worker.
+## Verification
+
+- The production asset build and TypeScript checks passed.
+- The targeted Admin asset, Admin, and wholesale domain tests passed.
+- The equivalent preview styling was checked in the browser across 46 workspace sections, including task dialogs and menus.

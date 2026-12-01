@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/wholesale-collection-handover"
-EXPECTED = "f96a4f49920b3ed54feaa86db999b40a5e54bbe8"
+BRANCH = "feat/rounded-staff-workspaces"
+EXPECTED = "46f31eef49d3ee764c023f2b3e4e42defcbcc5aa"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Review daily wholesale collections in Admin and Staff Wholesale"
+TITLE = "Unify the rounded design across Strangers staff workspaces"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
