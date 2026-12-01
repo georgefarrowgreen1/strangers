@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "ops/five-minute-parcel-tracking"
-EXPECTED = "b006a0dc2368e92058ac2d547ab57512ce30479e"
+BRANCH = "feat/wholesale-collection-handover"
+EXPECTED = "f96a4f49920b3ed54feaa86db999b40a5e54bbe8"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Enable five-minute parcel tracking and record daily browser usage"
+TITLE = "Review daily wholesale collections in Admin and Staff Wholesale"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

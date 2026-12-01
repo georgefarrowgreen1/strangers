@@ -1,13 +1,5 @@
-## Five-minute parcel tracking trial
+Adds **Daily collection** to Admin and Staff Wholesale dispatch. Staff confirm the labelled boxes that physically went with the collection and send those orders to Admin. The Admin Overview links straight to pending staff handovers. Admin can review those requests or confirm a collection directly.
 
-- Enable the existing five-minute profile in the Worker configuration. Check up to six due parcels per run, with a 30-minute recheck for parcels awaiting handover and two hours for moving parcels. Use the saved UK collection cut-off for the existing handover priority window.
-- Keep sequential request spacing and carrier/Cloudflare backoffs. This uses the existing Worker and Cloudflare billing plan.
+Each confirmation is tied to the exact order and booking shown during review. The release uses the existing manual dispatch workflow for notifications and eligible automatic invoices. Existing carrier-confirmed dispatch and label generation continue to use their current workflow.
 
-## Browser usage
-
-- Record tracker checks, matched results, and reported browser milliseconds by UTC day alongside the existing counters. Keep the recent daily figures in the Admin tracking comparison under **Monitor usage**. Days with missing duration headers show partial usage. Account-wide usage remains in Cloudflare.
-- Migration 73 creates the daily summary table. The managed production deployment applies it before the Worker switches.
-
-## Verification
-
-Run the scheduler, metering, Admin access and mobile browser checks. Verify the five-minute profile in the Wrangler build and confirm the live Worker matches the exact tested release.
+Migration 74 stores staff handover requests. The managed Cloudflare deployment applies it before switching the Worker.
