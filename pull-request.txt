@@ -1,16 +1,5 @@
-## What changed
+Staff and Admin now open one Orders & dispatch workspace. All work, Packing, Dispatch, Attention and History share the existing order list across Royal Mail, bike delivery and collection. Both roles can search by saved delivery location and filter by delivery method.
 
-Admin now has one searchable Settings directory, available from the sidebar, More on mobile and the account menu. Desktop keeps the search and category list visible beside the selected setting. On phones each selection opens a full-width page, with Back restoring the search and keyboard focus.
+Ready postal orders show their current next action. The Action column and Attention use the same carrier and booking evidence as the postal stages. Daily handover uses the existing staff report and Admin confirmation, including exact-box verification. Label booking, alternative couriers, manual dispatch, invoicing and permissions continue through their existing handlers. Existing dispatch bookmarks remain usable.
 
-The 19 subpages cover account and device preferences, sites and staff, the consumer storefront, wholesale orders and roasting, accounting, delivery, CRM, security and backups. Existing workflow shortcuts and bookmarked URLs lead into the same settings. Each site's Diary and Rota controls open for the selected location.
-
-The wholesale order queue has one shortcut to its settings in the directory. Royal Mail settings can return directly to Dispatch. QuickBooks remembers when setup started in the invoice workspace, including across a provider sign-in.
-
-The storefront theme uses the existing versioned draft and publication process. Staff preferences and checkout use narrowly scoped Admin reads. Opening the directory does not change configuration or enable CRM features.
-
-## Verification
-
-- Browser coverage opens all 19 subpages and checks navigation, keyboard use, touch widths, staff access, saved wholesale and roast settings, checkout and all 33 CRM switches.
-- A concurrent storefront edit is rejected and reloaded. Changing the theme leaves the published storefront intact.
-- Existing coverage exercises QuickBooks callbacks, invoicing, Royal Mail parcel tracking, the bike courier, staff permissions and payroll.
-- The CRM shipped separately. This release moves its controls into Admin Settings.
+The browser checks exercise both workspaces, 320px mobile layout, native label booking, multi-box preparation, staff handover and Admin approval. Database coverage tests role-specific actions, live versus historical orders, filter counts and the absence of staff pricing data.
