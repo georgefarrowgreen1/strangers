@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/unified-wholesale-operations"
-EXPECTED = "89bfc0ff3e4dd4a9d864c8c14330e7ad075008c8"
-PRIOR = "d76829233ac3f2a468780268707e6e1abe7ffd11"
+EXPECTED = "77309e8b81bb7896a1c0b36f567879b65d37c0e0"
+PRIOR = "89bfc0ff3e4dd4a9d864c8c14330e7ad075008c8"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
