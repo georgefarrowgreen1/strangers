@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/staff-workflow-layouts"
-EXPECTED = "2ecd559b05d83757ad00ab71ff270568e30f00e9"
-PRIOR = "a75a7915a40240859a86c745ed13f6bf1063d996"
+EXPECTED = "e0d7336b869ac94a73bcb1a32331ec102c0c1df5"
+PRIOR = "2ecd559b05d83757ad00ab71ff270568e30f00e9"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Improve staff workflows and save Royal Mail tracking on manual dispatch"
