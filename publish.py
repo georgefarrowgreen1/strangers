@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/staff-admin-motion"
-EXPECTED = "d385c66e4236b32177ca2c552c8892a7cb2271f2"
-PRIOR = None
+EXPECTED = "ae3c362f7467b4ef4b44e5d4b03f0fa52ba7a847"
+PRIOR = "d385c66e4236b32177ca2c552c8892a7cb2271f2"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
