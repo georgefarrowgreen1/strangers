@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/refine-staff-motion"
-EXPECTED = "711357d61fd1f46c192bf17c2e99f99d3441ba3a"
-PRIOR = "199688e50fe19fdd68e75a6dbc6d154b9c41bcdd"
+BRANCH = "feat/repair-mobile-control-layout"
+EXPECTED = "fa89576a7ab7a4b54463507c34bb9babbb5f061d"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Polish staff workflows and add accessible motion"
+TITLE = "Fix mobile controls across staff and admin workspaces"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
