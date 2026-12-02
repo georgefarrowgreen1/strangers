@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/local-bike-courier"
-EXPECTED = "e71597d6140e06f238329df0e66e14fb0ec432ec"
-PRIOR = "8947724b018029c691f9a87ab0f4abfe2c343103"
+EXPECTED = "f1751ea746284eb0606a79c901a466d97f3d131e"
+PRIOR = "e71597d6140e06f238329df0e66e14fb0ec432ec"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Add WhatsApp collection and dispatch updates for local bike deliveries"
