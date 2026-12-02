@@ -1,5 +1,17 @@
-The Admin and Staff motion audit found good coverage for navigation, modal opening and loading. The biggest gaps were detail and calendar changes that snapped, plus chart and detail animations that replayed on refresh.
+## What changes
 
-This release adds short, intentional reveals to People, Activity, Admin order previews and Insights, Diary dates, Rota days and Staff Wholesale. Background refreshes no longer replay Wholesale order and chart reveals. Toasts and disclosures share purposeful feedback, and the Rota selection keeps text and focus readable as it moves.
+The Admin site gains a unified customer CRM for registered retail accounts and wholesale businesses. Customer CRM → Settings contains 33 persistent switches. A new or upgraded database starts with every switch off. Each administrator sees the saved setting, its effective state and any dependencies.
 
-Desktop and mobile review exercised keyboard focus, Reduced Motion, repeat selections, passive reloads and session concealment. Chromium and WebKit both verified that a live switch to Reduce Motion stops new reveals. Existing navigation, modal dismissal and application data flow are preserved.
+The workspace includes purchase insights, location-aware follow-ups, saved audiences and drafts, and branded message previews for 12 occasions across five channels. Admins can opt into individual contact, reviewed consumer audience campaigns and six evidence-based email automations. Draft suggestions use the approved brand copy.
+
+## Delivery behaviour
+
+Admin-only routes and scheduled Workers enforce the same settings. Delivery checks the current live source, destination, channel, occasion and applicable consent. Re-enabling a source requires a fresh snapshot for delivery. Switching features off and on invalidates older approvals. Opt-outs remain available while paused. Campaign approvals expire after ten minutes and deduplicate recipients across pages and retries.
+
+Email uses the existing Resend integration with a dedicated CRM sender. The optional private Worker under integrations/crm-messaging supports Twilio SMS, RCS and WhatsApp plus Firebase push. Provider onboarding is separate. Existing order, invoice and staff notifications retain their normal delivery path.
+
+## Verification and release
+
+The local checks include D1 migrations from existing installations, a real Admin browser session, source isolation, branded mail rendering, campaign approval and consent changes, provider fixtures and Worker dry runs. No real customer messages were sent.
+
+The signed storefront source is on its own feat/unified-crm-feed branch at d3a67bc in the retail Site repository. Release that feed before using the consumer connector. Checkout remains in preview mode and its orders cannot qualify for real outreach. The private design preview uses fictional data.

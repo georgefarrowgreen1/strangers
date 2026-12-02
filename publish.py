@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/staff-admin-motion"
-EXPECTED = "ae3c362f7467b4ef4b44e5d4b03f0fa52ba7a847"
-PRIOR = "d385c66e4236b32177ca2c552c8892a7cb2271f2"
+BRANCH = "feat/unified-crm"
+EXPECTED = "a0ac5e6eb100434ba6a996091c30b87c6af257c2"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Refine motion across Admin and Staff workflows"
+TITLE = "Add the Admin customer CRM with all 33 features switched off"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -229,17 +229,17 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing staff workflows in WebKit", "Checking Diary task completion, People selection and the mobile control layouts.")
-    archive = work / "webkit-source.tar"
+    progress.update("Testing the default-off CRM in a browser", "Checking saved switches, branded mobile previews and held campaign recipients.")
+    archive = work / "crm-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
-        "--env", "CI=1", "--env", "UI_BROWSER=webkit", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && node --test --test-concurrency=1 test/iphone-workspace.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/diary-next-task.e2e.test.mjs",
+        "--env", "CI=1", "mcr.microsoft.com/playwright:v1.63.0-noble",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --test --test-concurrency=1 test/crm-settings.e2e.test.mjs",
     ], env=runner)
-    progress.update("WebKit workflow checks passed", "Diary, People, and the mobile control checks passed on the reviewed source.")
+    progress.update("CRM browser checks passed", "A fresh installation had 33 off switches, previewing an email produced no delivery job and a held audience offered no send action.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
