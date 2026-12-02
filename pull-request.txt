@@ -11,4 +11,4 @@ The storefront theme uses the existing versioned draft and publication process. 
 - Browser coverage opens all 19 subpages and checks navigation, keyboard use, touch widths, staff access, saved wholesale and roast settings, checkout and all 33 CRM switches.
 - A concurrent storefront edit is rejected and reloaded. Changing the theme leaves the published storefront intact.
 - Existing coverage exercises QuickBooks callbacks, invoicing, Royal Mail parcel tracking, the bike courier, staff permissions and payroll.
-- The separate CRM production release is already live. This pull request is staged for review.
+- The CRM shipped separately. This release moves its controls into Admin Settings.

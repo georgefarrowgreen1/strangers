@@ -21,7 +21,7 @@ TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
 TITLE = "Unify Admin settings in a searchable directory with dedicated subpages"
-DRAFT_ONLY = True
+DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking live CRM access", "The production release marker was verified. Checking the CRM interface and its sign-in boundaries.", url=url)
-    command(["node", str(ROOT / "crm-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released CRM settings interface was present, signed-out Admin access required sign-in, and the consumer site did not expose the Admin endpoint. The usual production checks also passed.", conclusion="success", url=url)
+    progress.update("Checking live Admin Settings", "Checking the released directory, its mobile styles and the sign-in requirements for the settings endpoints.", url=url)
+    command(["node", str(ROOT / "settings-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released Admin Settings assets matched the tested build. The Admin API required sign-in and the consumer site did not expose it. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -241,7 +241,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --test --test-concurrency=1 test/admin-settings.e2e.test.mjs test/crm-settings.e2e.test.mjs",
     ], env=runner)
-    progress.update("Admin Settings browser checks passed", "The signed-in settings directory, all 19 subpages, draft concurrency and the existing CRM controls passed. Preparing the separate draft pull request.")
+    progress.update("Admin Settings browser checks passed", "The signed-in directory, all 19 subpages, storefront draft concurrency and the existing CRM controls passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
