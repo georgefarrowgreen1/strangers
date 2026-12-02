@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/staff-workflow-layouts"
-EXPECTED = "0628d7748302b563e7f99a028aafc42483560933"
-PRIOR = None
+EXPECTED = "a75a7915a40240859a86c745ed13f6bf1063d996"
+PRIOR = "0628d7748302b563e7f99a028aafc42483560933"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Improve phone and desktop layouts for five staff workflows"
@@ -216,7 +216,7 @@ def publish(env, progress, work):
             ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
              "--state", "open", "--json", "isDraft,headRefOid"], env=env,
         ))
-        if any(not pr["isDraft"] or pr["headRefOid"] != EXPECTED for pr in open_prs):
+        if any(not pr["isDraft"] or pr["headRefOid"] not in (EXPECTED, PRIOR) for pr in open_prs):
             raise RuntimeError("The open pull request is outside this draft release.")
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
