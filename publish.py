@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/unified-admin-settings"
-EXPECTED = "b7138b8586babbc016dcfa1f35b6485593c97ab9"
-PRIOR = None
+EXPECTED = "a9cdc8a074bbf3d54d085ebab7d3c2aeb95c0495"
+PRIOR = "b7138b8586babbc016dcfa1f35b6485593c97ab9"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
