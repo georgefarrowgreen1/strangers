@@ -187,7 +187,23 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The production sign-in, retail and wholesale boundary checks passed for the matching release.", conclusion="success", url=url)
+    with urllib.request.urlopen("https://admin.staffstrangerscoffee.com/admin/crm.js", timeout=20) as response:
+        source = response.read(1024 * 1024)
+        if response.status != 200 or b"crm-switch-" not in source or b"CRM settings" not in source:
+            raise RuntimeError("The live Admin site did not return the CRM settings interface.")
+    for address, expected_status in (
+        ("https://admin.staffstrangerscoffee.com/api/admin/crm/features", 401),
+        ("https://preview.staffstrangerscoffee.com/api/admin/crm/features", 404),
+    ):
+        try:
+            with urllib.request.urlopen(address, timeout=20) as response:
+                status = response.status
+        except urllib.error.HTTPError as error:
+            status = error.code
+            error.close()
+        if status != expected_status:
+            raise RuntimeError(f"The CRM access check for {address} returned {status}, expected {expected_status}.")
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released CRM settings interface was present, signed-out Admin access required sign-in, and the consumer site did not expose the Admin endpoint. The usual production checks also passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -236,7 +252,7 @@ def publish(env, progress, work):
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
-        "--env", "CI=1", "mcr.microsoft.com/playwright:v1.63.0-noble",
+        "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --test --test-concurrency=1 test/crm-settings.e2e.test.mjs",
     ], env=runner)
     progress.update("CRM browser checks passed", "A fresh installation had 33 off switches, previewing an email produced no delivery job and a held audience offered no send action.")
