@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/tracking-limit-source"
-EXPECTED = "976375aed79826d50684f75ac9e882626eabb7f0"
+BRANCH = "feat/staff-admin-motion"
+EXPECTED = "d385c66e4236b32177ca2c552c8892a7cb2271f2"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Show who restricted each parcel tracking check"
+TITLE = "Refine motion across Admin and Staff workflows"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

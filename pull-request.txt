@@ -1,5 +1,5 @@
-Strangers Tracking now shows who imposed a parcel check limit and when the parcel is eligible for another check. Admins can distinguish limits and blocks from Royal Mail and Cloudflare Browser Run.
+The Admin and Staff motion audit found good coverage for navigation, modal opening and loading. The biggest gaps were detail and calendar changes that snapped, plus chart and detail animations that replayed on refresh.
 
-Check history records the source of each completed attempt. Migration 76 recovers the source for an older entry only when the current saved result matches the full booking and attempt. Unknown sources stay marked as unrecorded. Existing cooldown timings apply.
+This release adds short, intentional reveals to People, Activity, Admin order previews and Insights, Diary dates, Rota days and Staff Wholesale. Background refreshes no longer replay Wholesale order and chart reveals. Toasts and disclosures share purposeful feedback, and the Rota selection keeps text and focus readable as it moves.
 
-The upgrade fixture verifies exact backfill and protection across booking accounts. The desktop and mobile browser fixture covers both providers, a blocked check, an older unknown result and the next eligible retry time.
+Desktop and mobile review exercised keyboard focus, Reduced Motion, repeat selections, passive reloads and session concealment. Existing navigation, modal dismissal and application data flow are preserved.
