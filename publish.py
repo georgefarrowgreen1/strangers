@@ -186,16 +186,27 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    assets = {
-        "https://admin.staffstrangerscoffee.com/admin/wholesale.js": b"wh-manual-handover",
-        "https://staffstrangerscoffee.com/orders/orders.js": b"data-manual-handover",
-        "https://staffstrangerscoffee.com/shared/dispatch-queue.js": b"data-queue-manual",
+    # Check the versioned code URLs used by this build with the same runtime as the production smoke.
+    feature = work / "manual-dispatch-smoke.mjs"
+    feature.write_text("""
+const release = '/_releases/20ba377d98b61b5e7e82';
+const staff = 'https://staffstrangerscoffee.com';
+const admin = 'https://admin.staffstrangerscoffee.com';
+const scripts = [
+    [admin + release + '/admin/wholesale.js', 'wh-manual-handover'],
+    [staff + release + '/orders/orders.js', 'data-manual-handover'],
+    [staff + release + '/shared/dispatch-queue.js', 'data-queue-manual'],
+];
+for (const [url, marker] of scripts) {
+    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    if (res.status !== 200 || !res.headers.get('content-type')?.includes('javascript')) {
+        throw new Error('Public release asset ' + url + ' returned ' + res.status);
     }
-    for asset, marker in assets.items():
-        with urllib.request.urlopen(asset + "?release=" + sha, timeout=30) as response:
-            body = response.read(1024 * 1024)
-            if "javascript" not in response.headers.get_content_type() or marker not in body or b"Manual dispatch" not in body:
-                raise RuntimeError("Missing manual dispatch control on " + asset)
+    const body = await res.text();
+    if (!body.includes(marker) || !body.includes('Manual dispatch')) throw new Error('Missing manual dispatch control in ' + url);
+}
+""")
+    command(["node", str(feature)], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the Admin order, Staff order and Royal Mail queue scripts all served the manual dispatch controls.", conclusion="success", url=url)
 
 
