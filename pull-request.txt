@@ -1,11 +1,9 @@
-## Local bike delivery
+## Manual dispatch
 
-Admin can enable local bike delivery for an individual wholesale customer. New delivery orders use that route, including staff-taken orders and eligible standing-order runs. Customers can still collect from the Roastery. Bike orders retain their delivery address and pricing, and stay outside Royal Mail booking and tracking.
+Add Manual dispatch beside tracking in the Admin wholesale order and the Royal Mail dispatch queues for administrators. Staff retain their handover-reporting workflow. Review shows each downloaded label's tracking number and requires confirmation of handover. The Worker checks the order revision and exact labels again, then stores the number for each parcel with the dispatch.
 
-Staff record the actual packed weight and box count before marking a bike order Ready. Ready and Dispatched each create a durable courier notification for the configured, opted-in recipient. The sender uses two WhatsApp utility templates with the order reference, business, destination, parcel contents, weight and box count. Admin can inspect the send result.
+The manual Click & Drop flow also accepts an externally purchased Royal Mail reference or tracking URL. It requires a usable Royal Mail number and preserves legacy booked labels when the order revision advances.
 
-## Connection and verification
+## Verification
 
-Admin connects the business sender through OAuth 2. The Worker protects the one-use authorization state, verifies the sender and template configuration and stores the token encrypted. The deploy guide documents the account settings and connection requirements.
-
-Mock provider tests exercise token exchange, consent, retries, concurrent delivery, duplicate prevention and ambiguous responses. Browser tests cover phone and desktop checkout, packing, handover and Admin setup. No live WhatsApp test messages were sent.
+Real Worker and D1 tests cover single- and multi-box orders, saved order and customer history, cancellation, stale labels, permissions and mobile and desktop layouts. Provider requests use test fixtures. No customer order was dispatched in production during verification.

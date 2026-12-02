@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/local-bike-courier"
-EXPECTED = "212cfac492aa55918635ea7e497d013ae0b9b45e"
-PRIOR = "c93f8566a4f2db19de85c8f04544c4076d80d9c8"
+BRANCH = "fix/manual-dispatch-actions"
+EXPECTED = "0cd006b4cfd8bf906be316c3b764987f83fbdd40"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Add WhatsApp collection and dispatch updates for local bike deliveries"
+TITLE = "Put Manual dispatch beside tracking and persist each Royal Mail reference"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -186,7 +186,17 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the bike courier assets and protected setup routes passed their checks.", conclusion="success", url=url)
+    assets = {
+        "https://admin.staffstrangerscoffee.com/admin/wholesale.js": b"wh-manual-handover",
+        "https://staffstrangerscoffee.com/orders/orders.js": b"data-manual-handover",
+        "https://staffstrangerscoffee.com/shared/dispatch-queue.js": b"data-queue-manual",
+    }
+    for asset, marker in assets.items():
+        with urllib.request.urlopen(asset + "?release=" + sha, timeout=30) as response:
+            body = response.read(1024 * 1024)
+            if "javascript" not in response.headers.get_content_type() or marker not in body or b"Manual dispatch" not in body:
+                raise RuntimeError("Missing manual dispatch control on " + asset)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the Admin order, Staff order and Royal Mail queue scripts all served the manual dispatch controls.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
