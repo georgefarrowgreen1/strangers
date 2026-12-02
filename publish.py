@@ -14,8 +14,8 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/repair-mobile-control-layout"
-EXPECTED = "fa89576a7ab7a4b54463507c34bb9babbb5f061d"
+BRANCH = "fix/mobile-workspace-controls"
+EXPECTED = "87aa72c4a46366d56401b4065a76ced816d87133"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
@@ -226,6 +226,19 @@ def publish(env, progress, work):
     actual = command(["git", "rev-parse", BRANCH], env=env, cwd=source)
     if actual != EXPECTED:
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
+    # Check the reviewed revision in an isolated browser container before publishing it.
+    # Only the source archive is mounted. Repository credentials stay on the host.
+    progress.update("Testing phone layouts in WebKit", "Checking the Diary, People filters and Royal Mail tabs at 320px and 440px before release.")
+    archive = work / "webkit-source.tar"
+    command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
+    runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
+    command([
+        "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
+        "--env", "CI=1", "--env", "UI_BROWSER=webkit", "mcr.microsoft.com/playwright:v1.63.0-noble",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && node --test test/iphone-workspace.e2e.test.mjs",
+    ], env=runner)
+    progress.update("WebKit phone checks passed", "Both phone widths passed against the exact source being published.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
