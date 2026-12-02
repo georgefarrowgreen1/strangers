@@ -15,12 +15,12 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/local-bike-courier"
-EXPECTED = "f1751ea746284eb0606a79c901a466d97f3d131e"
-PRIOR = "e71597d6140e06f238329df0e66e14fb0ec432ec"
+EXPECTED = "c93f8566a4f2db19de85c8f04544c4076d80d9c8"
+PRIOR = "f1751ea746284eb0606a79c901a466d97f3d131e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Add WhatsApp collection and dispatch updates for local bike deliveries"
-DRAFT_ONLY = True
+DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -177,7 +177,7 @@ def verify_live_release(sha, url, progress, work):
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
     blob = b"blob " + str(len(script)).encode() + b"\x00" + script
-    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "e11ae47dd5753dc1d31aae76aeb2b5d375841edb":
+    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "2baf1b117217e634ff234c767cc1ec48e9112252":
         raise RuntimeError("The repository smoke script changed. Review it before checking this release.")
     path = work / "production-smoke.mjs"
     path.write_bytes(script)
@@ -186,7 +186,7 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the protected routes passed their checks.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the bike courier assets and protected setup routes passed their checks.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
