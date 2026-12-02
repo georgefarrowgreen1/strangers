@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/refine-staff-motion"
-EXPECTED = "5e1d34556d098f7195a5c9bc3f19b65a98b4ad1a"
-PRIOR = None
+EXPECTED = "199688e50fe19fdd68e75a6dbc6d154b9c41bcdd"
+PRIOR = "5e1d34556d098f7195a5c9bc3f19b65a98b4ad1a"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 TITLE = "Polish staff workflows and add accessible motion"
