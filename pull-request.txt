@@ -5,9 +5,11 @@
 - Improve Admin filters, Sickness panels, and Overview affordances. Refine Wholesale search, loading, keyboard focus, packing, and collection review.
 - Use the shared rounded confirmation for packing and order changes. Preserve the previous draft or order when the user cancels or the workspace changes.
 - Refine Staff Login forms and recovery choices at short and narrow sizes.
+- Keep the mobile site editor waiting for the actual storefront preview if its iframe opens with a blank document first.
 
 ## Verification
 
 - Reviewed rendered phone and desktop views in light and dark, including populated and empty states.
 - Tested sliding tabs with keyboard navigation and runtime reduced motion. Tested both cancelling and confirming a packing rollback, and verified customer lookup while a response is pending.
+- Verified the editable storefront preview after an initial blank iframe load.
 - The production asset build and TypeScript checks passed.

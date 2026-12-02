@@ -15,10 +15,10 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/refine-staff-motion"
-EXPECTED = "199688e50fe19fdd68e75a6dbc6d154b9c41bcdd"
-PRIOR = "5e1d34556d098f7195a5c9bc3f19b65a98b4ad1a"
+EXPECTED = "711357d61fd1f46c192bf17c2e99f99d3441ba3a"
+PRIOR = "199688e50fe19fdd68e75a6dbc6d154b9c41bcdd"
 TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = 46776873351
+REVIEWED_BROWSER_RETRY = None
 TITLE = "Polish staff workflows and add accessible motion"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
