@@ -1,17 +1,14 @@
-## What changes
+## What changed
 
-The Admin site gains a unified customer CRM for registered retail accounts and wholesale businesses. Customer CRM → Settings contains 33 persistent switches. A new or upgraded database starts with every switch off. Each administrator sees the saved setting, its effective state and any dependencies.
+Admin now has one searchable Settings directory, available from the sidebar, More on mobile and the account menu. Desktop keeps the search and category list visible beside the selected setting. On phones each selection opens a full-width page, with Back restoring the search and keyboard focus.
 
-The workspace includes purchase insights, location-aware follow-ups, saved audiences and drafts, and branded message previews for 12 occasions across five channels. Admins can opt into individual contact, reviewed consumer audience campaigns and six evidence-based email automations. Draft suggestions use the approved brand copy.
+The 19 subpages cover account and device preferences, sites and staff, the consumer storefront, wholesale orders and roasting, accounting, delivery, CRM, security and backups. Existing workflow shortcuts and bookmarked URLs lead into the same settings. Each site's Diary and Rota controls open for the selected location.
 
-## Delivery behaviour
+The storefront theme uses the existing versioned draft and publication process. Staff preferences and checkout use narrowly scoped Admin reads. Opening the directory does not change configuration or enable CRM features.
 
-Admin-only routes and scheduled Workers enforce the same settings. Delivery checks the current live source, destination, channel, occasion and applicable consent. Re-enabling a source requires a fresh snapshot for delivery. Switching features off and on invalidates older approvals. Opt-outs remain available while paused. Campaign approvals expire after ten minutes and deduplicate recipients across pages and retries.
+## Verification
 
-Email uses the existing Resend integration with a dedicated CRM sender. The optional private Worker under integrations/crm-messaging supports Twilio SMS, RCS and WhatsApp plus Firebase push. Provider onboarding is separate. Existing order, invoice and staff notifications retain their normal delivery path.
-
-## Verification and release
-
-The local checks include D1 migrations from existing installations, a real Admin browser session, source isolation, branded mail rendering, campaign approval and consent changes, provider fixtures and Worker dry runs. No real customer messages were sent.
-
-The signed storefront source is on its own feat/unified-crm-feed branch at d3a67bc in the retail Site repository. Release that feed before using the consumer connector. Checkout remains in preview mode and its orders cannot qualify for real outreach. The private design preview uses fictional data.
+- Browser coverage opens all 19 subpages and checks navigation, keyboard use, touch widths, staff access, saved wholesale and roast settings, checkout and all 33 CRM switches.
+- A concurrent storefront edit is rejected and reloaded. Changing the theme leaves the published storefront intact.
+- Existing coverage exercises QuickBooks callbacks, invoicing, Royal Mail parcel tracking, the bike courier, staff permissions and payroll.
+- The separate CRM production release is already live. This pull request is staged for review.

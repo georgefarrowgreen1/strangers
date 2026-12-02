@@ -14,14 +14,14 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/unified-crm"
-EXPECTED = "a0ac5e6eb100434ba6a996091c30b87c6af257c2"
+BRANCH = "feat/unified-admin-settings"
+EXPECTED = "b7138b8586babbc016dcfa1f35b6485593c97ab9"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Add the Admin customer CRM with all 33 features switched off"
-DRAFT_ONLY = False
+TITLE = "Unify Admin settings in a searchable directory with dedicated subpages"
+DRAFT_ONLY = True
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -231,17 +231,17 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing the default-off CRM in a browser", "Checking saved switches, branded mobile previews and held campaign recipients.")
-    archive = work / "crm-source.tar"
+    progress.update("Testing Admin Settings in a browser", "Checking the 19 subpages, phone and desktop layouts, saved settings and storefront draft conflicts.")
+    archive = work / "settings-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --test --test-concurrency=1 test/crm-settings.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --test --test-concurrency=1 test/admin-settings.e2e.test.mjs test/crm-settings.e2e.test.mjs",
     ], env=runner)
-    progress.update("CRM browser checks passed", "A fresh installation had 33 off switches, previewing an email produced no delivery job and a held audience offered no send action.")
+    progress.update("Admin Settings browser checks passed", "The signed-in settings directory, all 19 subpages, draft concurrency and the existing CRM controls passed. Preparing the separate draft pull request.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
