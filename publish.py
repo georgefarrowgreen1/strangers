@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/manual-dispatch-actions"
-EXPECTED = "0cd006b4cfd8bf906be316c3b764987f83fbdd40"
+BRANCH = "fix/royal-mail-tracking-form"
+EXPECTED = "38c45f9f15c5e61194e87cb4a13ed6e880664f55"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Put Manual dispatch beside tracking and persist each Royal Mail reference"
+TITLE = "Read Royal Mail tracking through its public form"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -186,28 +186,7 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    # Check the versioned code URLs used by this build with the same runtime as the production smoke.
-    feature = work / "manual-dispatch-smoke.mjs"
-    feature.write_text("""
-const release = '/_releases/20ba377d98b61b5e7e82';
-const staff = 'https://staffstrangerscoffee.com';
-const admin = 'https://admin.staffstrangerscoffee.com';
-const scripts = [
-    [admin + release + '/admin/wholesale.js', 'wh-manual-handover'],
-    [staff + release + '/orders/orders.js', 'data-manual-handover'],
-    [staff + release + '/shared/dispatch-queue.js', 'data-queue-manual'],
-];
-for (const [url, marker] of scripts) {
-    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
-    if (res.status !== 200 || !res.headers.get('content-type')?.includes('javascript')) {
-        throw new Error('Public release asset ' + url + ' returned ' + res.status);
-    }
-    const body = await res.text();
-    if (!body.includes(marker) || !body.includes('Manual dispatch')) throw new Error('Missing manual dispatch control in ' + url);
-}
-""")
-    command(["node", str(feature)], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff, trade, and retail routes served the matching release and the Admin order, Staff order and Royal Mail queue scripts all served the manual dispatch controls.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The production sign-in, retail and wholesale boundary checks passed for the matching release.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):

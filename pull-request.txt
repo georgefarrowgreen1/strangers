@@ -1,9 +1,5 @@
-## Manual dispatch
+Royal Mail sometimes shows its tracking form when a direct parcel link opens. Strangers parcel tracking can now submit that same public form in Cloudflare Browser Run and read the result. It can decline optional cookies using Royal Mail's visible preference and only records a status when the result matches the parcel's reference.
 
-Add Manual dispatch beside tracking in the Admin wholesale order and the Royal Mail dispatch queues for administrators. Staff retain their handover-reporting workflow. Review shows each downloaded label's tracking number and requires confirmation of handover. The Worker checks the order revision and exact labels again, then stores the number for each parcel with the dispatch.
+The lookup stops on verification prompts, carrier denials and rate limits. Existing per-parcel retries and Cloudflare pacing still apply. The existing read-only lookup remains available for deployments whose browser binding lacks script sessions.
 
-The manual Click & Drop flow also accepts an externally purchased Royal Mail reference or tracking URL. It requires a usable Royal Mail number and preserves legacy booked labels when the order revision advances.
-
-## Verification
-
-Real Worker and D1 tests cover single- and multi-box orders, saved order and customer history, cancellation, stale labels, permissions and mobile and desktop layouts. Provider requests use test fixtures. No customer order was dispatched in production during verification.
+The rollout enables the form flow in production. Chromium fixtures exercise direct results, normal form submission, optional-cookie dismissal, mismatched references, CAPTCHA and Retry-After. The Worker tests check how observed status and rate limits flow into the tracking monitor. A live carrier result needs separate verification from the production Browser Run account.
