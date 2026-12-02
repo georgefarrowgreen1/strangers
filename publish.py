@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/refine-staff-workspace-ux"
-EXPECTED = "2bfcdc46663c8ee0c5b09d081eb8068799115de5"
-PRIOR = "2932c51d88805d2cdbdc2dd1ef11dac1ec826859"
+BRANCH = "feat/refine-staff-motion"
+EXPECTED = "5e1d34556d098f7195a5c9bc3f19b65a98b4ad1a"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Refine staff workspaces across phone and desktop"
+TITLE = "Polish staff workflows and add accessible motion"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

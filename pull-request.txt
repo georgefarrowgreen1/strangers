@@ -1,13 +1,13 @@
-## Changes
+## Staff interface
 
-- Standardize navigation, active states, focus indicators and touch targets across Admin, Kitchen Diary, Rota and Staff Wholesale.
-- Improve Daily Diary progress and date controls, Admin shortcuts and queue filters, Rota period navigation and shift cards, and Wholesale order and dispatch layouts at narrow widths.
-- Align dialog surfaces, packing and collection controls, account menus, and Staff Login with the rounded light and dark design.
+- Add shared movement between confirmed workspace sections, sliding indicators on selected tabs, and short button feedback. Respect reduced motion and stop transitions while account or order access is locked.
+- Keep Diary date labels unambiguous while retaining native date entry. Make shift timelines, settings, and holiday actions easier to read on phones and desktop.
+- Improve Admin filters, Sickness panels, and Overview affordances. Refine Wholesale search, loading, keyboard focus, packing, and collection review.
+- Use the shared rounded confirmation for packing and order changes. Preserve the previous draft or order when the user cancels or the workspace changes.
+- Refine Staff Login forms and recovery choices at short and narrow sizes.
 
 ## Verification
 
-- Checked 67 workspace routes at phone and desktop widths and reviewed Staff Login with a local test account.
-- Ran targeted Chromium workflows for the diary, Admin Overview, wholesale orders and printing, dispatch collection handover, Rota, holidays, and payroll.
-- Added responsive navigation coverage for 320, 393, 1024 and 1440 px, including keyboard focus and retaining the selected section after using Skip to content.
-- Confirmed that the Diary Records count clears its label and that Rota holiday navigation targets remain 44 px.
-- TypeScript and the production asset build passed.
+- Reviewed rendered phone and desktop views in light and dark, including populated and empty states.
+- Tested sliding tabs with keyboard navigation and runtime reduced motion. Tested both cancelling and confirming a packing rollback, and verified customer lookup while a response is pending.
+- The production asset build and TypeScript checks passed.
