@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/royal-mail-tracking-form"
-EXPECTED = "38c45f9f15c5e61194e87cb4a13ed6e880664f55"
+BRANCH = "fix/tracking-limit-source"
+EXPECTED = "976375aed79826d50684f75ac9e882626eabb7f0"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-REVIEWED_QUICKBOOKS_RETRY = 46880547008
-TITLE = "Read Royal Mail tracking through its public form"
+REVIEWED_QUICKBOOKS_RETRY = None
+TITLE = "Show who restricted each parcel tracking check"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

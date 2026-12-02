@@ -1,5 +1,5 @@
-Royal Mail sometimes shows its tracking form when a direct parcel link opens. Strangers parcel tracking can now submit that same public form in Cloudflare Browser Run and read the result. It can decline optional cookies using Royal Mail's visible preference and only records a status when the result matches the parcel's reference.
+Strangers Tracking now shows who imposed a parcel check limit and when the parcel is eligible for another check. Admins can distinguish limits and blocks from Royal Mail and Cloudflare Browser Run.
 
-The lookup stops on verification prompts, carrier denials and rate limits. Existing per-parcel retries and Cloudflare pacing still apply. The existing read-only lookup remains available for deployments whose browser binding lacks script sessions.
+Check history records the source of each completed attempt. Migration 76 recovers the source for an older entry only when the current saved result matches the full booking and attempt. Unknown sources stay marked as unrecorded. Existing cooldown timings apply.
 
-The rollout enables the form flow in production. Chromium fixtures exercise direct results, normal form submission, optional-cookie dismissal, mismatched references, CAPTCHA and Retry-After. The Worker tests check how observed status and rate limits flow into the tracking monitor. A live carrier result needs separate verification from the production Browser Run account.
+The upgrade fixture verifies exact backfill and protection across booking accounts. The desktop and mobile browser fixture covers both providers, a blocked check, an older unknown result and the next eligible retry time.
