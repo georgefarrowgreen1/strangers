@@ -187,22 +187,8 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    with urllib.request.urlopen("https://admin.staffstrangerscoffee.com/admin/crm.js", timeout=20) as response:
-        source = response.read(1024 * 1024)
-        if response.status != 200 or b"crm-switch-" not in source or b"CRM settings" not in source:
-            raise RuntimeError("The live Admin site did not return the CRM settings interface.")
-    for address, expected_status in (
-        ("https://admin.staffstrangerscoffee.com/api/admin/crm/features", 401),
-        ("https://preview.staffstrangerscoffee.com/api/admin/crm/features", 404),
-    ):
-        try:
-            with urllib.request.urlopen(address, timeout=20) as response:
-                status = response.status
-        except urllib.error.HTTPError as error:
-            status = error.code
-            error.close()
-        if status != expected_status:
-            raise RuntimeError(f"The CRM access check for {address} returned {status}, expected {expected_status}.")
+    progress.update("Checking live CRM access", "The production release marker was verified. Checking the CRM interface and its sign-in boundaries.", url=url)
+    command(["node", str(ROOT / "crm-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released CRM settings interface was present, signed-out Admin access required sign-in, and the consumer site did not expose the Admin endpoint. The usual production checks also passed.", conclusion="success", url=url)
 
 
