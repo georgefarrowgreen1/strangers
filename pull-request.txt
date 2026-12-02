@@ -1,15 +1,11 @@
-## Staff workflows
+## Local bike delivery
 
-- Keep the selected staff profile visible while the desktop directory scrolls. Restore the original row when returning on a phone.
-- Bring the next Kitchen Diary task into the progress card. Keep urgent maintenance visible, routine reminders nearby and sign-off explicit.
-- Open the packing checklist directly from eligible wholesale orders and group secondary order tools on phones.
-- Place Add shift in each editable site header, keep the editor action visible at keyboard height and separate planning notes from rota checks.
-- Show all pending approvals on Admin Overview, link to the review list and give overdue balances one entry point with the outstanding total.
+Admin can enable local bike delivery for an individual wholesale customer. New delivery orders use that route, including staff-taken orders and eligible standing-order runs. Customers can still collect from the Roastery. Bike orders retain their delivery address and pricing, and stay outside Royal Mail booking and tracking.
 
-- Use the same full-width mobile calendar switcher in Diary and Rota, align phone queue buttons and give profile actions consistent widths.
+Staff record the actual packed weight and box count before marking a bike order Ready. Ready and Dispatched each create a durable courier notification for the configured, opted-in recipient. The sender uses two WhatsApp utility templates with the order reference, business, destination, parcel contents, weight and box count. Admin can inspect the send result.
 
-- Add Manual dispatch beside View tracking. Preserve every booked parcel reference on the selected order, honor staff handover permissions, and show tracking again after reload.
+## Connection and verification
 
-## Verification
+Admin connects the business sender through OAuth 2. The Worker protects the one-use authorization state, verifies the sender and template configuration and stores the token encrypted. The deploy guide documents the account settings and connection requirements.
 
-The preview uses fictional staff, orders and invoices. The browser checks exercise populated workflows and the responsive layout sweep covers 67 routes at 320, 390, 1280 and 1440 pixels. The authenticated handover tests cover staff reporting, admin confirmation, multiple parcels and saved tracking on phone and desktop.
+Mock provider tests exercise token exchange, consent, retries, concurrent delivery, duplicate prevention and ambiguous responses. Browser tests cover phone and desktop checkout, packing, handover and Admin setup. No live WhatsApp test messages were sent.

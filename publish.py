@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/staff-workflow-layouts"
-EXPECTED = "e0d7336b869ac94a73bcb1a32331ec102c0c1df5"
-PRIOR = "2ecd559b05d83757ad00ab71ff270568e30f00e9"
+BRANCH = "feat/local-bike-courier"
+EXPECTED = "8947724b018029c691f9a87ab0f4abfe2c343103"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Improve staff workflows and save Royal Mail tracking on manual dispatch"
-DRAFT_ONLY = False
+TITLE = "Add WhatsApp collection and dispatch updates for local bike deliveries"
+DRAFT_ONLY = True
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
