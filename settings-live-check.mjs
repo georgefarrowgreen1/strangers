@@ -3,12 +3,14 @@ import {createHash} from 'node:crypto';
 
 const admin = 'https://admin.staffstrangerscoffee.com';
 const consumer = 'https://preview.staffstrangerscoffee.com';
-const release = '/_releases/cb106915b12f52116c86/admin/';
+const release = '/_releases/5e69045283db5f7d9564/admin/';
 const read = url => fetch(url, {redirect: 'manual', signal: AbortSignal.timeout(15000)});
 
 const assets = [
-  [release + 'admin.js', '4fddb4199c1874fc721964163e32c4dcf4a24376525d76e26f74127580f317c4'],
-  [release + 'settings.js', '3152c3ebfde3bda56b8990805b6d899381991de408c98499163779423abb3693'],
+  [release + 'admin.js', 'e50f1a14fd77c6e1d2d40b0d3209f9234fffee114f69c27d1284b0b323dad35d'],
+  [release + 'settings.js', 'a636dd5c9393c954314a04fc695d690360664ce0cbf98dd89519d567d75f2cfb'],
+  [release + 'quickbooks.js', '9dc0ce79388fee8b1ea45b6dbb70c2c146f2ce888102c020835c6fe95b64f6c4'],
+  [release + 'wholesale.js', '1e6101e49e4d15b41d2b29a1004d83495916592f5c8da78c1f8f5419932ea7b7'],
   ['/_releases/ddaa5d73bef33881b6d6/admin/settings.css', '91c31c96bcb5a8a86072fa6e87aec1a686a573068109991bb4c8a2a80b13e168'],
 ];
 for (const [path, digest] of assets) {

@@ -4,6 +4,8 @@ Admin now has one searchable Settings directory, available from the sidebar, Mor
 
 The 19 subpages cover account and device preferences, sites and staff, the consumer storefront, wholesale orders and roasting, accounting, delivery, CRM, security and backups. Existing workflow shortcuts and bookmarked URLs lead into the same settings. Each site's Diary and Rota controls open for the selected location.
 
+The wholesale order queue has one shortcut to its settings in the directory. Royal Mail settings can return directly to Dispatch. QuickBooks remembers when setup started in the invoice workspace, including across a provider sign-in.
+
 The storefront theme uses the existing versioned draft and publication process. Staff preferences and checkout use narrowly scoped Admin reads. Opening the directory does not change configuration or enable CRM features.
 
 ## Verification
