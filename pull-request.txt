@@ -8,6 +8,8 @@
 
 - Use the same full-width mobile calendar switcher in Diary and Rota, align phone queue buttons and give profile actions consistent widths.
 
-## Review
+- Add Manual dispatch beside View tracking. Preserve every booked parcel reference on the selected order, honor staff handover permissions, and show tracking again after reload.
 
-The preview uses fictional staff, orders and invoices. The browser checks exercise populated workflows and the responsive layout sweep covers 67 routes at 320, 390, 1280 and 1440 pixels. This pull request is a draft for visual review before deployment.
+## Verification
+
+The preview uses fictional staff, orders and invoices. The browser checks exercise populated workflows and the responsive layout sweep covers 67 routes at 320, 390, 1280 and 1440 pixels. The authenticated handover tests cover staff reporting, admin confirmation, multiple parcels and saved tracking on phone and desktop.

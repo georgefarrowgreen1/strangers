@@ -15,12 +15,12 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/staff-workflow-layouts"
-EXPECTED = "a75a7915a40240859a86c745ed13f6bf1063d996"
-PRIOR = "0628d7748302b563e7f99a028aafc42483560933"
+EXPECTED = "2ecd559b05d83757ad00ab71ff270568e30f00e9"
+PRIOR = "a75a7915a40240859a86c745ed13f6bf1063d996"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Improve phone and desktop layouts for five staff workflows"
-DRAFT_ONLY = True
+TITLE = "Improve staff workflows and save Royal Mail tracking on manual dispatch"
+DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
