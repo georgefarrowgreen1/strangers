@@ -19,6 +19,7 @@ EXPECTED = "38c45f9f15c5e61194e87cb4a13ed6e880664f55"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
+REVIEWED_QUICKBOOKS_RETRY = 46880547008
 TITLE = "Read Royal Mail tracking through its public form"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
@@ -318,6 +319,13 @@ def publish(env, progress, work):
                 run = tests[0]
                 identity = (run["id"], run.get("run_attempt", 1))
                 if retried_test == identity and time.monotonic() - retried_at < 60:
+                    time.sleep(5)
+                    continue
+                if retried_test is None and identity == (REVIEWED_QUICKBOOKS_RETRY, 1) and run["conclusion"] == "failure":
+                    command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
+                    retried_test, retried_at = identity, time.monotonic()
+                    progress.update("Retrying the QuickBooks test shard",
+                                    f"[{url}]({url})\n\nThe local QuickBooks fixture hit its fetch timeout in one shard. The other three passed. The failed shard is running again on the same tracking commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
