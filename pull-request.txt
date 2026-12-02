@@ -1,9 +1,11 @@
-## Changes
+## Staff workflows
 
-Repair the date picker overlap on Kitchen Diary and give Admin filters, active highlights and action buttons consistent corners. Keep the five Royal Mail destinations visible on narrow screens and give Delivery issues the same styles on direct entry and after visiting Labels.
+- Keep the selected staff profile visible while the desktop directory scrolls. Restore the original row when returning on a phone.
+- Bring the next Kitchen Diary task into the progress card. Keep urgent maintenance visible, routine reminders nearby and sign-off explicit.
+- Open the packing checklist directly from eligible wholesale orders and group secondary order tools on phones.
+- Place Add shift in each editable site header, keep the editor action visible at keyboard height and separate planning notes from rota checks.
+- Show all pending approvals on Admin Overview, link to the review list and give overdue balances one entry point with the outstanding total.
 
-Improve the Diary inspection section picker, allergen filters, payroll period labels the standing-order amendment dialog, Rota site buttons and the storefront editor toolbar. Preserve the existing data, permissions and staff workflows.
+## Review
 
-## Verification
-
-Authenticated responsive checks cover 67 routes at 320, 440, 768 and 1440 CSS pixels. Regression tests exercise the Diary date arrows, People filter selection, and Royal Mail navigation after the Labels stylesheet loads. The targeted phone test runs with touch in dark mode and supports Chromium and WebKit.
+The preview uses fictional staff, orders and invoices. The browser checks exercise populated workflows and the responsive layout sweep covers 67 routes at 320, 390, 1280 and 1440 pixels. This pull request is a draft for visual review before deployment.

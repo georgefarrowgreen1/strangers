@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/mobile-workspace-controls"
-EXPECTED = "87aa72c4a46366d56401b4065a76ced816d87133"
+BRANCH = "feat/staff-workflow-layouts"
+EXPECTED = "843b5f3c30339521199156485fbbb2a2f6e96172"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
-TITLE = "Fix mobile controls across staff and admin workspaces"
-DRAFT_ONLY = False
+TITLE = "Improve phone and desktop layouts for five staff workflows"
+DRAFT_ONLY = True
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -228,7 +228,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing phone layouts in WebKit", "Checking the Diary, People filters and Royal Mail tabs at 320px and 440px before release.")
+    progress.update("Testing staff workflows in WebKit", "Checking Diary task completion, People selection and the mobile control layouts.")
     archive = work / "webkit-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -236,9 +236,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", "UI_BROWSER=webkit", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && node --test test/iphone-workspace.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && node --test --test-concurrency=1 test/iphone-workspace.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/diary-next-task.e2e.test.mjs",
     ], env=runner)
-    progress.update("WebKit phone checks passed", "Both phone widths passed against the exact source being published.")
+    progress.update("WebKit workflow checks passed", "Diary, People, and the mobile control checks passed on the reviewed source.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
