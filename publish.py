@@ -15,7 +15,7 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/staff-workflow-layouts"
-EXPECTED = "843b5f3c30339521199156485fbbb2a2f6e96172"
+EXPECTED = "0628d7748302b563e7f99a028aafc42483560933"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None

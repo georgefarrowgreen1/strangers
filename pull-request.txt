@@ -6,6 +6,8 @@
 - Place Add shift in each editable site header, keep the editor action visible at keyboard height and separate planning notes from rota checks.
 - Show all pending approvals on Admin Overview, link to the review list and give overdue balances one entry point with the outstanding total.
 
+- Use the same full-width mobile calendar switcher in Diary and Rota, align phone queue buttons and give profile actions consistent widths.
+
 ## Review
 
 The preview uses fictional staff, orders and invoices. The browser checks exercise populated workflows and the responsive layout sweep covers 67 routes at 320, 390, 1280 and 1440 pixels. This pull request is a draft for visual review before deployment.
