@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/crm-account-management-review"
-EXPECTED = "76c87c33523950421cb76f045773df86f761f8eb"
-PRIOR = "07ef8d738c0bfd0196902ddee23cb1a1321e4a2d"
+EXPECTED = "717ee798e3d830bf698e87bbeab4ef92935c832b"
+PRIOR = "76c87c33523950421cb76f045773df86f761f8eb"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/admin.test.mjs test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
     ], env=runner)
     progress.update("CRM account checks passed", "The CRM defaults, desktop and phone flows, checkout prices and standing-order checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
