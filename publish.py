@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/customers-account-consolidation"
-EXPECTED = "93dc8e7861a93482ec81fda60b276d12c28cb13c"
-PRIOR = "f7116d5098fa8fcb8747d260adca4a3a80b8f0a7"
+EXPECTED = "f406e999b166b44058d471115756620097967578"
+PRIOR = "93dc8e7861a93482ec81fda60b276d12c28cb13c"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
