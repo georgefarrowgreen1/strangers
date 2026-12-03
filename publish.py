@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/unified-wholesale-operations"
-EXPECTED = "335f4fe572c3aac2391aadbe356d7908e3f04494"
-PRIOR = "5304d3ef36186b6a7875d4b0d6729d83383df88c"
+BRANCH = "feat/crm-account-management-review"
+EXPECTED = "76c87c33523950421cb76f045773df86f761f8eb"
+PRIOR = "07ef8d738c0bfd0196902ddee23cb1a1321e4a2d"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Unify wholesale orders and dispatch for staff and Admin"
+TITLE = "Unify wholesale and consumer account management in Admin CRM"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking live Orders and dispatch", "Verifying the released staff and Admin assets and the sign-in boundaries for real orders and handovers.", url=url)
-    command(["node", str(ROOT / "fulfilment-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released staff and Admin fulfilment assets matched the tested build. Both order APIs required sign-in and the consumer host kept them private. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
+    progress.update("Checking live Admin CRM", "Comparing the live account assets with the reviewed build and checking both host boundaries.", url=url)
+    command(["node", str(ROOT / "crm-account-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The released CRM account assets matched the tested build and the Admin endpoints remained private. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -231,17 +231,17 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing Orders and dispatch", "Checking the signed-in staff and Admin queues, packing, booking, multi-box labels, handovers and history.")
-    archive = work / "fulfilment-source.tar"
+    progress.update("Testing Admin account management", "Checking feature defaults, account permissions, historical prices, checkout and standing-order changes.")
+    archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/wholesale-dispatch-queue.test.mjs && node --test --test-concurrency=1 test/wholesale-dispatch-queue.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
     ], env=runner)
-    progress.update("Orders and dispatch checks passed", "Both roles passed the queue, booking, handover and responsive browser checks.")
+    progress.update("CRM account checks passed", "The CRM defaults, desktop and phone flows, checkout prices and standing-order checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(

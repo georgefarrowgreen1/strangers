@@ -1,5 +1,5 @@
-Staff and Admin now open one Orders & dispatch workspace. All work, Packing, Dispatch, Attention and History share the existing order list across Royal Mail, bike delivery and collection. Both roles can search by saved delivery location and filter by delivery method.
+Adds account management to the existing Admin CRM for wholesale businesses and consumer accounts. Eight independent controls in CRM settings default to off. Wholesale contacts share the existing business login.
 
-Ready postal orders show their current next action. The Action column and Attention use the same carrier and booking evidence as the postal stages. Daily handover uses the existing staff report and Admin confirmation, including exact-box verification. Label booking, alternative couriers, manual dispatch, invoicing and permissions continue through their existing handlers. Existing dispatch bookmarks remain usable.
+Admins can assign tasks by branch, manage future bag prices and review standing-order exceptions before confirming them. Billing, delivery locations, onboarding, equipment, training, and consumer preferences use the account profile. Changing prices or addresses preserves booked order details. Marketing permissions are handled separately.
 
-The browser checks exercise both workspaces, 320px mobile layout, native label booking, multi-box preparation, staff handover and Admin approval. Database coverage tests role-specific actions, live versus historical orders, filter counts and the absence of staff pricing data.
+The local build and type check passed. Desktop and phone browser tests cover the shared task queue, branch filtering, invoice links, standing-order amendments, checkout pricing, access controls and separation of consumer preview data.
