@@ -1,5 +1,5 @@
-Adds account management to the existing Admin CRM for wholesale businesses and consumer accounts. Eight independent controls in CRM settings default to off. Wholesale contacts share the existing business login.
+The Admin workspace is now called Customers. Today, Directory and Follow-ups are one tap away on phones. The Customer menu groups Campaigns and Tools. Desktop uses the existing Admin sidebar, with expandable groups and a visible current destination.
 
-Admins can assign tasks by branch, manage future bag prices and review standing-order exceptions before confirming them. Billing, delivery locations, onboarding, equipment, training, and consumer preferences use the account profile. Changing prices or addresses preserves booked order details. Marketing permissions are handled separately.
+Today puts follow-ups first, followed by customer metrics and the repeat-purchase report. All links respect the existing customer feature switches and use the same authenticated routes.
 
-The local build and type check passed. Desktop and phone browser tests cover the shared task queue, branch filtering, invoice links, standing-order amendments, checkout pricing, access controls and separation of consumer preview data.
+The browser regression covers responsive layouts down to 320px, menu focus, Escape, browser Back, desktop sidebar access, and feature visibility. Existing account-management and Settings tests cover the workflows around these changes.

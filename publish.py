@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/crm-account-management-review"
-EXPECTED = "2f7628f1d7d7dc8fa1b404b5861966ae7e194950"
-PRIOR = "717ee798e3d830bf698e87bbeab4ef92935c832b"
+BRANCH = "feat/customers-adaptive-navigation"
+EXPECTED = "24a0ad8ae0bf78a23e9f3b6e6c77bb4ab8a93ba0"
+PRIOR = "78d1574269fb7dd15c57ad80f693cb1f0bc3e68d"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Unify wholesale and consumer account management in Admin CRM"
+TITLE = "Simplify Customers navigation on phones and desktop"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -212,15 +212,7 @@ def publish(env, progress, work):
                 raise RuntimeError("A duplicate PR URL did not match the verified repository.")
             command(["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{number}",
                      "-f", "state=closed"], env=env)
-        # Repeat the post-merge mobile dispatch geometry check once on this verified release.
-        deployed = already["mergeCommit"]["oid"]
-        if deployed == "78d1574269fb7dd15c57ad80f693cb1f0bc3e68d":
-            run_path = f"repos/{TARGET}/actions/runs/47059725215"
-            run = json.loads(command(["gh", "api", run_path], env=env))
-            if (run["name"] == "Tests" and run["head_sha"] == deployed and run["event"] == "push"
-                    and run["head_branch"] == "main" and run["conclusion"] == "failure" and run["run_attempt"] == 1):
-                command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
-        verify_live_release(deployed, already["url"], progress, work)
+        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work)
         return
     if DRAFT_ONLY:
         open_prs = json.loads(command(
@@ -239,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing Admin account management", "Checking feature defaults, account permissions, historical prices, checkout and standing-order changes.")
+    progress.update("Testing Customers navigation", "Checking phone and desktop navigation, feature visibility, settings and existing account workflows.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -247,9 +239,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/admin.test.mjs test/admin-settings.e2e.test.mjs test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/customers-navigation.e2e.test.mjs test/admin-settings.e2e.test.mjs test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
     ], env=runner)
-    progress.update("CRM account checks passed", "The CRM defaults, desktop and phone flows, checkout prices and standing-order checks passed.")
+    progress.update("Customers browser checks passed", "The responsive layout, feature defaults and existing account and checkout tests passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
