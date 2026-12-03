@@ -1,6 +1,5 @@
-Adds drag and drop to the weekly rota and fixes the By person hours layout. Also repairs a QuickBooks preview reader that required every response to contain exactly the requested number of records.
+Fixes a timing issue found by the post-merge browser run for #331. Clicking By person previously left the old grid interactive until a second request for the same week completed. A rapid drag could start on a card just as that grid was replaced.
 
-- In By site, drop a shift onto another open day or site. In By person, drag across the employee’s own row. An accessible Move shift action supports phones, keyboards and open shifts. The result includes Undo and refreshed cover. Closed sites and stale writes are rejected.
-- Keep contract ranges, overtime and hours bars inside their cells. On smaller phones, shifts have their own row below the weekly hours.
-- Recognise valid short QuickBooks pages, fetch the rest from the first unread position and preserve the saved cursor if verification fails. Keep the independent counts, duplicate checks, customer ownership and publishing controls.
-- Regression coverage includes competing edits, weekly hours at five widths, successful resumed reads and truncated or inconsistent financial records.
+- Switch between the two views synchronously using the current authorised week. The selected control, focus and draggable cards update together.
+- Defer live-change redraws while a shift is in hand or its versioned move is saving. Site closures, assignment protection, Undo and publication use the existing server rules.
+- The regression assertion fails against the previous implementation and checks that the selected view already contains the real drag source when the click returns.

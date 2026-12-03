@@ -5,8 +5,13 @@ const hosts = { rota: 'https://rota.staffstrangerscoffee.com', admin: 'https://a
 const assets = [
   [
     "rota",
-    "/_releases/cebc82f9bd84ce480d12/rota/planner.js",
-    "475a322bdec64e1db8f05e11095c9d876b147f8f9bf9c99210c73c21722de929"
+    "/_releases/9dd39b8711760fb2f9b2/rota/planner.js",
+    "fdeddb41fc68182953396be94e5fdd43aa1d9d4c9cf2d5d64c23a2f449f8a0fd"
+  ],
+  [
+    "rota",
+    "/_releases/9dd39b8711760fb2f9b2/rota/rota.js",
+    "51a617b2870d32da164e5e4f839e37041c0b46bfa5719a43f96755a1d3e53d49"
   ],
   [
     "rota",
@@ -20,7 +25,7 @@ const assets = [
   ],
   [
     "admin",
-    "/_releases/cebc82f9bd84ce480d12/admin/quickbooks-history.js",
+    "/_releases/9dd39b8711760fb2f9b2/admin/quickbooks-history.js",
     "b38d97a1fb16fb7b5817e8c075656a9b336d321a80f8d92e950f02eb03d91d32"
   ]
 ];
