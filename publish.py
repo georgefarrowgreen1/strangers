@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "fix/rota-immediate-view-drag"
-EXPECTED = "55653829f64ec86e83cdc824f250b3162be14b87"
-PRIOR = "b53dbf9c556263800cf2073a11e98d36618d1c97"
+BRANCH = "feat/rota-move-impact"
+EXPECTED = "cf2430ef5d9c617f44937d0fe3ddac3dfa96e61f"
+PRIOR = "0dedfe62d9eb1ff5ea0f4c5000fdd8d0dd6cfb01"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Keep the next rota drag on the selected board when switching views"
+TITLE = "Show the effect on cover and overtime before moving a rota shift"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing immediate rota view switching", "Testing drag and drop immediately after switching the week view, touch moves and overtime layout.")
+    progress.update("Testing the rota move preview", "Checking the shared staffing rules, desktop drag review and phone cross-week recovery.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -239,9 +239,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/rota.test.mjs && node --test --test-name-pattern='dragging a rota|touch and keyboard can move|By person keeps' test/rota.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/rota.test.mjs && node --test --test-name-pattern='dragging a rota|touch and keyboard can move|By person keeps|dragging away the only opener|mobile move sheet' test/rota.e2e.test.mjs",
     ], env=runner)
-    progress.update("Rota interaction checks passed", "The immediate view switch, keyboard and touch alternate, responsive hours and rota permissions passed.")
+    progress.update("Rota interaction checks passed", "Cover and overtime calculations, drag review, one-gesture moves, phone retry and permission checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(

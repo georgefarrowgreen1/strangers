@@ -5,28 +5,28 @@ const hosts = { rota: 'https://rota.staffstrangerscoffee.com', admin: 'https://a
 const assets = [
   [
     "rota",
-    "/_releases/9dd39b8711760fb2f9b2/rota/planner.js",
-    "fdeddb41fc68182953396be94e5fdd43aa1d9d4c9cf2d5d64c23a2f449f8a0fd"
+    "/_releases/3a07b58e8e75a88329c9/rota/planner.js",
+    "12ef88f8edaf7611adb280a2cdb6a160730ce64dfc271e593d88c4f878c97b4e"
   ],
   [
     "rota",
-    "/_releases/9dd39b8711760fb2f9b2/rota/rota.js",
-    "51a617b2870d32da164e5e4f839e37041c0b46bfa5719a43f96755a1d3e53d49"
+    "/_releases/3a07b58e8e75a88329c9/rota/move-impact.js",
+    "10ccc1dc932cd772d4581da2a5596870f885ade11c474c3f7b46e100f6368720"
   ],
   [
     "rota",
-    "/_releases/9ac75b14ddcc27c31a36/rota/planner.css",
-    "d2308c81217a6bb2ffcf588ff49161e2cd540867cf85568516cec960446007b5"
+    "/_releases/3a07b58e8e75a88329c9/rota/staffing.js",
+    "f0e754acbb971c5063c9a772471bd3bd65e6bbe896ddc07c98402698911c40d7"
   ],
   [
     "rota",
-    "/_releases/2f17cd6b933f1e3c47a2/rota/rota.css",
-    "2149855d629a79cc466b3e06cabeaf2d87804fd1ce1a2bd73d5ce36222ce2ea9"
+    "/_releases/3a07b58e8e75a88329c9/rota/rota.js",
+    "cdfea8dbd7892d200aeca2baf9b6ddff37e6d038d26615375c42aadb6b43d78d"
   ],
   [
-    "admin",
-    "/_releases/9dd39b8711760fb2f9b2/admin/quickbooks-history.js",
-    "b38d97a1fb16fb7b5817e8c075656a9b336d321a80f8d92e950f02eb03d91d32"
+    "rota",
+    "/_releases/9a081e5a451298c40a75/rota/planner.css",
+    "2d24d6ba5913e51c7f5f43460b617fb312a5957f09d9d9b8027e359197240ca9"
   ]
 ];
 const fetchPublic = url => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'Strangers release verification', 'cache-control': 'no-cache' } });
@@ -39,4 +39,4 @@ for (const [host,path] of [['rota','/api/rota/week'],['admin','/api/admin/wholes
   assert.equal((await fetchPublic(hosts[host]+path)).status, 401, path);
   assert.equal((await fetchPublic(hosts.retail+path)).status, 404, path);
 }
-console.log('Verified deployed rota and Admin assets and both privileges on staff and retail hosts.');
+console.log('Verified the production rota planner, move preview, staffing rules and styles, plus the protected staff and retail routes.');

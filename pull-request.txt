@@ -1,5 +1,7 @@
-Fixes a timing issue found by the post-merge browser run for #331. Clicking By person previously left the old grid interactive until a second request for the same week completed. A rapid drag could start on a card just as that grid was replaced.
+Admins now see the effect of a proposed shift move on staffing cover and weekly overtime. On desktop, dragging shows the affected site and time. A drop that undercuts minimum staffing or adds overtime opens a compact review with Cancel and Move shift. Routine drops save immediately. On the phone or keyboard, the shift editor shows the same effect beside the save action.
 
-- Switch between the two views synchronously using the current authorised week. The selected control, focus and draggable cards update together.
-- Defer live-change redraws while a shift is in hand or its versioned move is saving. Site closures, assignment protection, Undo and publication use the existing server rules.
-- The regression assertion fails against the previous implementation and checks that the selected view already contains the real drag source when the click returns.
+Coverage uses the site's weekday opening hours, assigned staff and amended working times. The preview and weekly checks share the same headcount intervals and paid-hours calculation. An open shift contributes no staff, handovers at the same minute stay covered and overlapping assignments for one person count once.
+
+Cross-week edits use both authorised weeks and can retry a failed read. Changing the destination while a read is outstanding keeps the preview on the current selection. Writes use the existing versioned shift endpoint and Undo.
+
+The regression tests exercise the final opener, cancellation before a write, minimum cover and handovers, net overtime, an out-of-order response and recovery from an offline read on a phone. Tablet and phone layouts are checked with the save action visible.
