@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/quickbooks-smart-history"
-EXPECTED = "25fbc82ef478fc70dbbd2aece33ffe2591c635ed"
+BRANCH = "feat/quickbooks-history-reliability"
+EXPECTED = "f2c52c0d9a7bf0105165d2b9a6f4e4dc284063f2"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Reconcile wholesale QuickBooks history automatically"
+TITLE = "Resume QuickBooks history safely and show live verification progress"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking live QuickBooks history", "Checking the production release, the Automatic history switch and the Admin routes.", url=url)
+    progress.update("Checking live QuickBooks history", "Checking both live progress assets, the deployed revision and the authenticated history endpoint.", url=url)
     command(["node", str(ROOT / "quickbooks-history-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Automatic history module matched the tested build. The database-backed Admin route required a session and the retail site excluded the route. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The live history progress JavaScript and CSS matched the tested build. The database-backed Admin route required a session and the retail site excluded the route. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing automatic QuickBooks history", "Checking scheduled reconciliation, account ownership, duplicate detection and the desktop and mobile settings screens.")
+    progress.update("Testing automatic QuickBooks history", "Checking directory retries, 1,500 saved invoices, atomic publication, schema upgrade and the phone and desktop progress views.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/quickbooks-history-api.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-history-routing.test.mjs test/quickbooks-history-insights.test.mjs test/quickbooks-history.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/quickbooks-history-api.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-history-routing.test.mjs test/quickbooks-history-insights.test.mjs test/quickbooks-history.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs test/migration.test.mjs",
     ], env=runner)
     progress.update("QuickBooks history checks passed", "The Worker, matching rules, account boundaries, Insights and browser checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
