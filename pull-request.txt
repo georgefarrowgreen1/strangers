@@ -1,5 +1,5 @@
-The Admin workspace is now called Customers. Today, Directory and Follow-ups are one tap away on phones. The Customer menu groups Campaigns and Tools. Desktop uses the existing Admin sidebar, with expandable groups and a visible current destination.
+Admin Customers now brings account work into one directory for wholesale businesses and consumer accounts. Today and Follow-ups open the relevant record and retain the original filter when returning. Known legacy entry points preserve access to imports and other operational tools.
 
-Today puts follow-ups first, followed by customer metrics and the repeat-purchase report. All links respect the existing customer feature switches and use the same authenticated routes.
+The seven new account switches start off in Settings → Customers. They cover business sign-in and applications, account billing, parcel tracking, order tabs, ordering rules and private labels, buying patterns, and verified consumer enquiries. Wholesale uses the existing shared business login. Statements and order destinations respect branch ownership. Resolving a support enquiry changes the shared inbox record. Guest messages stay in that inbox.
 
-The browser regression covers responsive layouts down to 320px, menu focus, Escape, browser Back, desktop sidebar access, and feature visibility. Existing account-management and Settings tests cover the workflows around these changes.
+Tests exercise requests against real local Workers and databases and cover phone and desktop navigation, branches and multi-box shipments, partial tab clearance, billing, owned enquiries and feature permissions. Production checks verify versioned assets, normal sign-in routes and anonymous Admin API access.

@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/customers-adaptive-navigation"
-EXPECTED = "24a0ad8ae0bf78a23e9f3b6e6c77bb4ab8a93ba0"
-PRIOR = "78d1574269fb7dd15c57ad80f693cb1f0bc3e68d"
+BRANCH = "feat/customers-account-consolidation"
+EXPECTED = "f7116d5098fa8fcb8747d260adca4a3a80b8f0a7"
+PRIOR = "c25cb65e2b36a4b530e0cbf68cc7a264012aa4d6"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Simplify Customers navigation on phones and desktop"
+TITLE = "Unify wholesale and consumer account management in Customers"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing Customers navigation", "Checking phone and desktop navigation, feature visibility, settings and existing account workflows.")
+    progress.update("Testing Customers account management", "Checking account workflows, navigation from billing and the storefront, feature controls, and mobile and desktop layouts.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -239,9 +239,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/customers-navigation.e2e.test.mjs test/admin-settings.e2e.test.mjs test/crm-settings.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --test --test-concurrency=1 test/crm-account-coffee.e2e.test.mjs test/crm-account-directory.e2e.test.mjs test/crm-account-shipping.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/crm-consumer-directory.e2e.test.mjs test/crm-wholesale-directory.e2e.test.mjs",
     ], env=runner)
-    progress.update("Customers browser checks passed", "The responsive layout, feature defaults and existing account and checkout tests passed.")
+    progress.update("Customers browser checks passed", "The responsive account, shipment, support and directory checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
