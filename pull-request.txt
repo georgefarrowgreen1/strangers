@@ -1,5 +1,8 @@
-Admin Customers now brings account work into one directory for wholesale businesses and consumer accounts. Today and Follow-ups open the relevant record and retain the original filter when returning. Known legacy entry points preserve access to imports and other operational tools.
+Admin can now review historical transactions from the existing Live QuickBooks connection and publish a snapshot to Customers and Wholesale Insights. Both reporting switches start off.
 
-The seven new account switches start off in Settings → Customers. They cover business sign-in and applications, account billing, parcel tracking, order tabs, ordering rules and private labels, buying patterns, and verified consumer enquiries. Wholesale uses the existing shared business login. Statements and order destinations respect branch ownership. Resolving a support enquiry changes the shared inbox record. Guest messages stay in that inbox.
+- Preview dated invoices, sales receipts, credit notes and refund receipts. Check matched business and QuickBooks customer IDs, search the transaction list and review exclusions.
+- History links have their own storage and version. The Worker reads QuickBooks through the existing Live connection. It makes no accounting writes. Existing export mappings, payment records and consent stay under their existing controls.
+- Freeze reviewed ownership, reconcile item amounts to invoice headers less VAT, exclude linked website invoices and withhold uncertain matches or balances. Separate calendar-based accounting reports from fulfilment and CSV reporting.
+- Migration 80 creates empty local history tables. Tests exercise two lookalike businesses, pagination, changing companies and mappings, failed reads, duplicates, credits, refunds, visibility and phone/desktop interactions using fixtures.
 
-Tests exercise requests against real local Workers and databases and cover phone and desktop navigation, branches and multi-box shipments, partial tab clearance, billing, owned enquiries and feature permissions. Production checks verify versioned assets, normal sign-in routes and anonymous Admin API access.
+Start at Admin → Settings → QuickBooks → Live customer history.
