@@ -1,8 +1,6 @@
-Admin can now review historical transactions from the existing Live QuickBooks connection and publish a snapshot to Customers and Wholesale Insights. Both reporting switches start off.
+Adds drag and drop to the weekly rota and fixes the By person hours layout. Also repairs a QuickBooks preview reader that required every response to contain exactly the requested number of records.
 
-- Preview dated invoices, sales receipts, credit notes and refund receipts. Check matched business and QuickBooks customer IDs, search the transaction list and review exclusions.
-- History links have their own storage and version. The Worker reads QuickBooks through the existing Live connection. It makes no accounting writes. Existing export mappings, payment records and consent stay under their existing controls.
-- Freeze reviewed ownership, reconcile item amounts to invoice headers less VAT, exclude linked website invoices and withhold uncertain matches or balances. Separate calendar-based accounting reports from fulfilment and CSV reporting.
-- Migration 80 creates empty local history tables. Tests exercise two lookalike businesses, pagination, changing companies and mappings, failed reads, duplicates, credits, refunds, visibility and phone/desktop interactions using fixtures.
-
-Start at Admin → Settings → QuickBooks → Live customer history.
+- In By site, drop a shift onto another open day or site. In By person, drag across the employee’s own row. An accessible Move shift action supports phones, keyboards and open shifts. The result includes Undo and refreshed cover. Closed sites and stale writes are rejected.
+- Keep contract ranges, overtime and hours bars inside their cells. On smaller phones, shifts have their own row below the weekly hours.
+- Recognise valid short QuickBooks pages, fetch the rest from the first unread position and preserve the saved cursor if verification fails. Keep the independent counts, duplicate checks, customer ownership and publishing controls.
+- Regression coverage includes competing edits, weekly hours at five widths, successful resumed reads and truncated or inconsistent financial records.
