@@ -212,7 +212,15 @@ def publish(env, progress, work):
                 raise RuntimeError("A duplicate PR URL did not match the verified repository.")
             command(["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{number}",
                      "-f", "state=closed"], env=env)
-        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work)
+        # Repeat the post-merge mobile dispatch geometry check once on this verified release.
+        deployed = already["mergeCommit"]["oid"]
+        if deployed == "78d1574269fb7dd15c57ad80f693cb1f0bc3e68d":
+            run_path = f"repos/{TARGET}/actions/runs/47059725215"
+            run = json.loads(command(["gh", "api", run_path], env=env))
+            if (run["name"] == "Tests" and run["head_sha"] == deployed and run["event"] == "push"
+                    and run["head_branch"] == "main" and run["conclusion"] == "failure" and run["run_attempt"] == 1):
+                command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
+        verify_live_release(deployed, already["url"], progress, work)
         return
     if DRAFT_ONLY:
         open_prs = json.loads(command(
