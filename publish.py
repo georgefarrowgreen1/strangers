@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/rota-move-impact"
-EXPECTED = "cf2430ef5d9c617f44937d0fe3ddac3dfa96e61f"
-PRIOR = "0dedfe62d9eb1ff5ea0f4c5000fdd8d0dd6cfb01"
+EXPECTED = "ce7575b84fa925ac008962c1021cb3efa5c87352"
+PRIOR = "cf2430ef5d9c617f44937d0fe3ddac3dfa96e61f"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the live rota and QuickBooks review", "Checking the deployed planner and Admin assets and authenticated routes.", url=url)
+    progress.update("Checking the live rota move preview", "Checking the deployed planner and Admin assets and authenticated routes.", url=url)
     command(["node", str(ROOT / "rota-history-live-check.mjs")], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The rota and QuickBooks assets matched the tested build. Staff and Admin access checks passed. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The rota planner and move preview assets matched the tested build. Staff and Admin access checks passed. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/rota.test.mjs && node --test --test-name-pattern='dragging a rota|touch and keyboard can move|By person keeps|dragging away the only opener|mobile move sheet' test/rota.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/rota.test.mjs && node --test test/rota.e2e.test.mjs",
     ], env=runner)
     progress.update("Rota interaction checks passed", "Cover and overtime calculations, drag review, one-gesture moves, phone retry and permission checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
