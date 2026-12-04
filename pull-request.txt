@@ -1,10 +1,6 @@
-Extends the existing QuickBooks customer history in Admin Settings. Automatic history continues to use the connected UK company and the business's saved visibility choices.
+Deploy the 12 reviewed Admin and Staff UI refinements. No data, permissions, migrations, or integration changes.
 
-- Recheck closed months when a source correction affects dated sales or receivables. Keep the prior result and the date it was checked visible until fresh evidence arrives. Revisit historical comparisons from before the upgrade.
-- Retain the verified financial pages in a daily capture when a bounded set of source edits can be proven. Check document identities, ownership, balances and totals before publishing. Keep the previous snapshot available if the provider requires a retry or the evidence requires a fresh capture.
-- Open Withheld from Published history to inspect businesses, unresolved QuickBooks customer IDs, reasons, known signed net amounts and documents without a verified amount. Show newly released documents after two comparable successful automatic publications.
-- Show the actual signed receipt time, successful catch-up coverage and age of the oldest outstanding change for each of the six record types. Make delayed catch-ups and provider retries visible.
-- Add a native Cloudflare branch-preview deployment command with a dedicated data store, host-isolated sign-in, release verification and an optional login check with a fictional staff account. Document the Workers Builds account settings for the command.
-- Exercise a past invoice correction, a newly linked customer credit, partial provider evidence, a large capture, and migration of an existing published snapshot. The accounting scenarios use a loopback QuickBooks provider.
+- Admin: Activity details on small screens, Settings search and keyboard focus, Dispatch filters, Support history pagination and retry focus, People search recovery, and touch-sized Sites actions.
+- Staff: handover checklist order, stable Yes/No buttons in Deliveries, full-width Diary and Rota date controls on compact views, colour-independent leave clash markers, unclipped Records/More focus, and aligned Maintenance actions.
 
-Review access for historical data remains Admin-only. The outbound billing destination and customer visibility settings are preserved during migration.
+Verified local build, type check, and targeted fixture-based Chromium tests across phone, tablet, and desktop widths. This release uses the existing publisher and requires the production repository's Tests workflow before squash merge and Cloudflare rollout.

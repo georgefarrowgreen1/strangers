@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feature/quickbooks-corrections"
-EXPECTED = "bafb8bf382db38f59426c6ee363281c088d63014"
-PRIOR = "3877bf591cb96505536c951d9b8f92b3c49b1812"
+BRANCH = "release/ui-refinements-20261204"
+EXPECTED = "15443385ba2f46add318b4903e33ced3877b315f"
+PRIOR = "f59529da0e41c0ffd18172d6abd96e7f227ea6a3"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Reconcile backdated QuickBooks changes and explain published history"
+TITLE = "Refine Strangers Admin and Staff interfaces across screen sizes"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verifying QuickBooks history on production", "Checking reviewed browser files on all five production hosts, anonymous sign-in and the protected history and change endpoints.", url=url)
+    progress.update("Verifying reviewed Staff and Admin assets on production", "Checking reviewed Admin, Diary and Rota browser files plus anonymous sign-in and access boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The staff and QuickBooks history browser files matched the reviewed hashes on both their raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Admin, Diary and Rota browser files matched the reviewed hashes on both their raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing QuickBooks history reliability", "Testing past-month corrections, automatic history recovery, withheld sales, six notification types and the Admin workflow on phone and desktop.")
+    progress.update("Testing the reviewed Admin and Staff release", "Testing release boundaries and the reviewed phone and desktop workflows.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -239,9 +239,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/diary-next-task.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
     ], env=runner)
-    progress.update("QuickBooks history preflight passed", "The Worker built and the QuickBooks data, access, upgrade and Admin browser checks passed. GitHub will now run all four application test shards.")
+    progress.update("Admin and Staff release preflight passed", "The Worker built and access, browser and reviewed UI checks passed. GitHub will now run all four application test shards.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(

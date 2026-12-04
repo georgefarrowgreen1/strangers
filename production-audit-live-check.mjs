@@ -17,6 +17,19 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
+  [admin, '/admin/admin.js', '1f46eb8ad5fa525510710ee03f34c259c1ab16e649a74250f506c4f34ee03dad'],
+  [admin, '/admin/crm-account-support.js', '5d802273c944c96fc867b7f7d1403bf2c82a4271cf8a8dc1639b791538716abc'],
+  [admin, '/admin/crm-account.css', 'ed96d88402422b1ddd44f5ae299fcfa164e53dce6a846190acaee748f904c647'],
+  [admin, '/admin/settings.js', 'dd1ecd50c7e169c5145e68412211c60a01531eb514e4d6eb9e795a8fc5289a6b'],
+  [admin, '/admin/wholesale-workspace.css', 'eae27a6d8d5102076e3e982d615d637ddd3a40b9db4fd69b6670590399d9e1fa'],
+  [admin, '/admin/workspace-team.css', '08beff141d3c450f2b86de08dc83ad839178f4fa7868167e9a5ce5da67dffca2'],
+  [staff, '/diary/logs.js', '31e78b56aca223d8a9d14d5e02647416047adb17c077bafd83f2bd66de07cf86'],
+  [staff, '/diary/maintenance-workspace.js', 'edae37b245ced46163d2f5f868d98c4abc995642904a8c78f79e90f33869bc51'],
+  [staff, '/diary/workspace-refinements.css', 'fb51cd9ba391300011ebd8ee8beafc85d059d42c4c1b783a0e20af8e1132c11d'],
+  [rota, '/rota/leave.css', '41e5e6dfe9472e0c3efc036bccc1e9952631bf29d047debd483d2e5738aa92b1'],
+  [rota, '/rota/leave.js', 'b7cc7aa0ebc023feaf4bbeccdf3142fe138677357f03dc32c316ad683ca7f649'],
+  [rota, '/rota/rota.css', 'feacaa8c770a52430db81d1a5c6b082cbeb0f2b4ac2cc65bfaf6cf1d894b11e9'],
+  [staff, '/shared/workspace-theme.css', '00e74e609318b9212e8ba5cb79f132e328c2be42930acde417bc405534dd593c'],
   [staff, '/diary/management.js', '17466f7212f55762ed2687e3b25cbc01984cf74cc08507e0105c2b4e28b63863'],
   [staff, '/shared/dispatch-queue.css', '4b7afd6fc2184dea4c9e4051c4a3211cc86db43219bbf2dd995e37ece2a74e6d'],
   [staff, '/shared/dispatch-queue.js', 'b8f2d0ccabc75f5cbafaa7f19b59e451f46b84c9c50d3304bc82cc56678436d4'],
@@ -67,4 +80,4 @@ for (const [origin, path, status] of [
   assert.equal(response.status, status, origin + path);
   await response.body?.cancel();
 }
-console.log('Verified five production origins, wholesale recovery privacy, repeat-order and QuickBooks access boundaries for ' + revision);
+console.log('Verified the reviewed Admin, Diary and Rota assets and existing production access boundaries for ' + revision);
