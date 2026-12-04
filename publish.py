@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/quickbooks-history-reliability"
-EXPECTED = "f2c52c0d9a7bf0105165d2b9a6f4e4dc284063f2"
-PRIOR = None
+EXPECTED = "c61092b88f781c8c07075339014cc4c082441606"
+PRIOR = "f2c52c0d9a7bf0105165d2b9a6f4e4dc284063f2"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/quickbooks-history-api.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-history-routing.test.mjs test/quickbooks-history-insights.test.mjs test/quickbooks-history.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs test/migration.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/quickbooks-history-api.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-history-routing.test.mjs test/quickbooks-history-insights.test.mjs test/quickbooks-history.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs test/migration.test.mjs && node --test --test-name-pattern='dragging away the only opener' test/rota.e2e.test.mjs",
     ], env=runner)
     progress.update("QuickBooks history checks passed", "The Worker, matching rules, account boundaries, Insights and browser checks passed.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)

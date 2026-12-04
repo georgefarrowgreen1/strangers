@@ -3,3 +3,5 @@ Automatic QuickBooks history now keeps the staged sales if the customer director
 Admin shows progress for the current stage, the last saved progress and the next retry. The open sheet refreshes from a read-only database endpoint without querying Intuit. The progress and visibility panels sit together on desktop and stack on phones. Existing automation and visibility settings carry through the upgrade.
 
 Migration 82 adds three checkpoint fields. Tests exercise 1,500 invoices, repeated directory changes, interruption during publication, recovery, expired schedules, mobile and desktop keyboard focus, and account isolation.
+
+The native rota drag check scrolls the destination into view before the mouse is pressed, so Chromium can start the drag. The test still checks the warning before a drop, explicit review with no premature write, the actual move, and Undo.
