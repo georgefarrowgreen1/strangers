@@ -1,3 +1,13 @@
-GitHub reported that the two steps preparing every test runner declared the deprecated Node 20 action runtime. The official checkout and Node setup v5 actions both declare Node 24.
+The shared Worker and storefronts have had two repair and review passes covering Admin, staff, rota, wholesale, the consumer preview, QuickBooks and the optional messaging bridge.
 
-The application tests run on Node 22 with the existing npm cache and four test shards. The required test job waits for all four. This release changes two action references in the test workflow.
+- Bind matched invoice balances to the verified QuickBooks company and customer. Resume dense history captures at stable boundaries and distinguish a refused write from a lost acknowledgement during credential renewal.
+- Recover a buyer's accepted order after a lost response, load one owned reorder summary on catalogue entry and keep the last verified list visible during a failed refresh.
+- Protect one-use account links and shared-device reads. Validate the exact account revision when creating a session.
+- Guard concurrent shift moves, approvals and cancellations. Resume a deferred planner refresh after the drag ends. Recheck current stock, prices and courier hours at commit.
+- Read inspection data for the selected period and check export completeness. Repair keyboard selection, pending saves and focus restoration.
+- Hold ambiguous message deliveries for review. Keep mail and webhook POSTs on their configured origins. Use Workerd-supported redirect handling for courier verification and notifications.
+- Reuse unchanged startup assets, restrict nightly jobs to their trigger and include previously omitted suites in CI. Check the actual page entry scripts and redirect destinations in production.
+
+Migration 83 adds a remote QuickBooks customer reference to manually matched invoices. It withholds a legacy balance until its ownership can be established, and preserves the underlying match. During Worker rollouts it keeps older reads from authorising a label against a different customer’s payment.
+
+The full review and performance measurements are in docs/production-readiness-review-2026-12-04.md. Local provider fixtures cover concurrent writes, uncertain delivery, wrong-account balances and recovery. GitHub runs all four test shards before merge. The publisher then verifies the deployed revision, its assets and access boundaries across five production hosts.

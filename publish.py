@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/ci-action-runtime-refresh"
-EXPECTED = "9d3e3052c01efefc9344bff7c2cdaee8feadacf9"
+BRANCH = "feat/production-readiness-december"
+EXPECTED = "2ce765d1f336a1851f60ffe03512576f4d31fab6"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Run checkout and Node setup on their supported GitHub Actions runtime"
+TITLE = "Repair customer and staff workflows after the production readiness review"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -187,7 +187,7 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verifying the live release after the CI update", "Checking the published Admin, staff, rota, trade and retail assets, sign-in privacy and account boundaries.", url=url)
+    progress.update("Verifying the live audit release", "Checking the published Admin, staff, rota, trade and retail assets, sign-in privacy and account boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Six live assets matched their reviewed hashes on the raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
 
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing the workflow maintenance release", "Checking the Worker and account safeguards before running the complete test workflow with the new action versions.")
+    progress.update("Testing the integrated audit release", "Checking the Worker build, migrations, financial ownership, delivery safeguards, live verification and account isolation before the full four-shard suite.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -241,7 +241,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/production-smoke.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-matches.test.mjs test/quickbooks-migration.test.mjs test/staff-royal-mail-eligibility.test.mjs test/wholesale-history-api.test.mjs test/identity.test.mjs test/error-noise.test.mjs test/bike-courier-outbox.test.mjs test/slack-diary.test.mjs integrations/crm-messaging/test/*.test.mjs && node --test --test-concurrency=2 test/wholesale-multi-site.e2e.test.mjs test/crm-account-directory.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --config integrations/crm-messaging/wrangler.jsonc --dry-run",
     ], env=runner)
-    progress.update("Workflow maintenance preflight passed", "The Worker and private adapter built. The ownership, identity, delivery, browser and migration checks passed. The normal full-suite gate will run on the application PR.")
+    progress.update("Audit release preflight passed", "The Worker and private adapter built. The ownership, identity, delivery, browser and migration checks passed. The normal full-suite gate will run on the application PR.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
