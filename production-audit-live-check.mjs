@@ -17,6 +17,9 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
+  [staff, '/diary/management.js', '17466f7212f55762ed2687e3b25cbc01984cf74cc08507e0105c2b4e28b63863'],
+  [staff, '/shared/dispatch-queue.css', '4b7afd6fc2184dea4c9e4051c4a3211cc86db43219bbf2dd995e37ece2a74e6d'],
+  [staff, '/shared/dispatch-queue.js', 'b8f2d0ccabc75f5cbafaa7f19b59e451f46b84c9c50d3304bc82cc56678436d4'],
   [admin, '/admin/quickbooks-history.js', '923ce56d33d5982b3329f7c111d47bca266dba09b3875bb616bf3830beff15a2'],
   [admin, '/admin/quickbooks-history.css', '7a593525d6aa3fc8da5b5efe7b857797ffd3c3ff58e54a4a39b272895931ffc9'],
   [staff, '/shared/core.js', 'afb6ae95760a0204d20384a67e3da7ef7aed8880654ed699db8be598994d5f0b'],
