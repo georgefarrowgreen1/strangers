@@ -21,7 +21,7 @@ TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
 TITLE = "Reconcile backdated QuickBooks changes and explain published history"
-DRAFT_ONLY = True
+DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
