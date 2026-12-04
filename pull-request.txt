@@ -1,13 +1,8 @@
-The shared Worker and storefronts have had two repair and review passes covering Admin, staff, rota, wholesale, the consumer preview, QuickBooks and the optional messaging bridge.
+Opening QuickBooks matched transactions could repeatedly evaluate customer ownership for every account and document. On a local D1 fixture with 1,500 documents and 125 wholesale businesses, one page read over five million rows. The revised query resolves the business through an indexed key, verifies current ownership, and derives the page and its exact total from the same set of results.
 
-- Bind matched invoice balances to the verified QuickBooks company and customer. Resume dense history captures at stable boundaries and distinguish a refused write from a lost acknowledgement during credential renewal.
-- Recover a buyer's accepted order after a lost response, load one owned reorder summary on catalogue entry and keep the last verified list visible during a failed refresh.
-- Protect one-use account links and shared-device reads. Validate the exact account revision when creating a session.
-- Guard concurrent shift moves, approvals and cancellations. Resume a deferred planner refresh after the drag ends. Recheck current stock, prices and courier hours at commit.
-- Read inspection data for the selected period and check export completeness. Repair keyboard selection, pending saves and focus restoration.
-- Hold ambiguous message deliveries for review. Keep mail and webhook POSTs on their configured origins. Use Workerd-supported redirect handling for courier verification and notifications.
-- Reuse unchanged startup assets, restrict nightly jobs to their trigger and include previously omitted suites in CI. Check the actual page entry scripts and redirect destinations in production.
+- Show the number checked and distinguish matched, already recorded and withheld transactions in Settings. Uploaded report evidence is a subset of the matches. Explain the reasons for withholding records.
+- Preserve visible results during temporary read failures. Honour QuickBooks retry instructions during rate limiting and outages and resume from the saved history position.
+- Return HTTP 503 for D1 capacity errors with an operator reference. Safe reads get a retry time and the worker avoids immediately repeating a request that exhausted the database.
+- Read the staff session and each poll's required data in one indexed query. The browser shares concurrent change checks, observes the server cooldown and retains the live update channel. Sign-in recovery continues to verify current permission on shared devices.
 
-Migration 83 adds a remote QuickBooks customer reference to manually matched invoices. It withholds a legacy balance until its ownership can be established, and preserves the underlying match. During Worker rollouts it keeps older reads from authorising a label against a different customer’s payment.
-
-The full review and performance measurements are in docs/production-readiness-review-2026-12-04.md. Local provider fixtures cover concurrent writes, uncertain delivery, wrong-account balances and recovery. GitHub runs all four test shards before merge. The publisher then verifies the deployed revision, its assets and access boundaries across five production hosts.
+Coverage includes existing and revoked sessions, concurrent ownership and invoice changes, pagination, duplicate evidence, temporary loss of D1, provider outages, and the mobile and desktop history panel. The application publisher runs the four full GitHub test shards, then verifies the merged revision and protected routes on the production hosts.

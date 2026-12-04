@@ -17,6 +17,10 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
+  [admin, '/admin/quickbooks-history.js', '923ce56d33d5982b3329f7c111d47bca266dba09b3875bb616bf3830beff15a2'],
+  [admin, '/admin/quickbooks-history.css', '7a593525d6aa3fc8da5b5efe7b857797ffd3c3ff58e54a4a39b272895931ffc9'],
+  [staff, '/shared/core.js', 'afb6ae95760a0204d20384a67e3da7ef7aed8880654ed699db8be598994d5f0b'],
+  [staff, '/claude-shim.js', '82eb4ce4dffc5295d83c2e6e4d993704a4b4bdf214f6342c362ed8775db882cf'],
   [admin, '/admin/crm-account-directory.js', '26ec0af87fceafcbb3cf9aa3cc51c7e7d091dccf43a44f2172e4170e5f7f6d2e'],
   [admin, '/admin/quickbooks.js', '357df3fd6f2b3540f81627fd806cfb8aecad18d01dc8c4f4c56f584bbb311db9'],
   [staff, '/errors.js', 'c67accb420de7e2dcc80fd2ece0ea699973da0aaf32b524760aaf5b8040f31e8'],
@@ -28,15 +32,21 @@ for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
     const response = await get(origin + prefix + path);
     assert.equal(response.status, 200, origin + prefix + path);
-    assert.match(response.headers.get('content-type') || '', /javascript/, path);
+    assert.match(response.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/ : /javascript/, path);
     assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'), hash, origin + prefix + path);
   }
 }
+const session = await get(admin + '/api/auth/me');
+assert.equal(session.status, 200);
+assert.equal((await session.json()).user, null);
 const signIn = await get(wholesale + '/signin');
 assert.equal(signIn.status, 200);
 assert.equal(signIn.headers.get('referrer-policy'), 'no-referrer');
 await signIn.body?.cancel();
 for (const [origin, path, status] of [
+  [admin, '/api/changes', 401],
+  [admin, '/api/admin/wholesale/quickbooks/history/matches?environment=production', 401],
+  [retail, '/api/admin/wholesale/quickbooks/history/matches?environment=production', 404],
   [wholesale, '/api/wholesale/orders/repeat', 401], [retail, '/api/wholesale/orders/repeat', 404],
   [admin, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 401],
   [retail, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 404],
