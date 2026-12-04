@@ -15,7 +15,7 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/quickbooks-history-reliability"
-EXPECTED = "d922e2a537c08be5fb91c430a4ad5763b19e9df8"
+EXPECTED = "7eced9744f1edd0487a83f089d6f819c46c8785a"
 PRIOR = "c61092b88f781c8c07075339014cc4c082441606"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
