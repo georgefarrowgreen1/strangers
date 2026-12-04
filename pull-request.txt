@@ -5,3 +5,5 @@ Admin shows progress for the current stage, the last saved progress and the next
 Migration 82 adds three checkpoint fields. Tests exercise 1,500 invoices, repeated directory changes, interruption during publication, recovery, expired schedules, mobile and desktop keyboard focus, and account isolation.
 
 The native rota drag check scrolls the destination into view before the mouse is pressed, so Chromium can start the drag. The test still checks the warning before a drop, explicit review with no premature write, the actual move, and Undo.
+
+Browser fixtures now finish serving pending requests before disposing their local Worker. Database fixture setup also yields while the local CLI runs, so socket closure and concurrent requests can settle. These changes keep the existing account, rota, overview and dispatch assertions active.
