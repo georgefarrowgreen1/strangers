@@ -1,9 +1,13 @@
-Automatic QuickBooks history now keeps the staged sales if the customer directory changes while the Worker reads it. Incomplete sales pages retry from the saved position, confirmed edits get a fresh capture, and publication commits the verified snapshot and its next scheduled check in a single D1 transaction.
+The shared Worker and storefronts have had two repair and review passes covering Admin, staff, rota, wholesale, the consumer preview, QuickBooks and the optional messaging bridge.
 
-Admin shows progress for the current stage, the last saved progress and the next retry. The open sheet refreshes from a read-only database endpoint without querying Intuit. The progress and visibility panels sit together on desktop and stack on phones. Existing automation and visibility settings carry through the upgrade.
+- Bind matched invoice balances to the verified QuickBooks company and customer. Resume dense history captures at stable boundaries and distinguish a refused write from a lost acknowledgement during credential renewal.
+- Recover a buyer's accepted order after a lost response, load one owned reorder summary on catalogue entry and keep the last verified list visible during a failed refresh.
+- Protect one-use account links and shared-device reads. Validate the exact account revision when creating a session.
+- Guard concurrent shift moves, approvals and cancellations. Resume a deferred planner refresh after the drag ends. Recheck current stock, prices and courier hours at commit.
+- Read inspection data for the selected period and check export completeness. Repair keyboard selection, pending saves and focus restoration.
+- Hold ambiguous message deliveries for review. Keep mail and webhook POSTs on their configured origins. Use Workerd-supported redirect handling for courier verification and notifications.
+- Reuse unchanged startup assets, restrict nightly jobs to their trigger and include previously omitted suites in CI. Check the actual page entry scripts and redirect destinations in production.
 
-Migration 82 adds three checkpoint fields. Tests exercise 1,500 invoices, repeated directory changes, interruption during publication, recovery, expired schedules, mobile and desktop keyboard focus, and account isolation.
+Migration 83 adds a remote QuickBooks customer reference to manually matched invoices. It withholds a legacy balance until its ownership can be established, and preserves the underlying match. During Worker rollouts it keeps older reads from authorising a label against a different customer’s payment.
 
-The native rota drag check scrolls the destination into view before the mouse is pressed, so Chromium can start the drag. The test still checks the warning before a drop, explicit review with no premature write, the actual move, and Undo.
-
-Browser fixtures now finish serving pending requests before disposing their local Worker. Database fixture setup also yields while the local CLI runs, so socket closure and concurrent requests can settle. These changes keep the existing account, rota, overview and dispatch assertions active.
+The full review and performance measurements are in docs/production-readiness-review-2026-12-04.md. Local provider fixtures cover concurrent writes, uncertain delivery, wrong-account balances and recovery. GitHub runs all four test shards before merge. The publisher then verifies the deployed revision, its assets and access boundaries across five production hosts.

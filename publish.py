@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "feat/quickbooks-history-reliability"
-EXPECTED = "7eced9744f1edd0487a83f089d6f819c46c8785a"
-PRIOR = "c61092b88f781c8c07075339014cc4c082441606"
+BRANCH = "feat/production-readiness-december"
+EXPECTED = "b1bd1fab0bf84ce1a9acc2568722c24f0afa7a98"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Resume QuickBooks history safely and show live verification progress"
+TITLE = "Repair customer and staff workflows after the production readiness review"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -178,7 +178,7 @@ def verify_live_release(sha, url, progress, work):
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
     blob = b"blob " + str(len(script)).encode() + b"\x00" + script
-    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "2baf1b117217e634ff234c767cc1ec48e9112252":
+    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "85820b9dd974313e4468b4058dca110cf15b01f1":
         raise RuntimeError("The repository smoke script changed. Review it before checking this release.")
     path = work / "production-smoke.mjs"
     path.write_bytes(script)
@@ -187,9 +187,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking live QuickBooks history", "Checking both live progress assets, the deployed revision and the authenticated history endpoint.", url=url)
-    command(["node", str(ROOT / "quickbooks-history-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The live history progress JavaScript and CSS matched the tested build. The database-backed Admin route required a session and the retail site excluded the route. Production sign-in, retail and wholesale checks passed.", conclusion="success", url=url)
+    progress.update("Verifying the live audit release", "Checking the published Admin, staff, rota, trade and retail assets, sign-in privacy and account boundaries.", url=url)
+    command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Six live assets matched their reviewed hashes on the raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -231,7 +231,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     # Check the reviewed revision in an isolated browser container before publishing it.
     # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing automatic QuickBooks history", "Checking directory retries, 1,500 saved invoices, atomic publication, schema upgrade and the phone and desktop progress views.")
+    progress.update("Testing the integrated audit release", "Checking the Worker build, migrations, financial ownership, delivery safeguards, live verification and account isolation before the full four-shard suite.")
     archive = work / "crm-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -239,9 +239,9 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/quickbooks-history-api.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-history-routing.test.mjs test/quickbooks-history-insights.test.mjs test/quickbooks-history.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs test/migration.test.mjs && node --test --test-concurrency=2 test/editor-fixture-lifecycle.e2e.test.mjs test/crm-account-consolidation.e2e.test.mjs && node --test --test-name-pattern='dragging away the only opener' test/rota.e2e.test.mjs",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/production-smoke.test.mjs test/quickbooks-history-provider.test.mjs test/quickbooks-matches.test.mjs test/quickbooks-migration.test.mjs test/staff-royal-mail-eligibility.test.mjs test/wholesale-history-api.test.mjs test/identity.test.mjs test/error-noise.test.mjs test/bike-courier-outbox.test.mjs test/slack-diary.test.mjs integrations/crm-messaging/test/*.test.mjs && node --test --test-concurrency=2 test/wholesale-multi-site.e2e.test.mjs test/crm-account-directory.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --config integrations/crm-messaging/wrangler.jsonc --dry-run",
     ], env=runner)
-    progress.update("QuickBooks history checks passed", "The Worker, matching rules, account boundaries, Insights and browser checks passed.")
+    progress.update("Audit release preflight passed", "The Worker and private adapter built. The ownership, identity, delivery, browser and migration checks passed. The normal full-suite gate will run on the application PR.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+const revision = process.argv[2];
+assert.match(revision || '', /^[a-f0-9]{40}$/);
+const staff = 'https://staffstrangerscoffee.com';
+const admin = 'https://admin.staffstrangerscoffee.com';
+const rota = 'https://rota.staffstrangerscoffee.com';
+const wholesale = 'https://strangerscoffee.trade';
+const retail = 'https://preview.staffstrangerscoffee.com';
+const get = url => fetch(url, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000) });
+const homepage = await get(retail + '/');
+assert.equal(homepage.status, 200);
+const html = await homepage.text();
+assert.ok(html.includes('<meta name="sc-release" content="' + revision + '">'));
+const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/assets\/app\.js"/)?.[1];
+assert.ok(graph, 'Missing versioned storefront module');
+
+const assets = [
+  [admin, '/admin/crm-account-directory.js', '26ec0af87fceafcbb3cf9aa3cc51c7e7d091dccf43a44f2172e4170e5f7f6d2e'],
+  [admin, '/admin/quickbooks.js', '357df3fd6f2b3540f81627fd806cfb8aecad18d01dc8c4f4c56f584bbb311db9'],
+  [staff, '/errors.js', 'c67accb420de7e2dcc80fd2ece0ea699973da0aaf32b524760aaf5b8040f31e8'],
+  [rota, '/rota/rota.js', '33a25639e4be164e442e4a449daa2e2ed105aef6805844f9753ebddb039f0a3d'],
+  [wholesale, '/wholesale/signin.js', '2d8723af074f406b19d63cc91167716c4126290d814854fe516ac8ac04e672be'],
+  [retail, '/consumer-preview/assets/account-page.js', '4765eea6a214454e93ffd93aef5fbe699b48e3c62661129c6c8777660c8ad77a'],
+];
+for (const [origin, path, hash] of assets) {
+  for (const prefix of ['', graph]) {
+    const response = await get(origin + prefix + path);
+    assert.equal(response.status, 200, origin + prefix + path);
+    assert.match(response.headers.get('content-type') || '', /javascript/, path);
+    assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'), hash, origin + prefix + path);
+  }
+}
+const signIn = await get(wholesale + '/signin');
+assert.equal(signIn.status, 200);
+assert.equal(signIn.headers.get('referrer-policy'), 'no-referrer');
+await signIn.body?.cancel();
+for (const [origin, path, status] of [
+  [wholesale, '/api/wholesale/orders/repeat', 401], [retail, '/api/wholesale/orders/repeat', 404],
+  [admin, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 401],
+  [retail, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 404],
+]) {
+  const response = await get(origin + path);
+  assert.equal(response.status, status, origin + path);
+  await response.body?.cancel();
+}
+console.log('Verified five production origins, wholesale recovery privacy, repeat-order and QuickBooks access boundaries for ' + revision);
