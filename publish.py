@@ -15,7 +15,7 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "feat/production-readiness-december"
-EXPECTED = "b1bd1fab0bf84ce1a9acc2568722c24f0afa7a98"
+EXPECTED = "2ce765d1f336a1851f60ffe03512576f4d31fab6"
 PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
