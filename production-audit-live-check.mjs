@@ -38,7 +38,7 @@ const assets = [
   [admin, '/admin/quickbooks-history.js', '510be57a5ecac1dac15a3e1119e3df051dc3b46cdd335147be7234c59660d3d3'],
   [admin, '/admin/quickbooks-history.css', '0c3e2406ea382c080bac3eaa6617676643c43956a8d73cf03f2659edc5cc5223'],
   [staff, '/shared/core.js', 'afb6ae95760a0204d20384a67e3da7ef7aed8880654ed699db8be598994d5f0b'],
-  [staff, '/claude-shim.js', 'e26a55664b7ad5b5dba100f261231be21bd7ff69df8961ede31ab0f59e532f10'],
+  [staff, '/claude-shim.js', 'af5e5193e54801eec7455af7411e20e77a6fc1ee0b7850bbdc100b3141fd2239'],
   [admin, '/admin/crm-account-directory.js', '26ec0af87fceafcbb3cf9aa3cc51c7e7d091dccf43a44f2172e4170e5f7f6d2e'],
   [admin, '/admin/quickbooks.js', '92f570622d91c9d69fb586f900835b454a034d8bd47c35fbff2259b322ff8197'],
   [staff, '/errors.js', 'c67accb420de7e2dcc80fd2ece0ea699973da0aaf32b524760aaf5b8040f31e8'],
