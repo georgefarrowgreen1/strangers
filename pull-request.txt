@@ -1,6 +1,6 @@
-## Strangers maintenance, batch 3
+## Strangers maintenance, batch 4
 
-- Count two approved half-day absences on the same date as one payroll day. A single half-day remains half a day; no changes to approval rules or annual allowances.
-- Preserve the linked-order subject on the retail support form after a message is sent, while clearing the submitted details and message.
+- Admin Activity copies the incident that was actually selected, including the phone detail view. An older filter response cannot overwrite the currently displayed report.
+- Trade order history distinguishes Ready to collect and Collected, including the pickup address while the order is waiting. Postal and bike delivery keep their existing wording and tracking.
 
-Squarespace is unchanged. Both bugs were reproduced in disposable fixtures. Required repository Tests and production verification remain unchanged.
+Squarespace out of scope. Browser regressions use disposable fixtures, and protected Tests and production checks are unchanged.
