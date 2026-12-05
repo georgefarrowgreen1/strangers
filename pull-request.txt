@@ -1,6 +1,6 @@
-## Strangers maintenance, batch 7
+## Strangers maintenance: Staff Diary handover
 
-- The standing delivery edit keeps the submitted choice while saving. Confirmation says whether the change was for this delivery only or also the usual order, and an unconfirmed save keeps the draft.
-- A skipped delivery no longer promises another is scheduled if the follow-up could not be created. My orders shows the saved exception after refresh.
+- The handover composer saves one note or checklist at a time and shows when a save is in progress.
+- A rejected save preserves the draft and can be retried. A save remains associated with the original shop, and an old response cannot clear a changed draft in another shop.
 
-Uses fictional test orders only. Nothing changes recurrence rules, permissions, release gates, or the separate Squarespace site.
+Fictional fixture data only. No changes to release gates, permissions or Squarespace. This PR does not include the separate standalone retail demo fix.

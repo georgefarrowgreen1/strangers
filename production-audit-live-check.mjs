@@ -51,7 +51,7 @@ const assets = [
   [admin, '/admin/wholesale.js', '34c5fe3ff1d33c891116b23e7d83e85e6392b4fdb01a3e983af16b596f1a0246'],
   [staff, '/diary/core.js', '2b797d53fd510ecfa31673f1f2d3dd3a0425be5f00a036ab99fa10bfda852df8'],
   [staff, '/diary/records.js', '990707506fd81bfc3027ae88e158f34be6c2a0f70a2175dab002478bd13643fb'],
-  [staff, '/diary/today.js', '80ad5801474ddcceccbce0d52a2d12d7680e3341cd898a4624575af2a346215a'],
+  [staff, '/diary/today.js', 'e9bbc2fe62b3581749e77966904ee132afdc27d8d1274a5b717a3f26b070a90b'],
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
