@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-rota-holidays-local-view-20261205"
-EXPECTED = "5110f12be64f6001f7e94bcd4265f1aaf0ebd9fa"
-PRIOR = "84f82c008c2fd96ac0a56ee221f9c7684e75ce77"
+BRANCH = "release/maintenance-trade-split-coffee-20261205"
+EXPECTED = "cc72bc860470d2d6eef8d6ce73ab545c314bab71"
+PRIOR = "ba3b71050db9e73a74ec7dc11aab8172038cc040"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Keep loaded Holidays calendar when switching views"
+TITLE = "Keep interrupted Trade orders intact when coffees disappear"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

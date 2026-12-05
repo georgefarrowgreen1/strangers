@@ -56,7 +56,7 @@ const assets = [
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
-  [wholesale, '/wholesale/wholesale.js', '252f9bdaf6f8b520a48b645b51addfe54a708d001093b7884a655c635c4eace2'],
+  [wholesale, '/wholesale/wholesale.js', '185edfc1197f97056ad2765c13c39b56d47a30e26f34f8fb3775f9c301b393f5'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],

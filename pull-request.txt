@@ -1,5 +1,6 @@
-## Strangers maintenance: Rota Holidays view switching
-- Days, People, Month and leave filters can change how the already loaded calendar is shown without fetching the same data again.
-- Changing the actual calendar month still refreshes the data and preserves existing retry behavior. Keyboard focus stays on the view/filter control when it remains available.
+## Strangers maintenance: interrupted Trade split orders
+- Stop the continuation review instead of silently dropping unavailable saved coffee lines.
+- Name the missing coffee and completed sites. When a coffee returns, resume the original request and lines for remaining sites only.
+- Keep focus usable without letting an earlier, late-closing receipt dismiss or steal focus from the current review.
 
-Synthetic fixture testing only. No permissions, release protections or Squarespace changes.
+Synthetic fixture testing only. No actions on production orders, permissions, release protections or Squarespace changes.
