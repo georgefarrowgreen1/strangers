@@ -1,6 +1,6 @@
-## Strangers maintenance, batch 6
+## Strangers maintenance, batch 7
 
-- Monthly payroll uses the saved maximum for completed weeks when dated contract history establishes it, including for people who have since left.
-- When no dated maximum is available or it changed midweek, the app and CSV mark the existing basic/overtime split as provisional for checking. The total hours, weekly screens, and export format are unchanged.
+- The standing delivery edit keeps the submitted choice while saving. Confirmation says whether the change was for this delivery only or also the usual order, and an unconfirmed save keeps the draft.
+- A skipped delivery no longer promises another is scheduled if the follow-up could not be created. My orders shows the saved exception after refresh.
 
-Squarespace out of scope. No stored payroll data or contract terms change; tests use fictional records. Protected release gates are unchanged.
+Uses fictional test orders only. Nothing changes recurrence rules, permissions, release gates, or the separate Squarespace site.
