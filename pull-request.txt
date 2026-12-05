@@ -1,5 +1,5 @@
-## Strangers maintenance: Staff Diary checklist saves
-- Day and week bulk checklists wait for a confirmed save before offering Undo. A same-document concurrent update cannot be reversed accidentally.
-- Slow or offline writes keep their existing local queue, with status that distinguishes a device recording from confirmation. Site/date changes are not interrupted by stale completion.
+## Strangers maintenance: Rota Holidays view switching
+- Days, People, Month and leave filters can change how the already loaded calendar is shown without fetching the same data again.
+- Changing the actual calendar month still refreshes the data and preserves existing retry behavior. Keyboard focus stays on the view/filter control when it remains available.
 
-Synthetic fixture data only. No site permissions, release protections or Squarespace changes.
+Synthetic fixture testing only. No permissions, release protections or Squarespace changes.

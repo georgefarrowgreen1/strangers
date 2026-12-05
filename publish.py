@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-staff-checklist-save-20261205"
-EXPECTED = "5716551c0158f19d63b29b65d7b76a50546d38e9"
-PRIOR = "03cc54a3c0a0409ae8106dddfd73ac07adb6df0e"
+BRANCH = "release/maintenance-rota-holidays-local-view-20261205"
+EXPECTED = "5110f12be64f6001f7e94bcd4265f1aaf0ebd9fa"
+PRIOR = "84f82c008c2fd96ac0a56ee221f9c7684e75ce77"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Confirm Staff Diary bulk checklist saves before offering Undo"
+TITLE = "Keep loaded Holidays calendar when switching views"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
