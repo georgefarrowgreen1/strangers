@@ -8,3 +8,5 @@
 - Preserve QuickBooks reconciliation checkpoints across incomplete responses and expired workers, and recover all linked records when the feed is capped.
 
 Squarespace out of scope. Regression and browser tests use disposable test data and mocked services. Required repository Tests and production checks remain unchanged.
+
+Admin Sites geometry is sampled in one frame so Chromium does not mistake browser subpixel animation rounding for a short touch target. The 44 px and keyboard checks remain.
