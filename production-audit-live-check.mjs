@@ -17,11 +17,12 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
+  [admin, '/admin/admin.css', 'dc889ed7583ee12691e6689810186b15e88cb6ecb347a419b531a47af524cd8e'],
   [admin, '/admin/admin.js', '5a559e539517467593ae76f2b543b58dcc07645bba46fecbcd8d17b2c5d3686d'],
   [admin, '/admin/crm-account-support.js', '5d802273c944c96fc867b7f7d1403bf2c82a4271cf8a8dc1639b791538716abc'],
   [admin, '/admin/crm-account.css', 'ed96d88402422b1ddd44f5ae299fcfa164e53dce6a846190acaee748f904c647'],
   [admin, '/admin/settings.js', 'dd1ecd50c7e169c5145e68412211c60a01531eb514e4d6eb9e795a8fc5289a6b'],
-  [admin, '/admin/wholesale-workspace.css', 'eae27a6d8d5102076e3e982d615d637ddd3a40b9db4fd69b6670590399d9e1fa'],
+  [admin, '/admin/wholesale-workspace.css', 'ab4790c391a8d4794343b15184fe9fd2f491593f6241003fb3cd02cc4480c0d5'],
   [admin, '/admin/workspace-team.css', '9779749da34e56a09ee8d6a2e6ad630f41a27211a3dcca2cf01808385419007a'],
   [staff, '/diary/logs.js', '31e78b56aca223d8a9d14d5e02647416047adb17c077bafd83f2bd66de07cf86'],
   [staff, '/diary/maintenance-workspace.js', 'edae37b245ced46163d2f5f868d98c4abc995642904a8c78f79e90f33869bc51'],
@@ -48,7 +49,7 @@ const assets = [
   [admin, '/admin/consumer.js', '58eee0c57527a04bfb8498d007eb8bb133f7d11da9f3062f217bc1741a0fefdc'],
   [admin, '/admin/sickness.js', '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571'],
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
-  [admin, '/admin/wholesale.js', '34c5fe3ff1d33c891116b23e7d83e85e6392b4fdb01a3e983af16b596f1a0246'],
+  [admin, '/admin/wholesale.js', '87095b72882ea66931110485e2537fd9016f25844c894a38569811898edffdc3'],
   [staff, '/diary/core.js', '2b797d53fd510ecfa31673f1f2d3dd3a0425be5f00a036ab99fa10bfda852df8'],
   [staff, '/diary/records.js', '990707506fd81bfc3027ae88e158f34be6c2a0f70a2175dab002478bd13643fb'],
   [staff, '/diary/today.js', 'e9bbc2fe62b3581749e77966904ee132afdc27d8d1274a5b717a3f26b070a90b'],

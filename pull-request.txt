@@ -1,6 +1,5 @@
-## Strangers maintenance: fulfilment checks
+## Strangers maintenance: QuickBooks first automatic history check
+- If a scheduled check never starts, Admin flags it as overdue after the existing 15-minute grace period.
+- Enabling or reconfiguring leaves the job due immediately, while avoiding an early warning. The existing retry and feed-health timing is unchanged.
 
-- Re-reporting the same Royal Mail collection evidence leaves its original staff witness and audit entry intact. Stale reviews are still rejected, and changed labels need new evidence.
-- On the branded retail preview, when a refreshed basket changes a delivery quote after review, checkout requires another review before sending an order. Collection and unchanged delivery pricing keep working normally.
-
-Fictional fixtures only. No release, permission, workflow protection or Squarespace changes. No changes for the separate standalone retail demo.
+Fictional fixtures only. No changes to permissions, workflow protections or Squarespace; no provider or customer data accessed.

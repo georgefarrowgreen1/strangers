@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-fulfilment-20261205"
-EXPECTED = "ee5ff1ba2bb91d1b8ba22e0570bdc5d3dd8ddbd9"
-PRIOR = "41ef08cf52e8cbc9945eeea5cd1c88751ffce690"
+BRANCH = "release/maintenance-qb-first-check-20261205"
+EXPECTED = "e624fe979d71b67666ad7ec84ef683636f0368ba"
+PRIOR = "09c24291c2d50670c478062c037ba9c1802b38a0"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Preserve collection handover evidence and recheck delivery costs"
+TITLE = "Show overdue status for a missed QuickBooks history check"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
