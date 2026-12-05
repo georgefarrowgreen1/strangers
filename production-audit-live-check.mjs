@@ -48,12 +48,12 @@ const assets = [
   [admin, '/admin/consumer.js', '58eee0c57527a04bfb8498d007eb8bb133f7d11da9f3062f217bc1741a0fefdc'],
   [admin, '/admin/sickness.js', '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571'],
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
-  [admin, '/admin/wholesale.js', '770deacd6edf4dba44fb84a976254abe008714571b7aaaa913fd44ed9537421a'],
+  [admin, '/admin/wholesale.js', '34c5fe3ff1d33c891116b23e7d83e85e6392b4fdb01a3e983af16b596f1a0246'],
   [staff, '/diary/core.js', '2b797d53fd510ecfa31673f1f2d3dd3a0425be5f00a036ab99fa10bfda852df8'],
   [staff, '/diary/records.js', '990707506fd81bfc3027ae88e158f34be6c2a0f70a2175dab002478bd13643fb'],
   [staff, '/diary/today.js', '80ad5801474ddcceccbce0d52a2d12d7680e3341cd898a4624575af2a346215a'],
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
-  [staff, '/orders/orders.js', '3fa614e3a29e5746e2c86b59bc7395bd5dff54ba09ca2828a878502069bedcac'],
+  [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
   [wholesale, '/wholesale/wholesale.js', 'aacd7a272d5e69c1e06153b7eef59d5c6b9710f00c5fa1bec2ff37cbced8c55c'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
@@ -63,6 +63,7 @@ const assets = [
   [staff, '/diary/week.js', '97b65b3e312f057ddfded104ee459ebba27e488e7dee9c4ddf4f37c434ae614d'],
   [retail, '/consumer-preview/assets/checkout-page.js', '53b970a79b8bc68b389880556bd1d687ee192f1dbdfdea4ce209f823f4d1d666'],
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
+  [admin, '/admin/crm-account.js', '4e1a9e3465ab099b8d19dbb8d01b20fb12c35fb0bc5aca48fece8024a58c012d'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {

@@ -1,6 +1,6 @@
-## Strangers maintenance, batch 4
+## Strangers maintenance, batch 5
 
-- Admin Activity copies the incident that was actually selected, including the phone detail view. An older filter response cannot overwrite the currently displayed report.
-- Trade order history distinguishes Ready to collect and Collected, including the pickup address while the order is waiting. Postal and bike delivery keep their existing wording and tracking.
+- Pausing a Ready standing bike order for a closure withdraws its old pickup and any unsent notification, while retaining parcel details and the usual recurrence.
+- Staff see when the order can be made Ready again. If a WhatsApp attempt already happened, staff see a review warning rather than another automatic message.
 
-Squarespace out of scope. Browser regressions use disposable fixtures, and protected Tests and production checks are unchanged.
+Squarespace out of scope. Courier provider responses in tests are simulated. No real orders or messages were used, and release gates remain unchanged.
