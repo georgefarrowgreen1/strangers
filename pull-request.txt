@@ -1,6 +1,11 @@
-Deploy the 12 reviewed Admin and Staff UI refinements. No data, permissions, migrations, or integration changes.
+## Strangers site audit fixes
 
-- Admin: Activity details on small screens, Settings search and keyboard focus, Dispatch filters, Support history pagination and retry focus, People search recovery, and touch-sized Sites actions.
-- Staff: handover checklist order, stable Yes/No buttons in Deliveries, full-width Diary and Rota date controls on compact views, colour-independent leave clash markers, unclipped Records/More focus, and aligned Maintenance actions.
+- Preserve historical kitchen readings and sign-off review indicators across Staff, Admin and reminders; keep offline reads from different tabs from overwriting one another.
+- Keep existing worked hours when copying a rota, count holiday in the correct month and distinguish actual from scheduled hours in payroll.
+- Preserve successful trade orders through partial multi-site checkout; make initial order notifications durable and keep delivery review visible without sending uncertain messages again.
+- Guard stale Admin UI actions and concurrent site setup; add the first-backup warning and correct account, sickness and invoice messaging.
+- Keep later QuickBooks discrepancy checks and enforce retry cooldowns. Add bounded history cleanup and safe supporting indexes.
+- Fix branded retail product URLs, catalogue resilience, old links and tracking displays.
+- Exercise fault recovery with built browser files as well as source assets.
 
-Verified local build, type check, and targeted fixture-based Chromium tests across phone, tablet, and desktop widths. This release uses the existing publisher and requires the production repository's Tests workflow before squash merge and Cloudflare rollout.
+Public Squarespace is explicitly excluded. All app writes in tests use disposable fixtures. Release remains behind required Tests and existing production verification.
