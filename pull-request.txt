@@ -1,17 +1,6 @@
-## Strangers maintenance, batch 2
+## Strangers maintenance, batch 3
 
-- Keep Admin forms and permission sheets attached to the right person while requests are in flight.
-- Flag changed weekly checks for sign-off review, and keep a newer Staff task completion when an older change is replayed or undone.
-- Protect recorded hours and newer changes when assigning a rota clash or undoing an assignment.
-- Show the full Trade charge across selected sites and validate all delivery addresses before creating any orders. Flag withdrawn courier pickups to staff without sending a message.
-- Return retail shoppers to review if an item becomes unavailable.
-- Preserve QuickBooks reconciliation checkpoints across incomplete responses and expired workers, and recover all linked records when the feed is capped.
+- Count two approved half-day absences on the same date as one payroll day. A single half-day remains half a day; no changes to approval rules or annual allowances.
+- Preserve the linked-order subject on the retail support form after a message is sent, while clearing the submitted details and message.
 
-Squarespace out of scope. Regression and browser tests use disposable test data and mocked services. Required repository Tests and production checks remain unchanged.
-
-Admin Sites geometry is sampled in one frame so Chromium does not mistake browser subpixel animation rounding for a short touch target. The 44 px and keyboard checks remain.
-
-Staff Records and More keep keyboard focus when background updates redraw the navigation. The regression test explicitly redraws each focused route and continues to check the visible outline.
-The Rota responsive check keeps its 44px requirement and excludes only fractional browser measurement noise during entry animation.
-
-The offline Staff restart browser test now checks that each tab journals its own exact edit, both survive closing the writers, and both are saved after reconnecting. It no longer assumes both renderers already share the same immediate storage view. No product file changes in this follow-up.
+Squarespace is unchanged. Both bugs were reproduced in disposable fixtures. Required repository Tests and production verification remain unchanged.

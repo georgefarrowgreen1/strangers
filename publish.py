@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/audit-followup-20261205"
-EXPECTED = "ee63f01c5e5860399f80a22b8a1edab880c4d882"
-PRIOR = "658ad50200006cbd8f83034438ae9c713e50aaed"
+BRANCH = "release/maintenance-batch3-20261205"
+EXPECTED = "42adc26bed9fb39cd3497365f4d69cd44c9b1136"
+PRIOR = "db6d2143949206eee1df4da1ed2a98334553193a"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Fix Strangers workflow bugs in maintenance batch 2"
+TITLE = "Fix payroll half-days and retail support context"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs test/admin-audit-api.test.mjs test/admin-audit-frontend.test.mjs test/diary-journal.test.mjs test/bike-courier-outbox.test.mjs test/retail-audit-regressions.test.mjs test/migration.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/admin-sheet-ownership.e2e.test.mjs test/consumer-storefront.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/diary-next-task.e2e.test.mjs test/diary-audit-fixes.e2e.test.mjs test/identity.e2e.test.mjs test/history.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs && node --test --test-name-pattern='lost core|persistent core|stylesheet that fails twice|missing invoice dependency' test/admin-assets.e2e.test.mjs && node --test --test-name-pattern='Admin Sites actions' test/admin-overview.e2e.test.mjs && node --test --test-name-pattern='Rota Day clash shortcut|Rota staff week and holiday navigation' test/rota.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs test/admin-audit-api.test.mjs test/admin-audit-frontend.test.mjs test/diary-journal.test.mjs test/bike-courier-outbox.test.mjs test/retail-audit-regressions.test.mjs test/migration.test.mjs test/rota-leave-api.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/admin-sheet-ownership.e2e.test.mjs test/consumer-storefront.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/diary-next-task.e2e.test.mjs test/diary-audit-fixes.e2e.test.mjs test/identity.e2e.test.mjs test/payroll-export.e2e.test.mjs test/history.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs && node --test --test-name-pattern='lost core|persistent core|stylesheet that fails twice|missing invoice dependency' test/admin-assets.e2e.test.mjs && node --test --test-name-pattern='Rota Day clash shortcut' test/rota.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
     ], env=runner)
     progress.update("Strangers audit-fix preflight passed", "The Worker built and access, browser and reviewed UI checks passed. GitHub will now run all four application test shards.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)

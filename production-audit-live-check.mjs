@@ -62,6 +62,7 @@ const assets = [
   [staff, '/diary/reports.js', '5f599adb1ee866d25e91750b235aac0e2d36911f3be3c36d7e6c6e23b8f80947'],
   [staff, '/diary/week.js', '97b65b3e312f057ddfded104ee459ebba27e488e7dee9c4ddf4f37c434ae614d'],
   [retail, '/consumer-preview/assets/checkout-page.js', '53b970a79b8bc68b389880556bd1d687ee192f1dbdfdea4ce209f823f4d1d666'],
+  [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
