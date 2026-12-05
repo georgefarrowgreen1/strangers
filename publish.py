@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-qb-first-check-priority-20261205"
-EXPECTED = "b7175cb644aae18cacec39b63c843fc9a980a337"
-PRIOR = "9132ad652f343ab44a217de7b59c7e3194ca4cdd"
+BRANCH = "release/maintenance-staff-checklist-save-20261205"
+EXPECTED = "5716551c0158f19d63b29b65d7b76a50546d38e9"
+PRIOR = "03cc54a3c0a0409ae8106dddfd73ac07adb6df0e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Show overdue status for a missed QuickBooks history check"
+TITLE = "Confirm Staff Diary bulk checklist saves before offering Undo"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
