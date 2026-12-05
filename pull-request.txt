@@ -5,3 +5,5 @@
 Existing schedule, attempt, progress or draft timing still controls overdue status when present. The enable timestamp is only a fallback for a first check with none of those timestamps.
 
 Fictional fixtures only. No changes to permissions, workflow protections or Squarespace; no provider or customer data accessed.
+
+The existing Staff Holidays browser check now waits for the asynchronous filter result instead of sleeping 300ms. It still asserts the selected Holiday filter hides the unpaid card on both phone widths. No Staff application or protection changes.

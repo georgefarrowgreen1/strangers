@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/maintenance-qb-first-check-priority-20261205"
-EXPECTED = "9132ad652f343ab44a217de7b59c7e3194ca4cdd"
-PRIOR = "09c24291c2d50670c478062c037ba9c1802b38a0"
+EXPECTED = "b7175cb644aae18cacec39b63c843fc9a980a337"
+PRIOR = "9132ad652f343ab44a217de7b59c7e3194ca4cdd"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
