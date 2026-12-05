@@ -13,3 +13,5 @@ Admin Sites geometry is sampled in one frame so Chromium does not mistake browse
 
 Staff Records and More keep keyboard focus when background updates redraw the navigation. The regression test explicitly redraws each focused route and continues to check the visible outline.
 The Rota responsive check keeps its 44px requirement and excludes only fractional browser measurement noise during entry animation.
+
+The offline Staff restart browser test now checks that each tab journals its own exact edit, both survive closing the writers, and both are saved after reconnecting. It no longer assumes both renderers already share the same immediate storage view. No product file changes in this follow-up.
