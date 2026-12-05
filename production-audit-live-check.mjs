@@ -17,12 +17,12 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
-  [admin, '/admin/admin.js', '9774cb8099699bb421bf94ccf2d62f4456a1b83d9504d59bfb3fd5ad4004d4ca'],
+  [admin, '/admin/admin.js', 'c4f47e276310d51e9ebc6351430fd3964dcc69b0614f0ac129b2f4a3aaa05fd6'],
   [admin, '/admin/crm-account-support.js', '5d802273c944c96fc867b7f7d1403bf2c82a4271cf8a8dc1639b791538716abc'],
   [admin, '/admin/crm-account.css', 'ed96d88402422b1ddd44f5ae299fcfa164e53dce6a846190acaee748f904c647'],
   [admin, '/admin/settings.js', 'dd1ecd50c7e169c5145e68412211c60a01531eb514e4d6eb9e795a8fc5289a6b'],
   [admin, '/admin/wholesale-workspace.css', 'eae27a6d8d5102076e3e982d615d637ddd3a40b9db4fd69b6670590399d9e1fa'],
-  [admin, '/admin/workspace-team.css', '08beff141d3c450f2b86de08dc83ad839178f4fa7868167e9a5ce5da67dffca2'],
+  [admin, '/admin/workspace-team.css', '9779749da34e56a09ee8d6a2e6ad630f41a27211a3dcca2cf01808385419007a'],
   [staff, '/diary/logs.js', '31e78b56aca223d8a9d14d5e02647416047adb17c077bafd83f2bd66de07cf86'],
   [staff, '/diary/maintenance-workspace.js', 'edae37b245ced46163d2f5f868d98c4abc995642904a8c78f79e90f33869bc51'],
   [staff, '/diary/workspace-refinements.css', '96af0757fc5d259a990610099a5479c11261f36f50ad54e7003ab10854e17f87'],
@@ -38,7 +38,7 @@ const assets = [
   [admin, '/admin/quickbooks-history.js', '510be57a5ecac1dac15a3e1119e3df051dc3b46cdd335147be7234c59660d3d3'],
   [admin, '/admin/quickbooks-history.css', '0c3e2406ea382c080bac3eaa6617676643c43956a8d73cf03f2659edc5cc5223'],
   [staff, '/shared/core.js', 'afb6ae95760a0204d20384a67e3da7ef7aed8880654ed699db8be598994d5f0b'],
-  [staff, '/claude-shim.js', 'af5e5193e54801eec7455af7411e20e77a6fc1ee0b7850bbdc100b3141fd2239'],
+  [staff, '/claude-shim.js', 'b5889838e1153e53175532acd9d2d71f81a740e946bff83b4d3dbdf67f104bf8'],
   [admin, '/admin/crm-account-directory.js', '26ec0af87fceafcbb3cf9aa3cc51c7e7d091dccf43a44f2172e4170e5f7f6d2e'],
   [admin, '/admin/quickbooks.js', '92f570622d91c9d69fb586f900835b454a034d8bd47c35fbff2259b322ff8197'],
   [staff, '/errors.js', 'c67accb420de7e2dcc80fd2ece0ea699973da0aaf32b524760aaf5b8040f31e8'],
@@ -49,16 +49,19 @@ const assets = [
   [admin, '/admin/sickness.js', '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571'],
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
   [admin, '/admin/wholesale.js', '770deacd6edf4dba44fb84a976254abe008714571b7aaaa913fd44ed9537421a'],
-  [staff, '/diary/core.js', 'defd1530d0b9b2a9e591c77eeabe05155d0f19138009052964782efd95808b20'],
-  [staff, '/diary/records.js', '1fbbce3029fb5bb07ab4f7084276b97e5e755ffb3183f1bf6cb740c35195bd47'],
+  [staff, '/diary/core.js', '2b797d53fd510ecfa31673f1f2d3dd3a0425be5f00a036ab99fa10bfda852df8'],
+  [staff, '/diary/records.js', '990707506fd81bfc3027ae88e158f34be6c2a0f70a2175dab002478bd13643fb'],
   [staff, '/diary/today.js', '80ad5801474ddcceccbce0d52a2d12d7680e3341cd898a4624575af2a346215a'],
   [staff, '/diary/shell.js', '526f055fd0e0eb09a95745245bf71e95e16fa45933afeff1f6e25408118c2a8f'],
-  [staff, '/orders/orders.js', '6b258dfd54e4b61cfb1c757bde1946da89df28319cf9ffa071f8cbaa6f69cf3a'],
-  [rota, '/rota/planner.js', '29f28a0c5d6e6c8daf9b67cd25ef47567ec88ed709167528dc99a5dc8b9efe3d'],
-  [wholesale, '/wholesale/wholesale.js', 'b74c87418e2f212fe3888730350ef5d7593591bf09d9eaa8a7dc93ef2972de74'],
+  [staff, '/orders/orders.js', '3fa614e3a29e5746e2c86b59bc7395bd5dff54ba09ca2828a878502069bedcac'],
+  [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
+  [wholesale, '/wholesale/wholesale.js', 'c1f42f04c8a0ad339d8378d19c0ea9e59c890c17647be579177fd59feab04370'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
+  [staff, '/diary/reports.js', '5f599adb1ee866d25e91750b235aac0e2d36911f3be3c36d7e6c6e23b8f80947'],
+  [staff, '/diary/week.js', '97b65b3e312f057ddfded104ee459ebba27e488e7dee9c4ddf4f37c434ae614d'],
+  [retail, '/consumer-preview/assets/checkout-page.js', '53b970a79b8bc68b389880556bd1d687ee192f1dbdfdea4ce209f823f4d1d666'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {

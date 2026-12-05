@@ -1,11 +1,10 @@
-## Strangers site audit fixes
+## Strangers maintenance, batch 2
 
-- Preserve historical kitchen readings and sign-off review indicators across Staff, Admin and reminders; keep offline reads from different tabs from overwriting one another.
-- Keep existing worked hours when copying a rota, count holiday in the correct month and distinguish actual from scheduled hours in payroll.
-- Preserve successful trade orders through partial multi-site checkout; make initial order notifications durable and keep delivery review visible without sending uncertain messages again.
-- Guard stale Admin UI actions and concurrent site setup; add the first-backup warning and correct account, sickness and invoice messaging.
-- Keep later QuickBooks discrepancy checks and enforce retry cooldowns. Add bounded history cleanup and safe supporting indexes.
-- Fix branded retail product URLs, catalogue resilience, old links and tracking displays.
-- Exercise fault recovery with built browser files as well as source assets.
+- Keep Admin forms and permission sheets attached to the right person while requests are in flight.
+- Flag changed weekly checks for sign-off review, and keep a newer Staff task completion when an older change is replayed or undone.
+- Protect recorded hours and newer changes when assigning a rota clash or undoing an assignment.
+- Show the full Trade charge across selected sites and validate all delivery addresses before creating any orders. Flag withdrawn courier pickups to staff without sending a message.
+- Return retail shoppers to review if an item becomes unavailable.
+- Preserve QuickBooks reconciliation checkpoints across incomplete responses and expired workers, and recover all linked records when the feed is capped.
 
-Public Squarespace is explicitly excluded. All app writes in tests use disposable fixtures. Release remains behind required Tests and existing production verification.
+Squarespace out of scope. Regression and browser tests use disposable test data and mocked services. Required repository Tests and production checks remain unchanged.
