@@ -2,4 +2,6 @@
 - If a scheduled check never starts, Admin flags it as overdue after the existing 15-minute grace period.
 - Enabling or reconfiguring leaves the job due immediately, while avoiding an early warning. The existing retry and feed-health timing is unchanged.
 
+Existing schedule, attempt, progress or draft timing still controls overdue status when present. The enable timestamp is only a fallback for a first check with none of those timestamps.
+
 Fictional fixtures only. No changes to permissions, workflow protections or Squarespace; no provider or customer data accessed.
