@@ -12,3 +12,4 @@ Squarespace out of scope. Regression and browser tests use disposable test data 
 Admin Sites geometry is sampled in one frame so Chromium does not mistake browser subpixel animation rounding for a short touch target. The 44 px and keyboard checks remain.
 
 Staff Records and More keep keyboard focus when background updates redraw the navigation. The regression test explicitly redraws each focused route and continues to check the visible outline.
+The Rota responsive check keeps its 44px requirement and excludes only fractional browser measurement noise during entry animation.
