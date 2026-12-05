@@ -15,7 +15,7 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/audit-fixes-20261205"
-EXPECTED = "94f8c276fd76bc68600100fec89c53c1daf2c075"
+EXPECTED = "84ae248f273b8bfde662dff47a8bcc7b442fb05b"
 PRIOR = "40d47a4b93316dc45af234f344ee503b784ed527"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
@@ -239,7 +239,7 @@ def publish(env, progress, work):
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs test/admin-audit-api.test.mjs test/admin-audit-frontend.test.mjs test/diary-journal.test.mjs test/retail-audit-regressions.test.mjs test/migration.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/diary-next-task.e2e.test.mjs test/diary-audit-fixes.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
+        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs test/admin-audit-api.test.mjs test/admin-audit-frontend.test.mjs test/diary-journal.test.mjs test/retail-audit-regressions.test.mjs test/migration.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/diary-next-task.e2e.test.mjs test/diary-audit-fixes.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs && node --test --test-name-pattern='lost core|persistent core|stylesheet that fails twice|missing invoice dependency' test/admin-assets.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
     ], env=runner)
     progress.update("Strangers audit-fix preflight passed", "The Worker built and access, browser and reviewed UI checks passed. GitHub will now run all four application test shards.")
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
