@@ -15,8 +15,8 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/audit-followup-20261205"
-EXPECTED = "a4ffde44c9ca98129ac07b87be463abf1dcdecb3"
-PRIOR = "af380a434d6d6d842a023130a57ae182cdf8428a"
+EXPECTED = "433a672875dba785df247ea25e998ffaa2502165"
+PRIOR = "a4ffde44c9ca98129ac07b87be463abf1dcdecb3"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
