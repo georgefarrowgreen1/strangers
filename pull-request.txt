@@ -1,6 +1,6 @@
-## Strangers maintenance: Staff Diary handover
+## Strangers maintenance: fulfilment checks
 
-- The handover composer saves one note or checklist at a time and shows when a save is in progress.
-- A rejected save preserves the draft and can be retried. A save remains associated with the original shop, and an old response cannot clear a changed draft in another shop.
+- Re-reporting the same Royal Mail collection evidence leaves its original staff witness and audit entry intact. Stale reviews are still rejected, and changed labels need new evidence.
+- On the branded retail preview, when a refreshed basket changes a delivery quote after review, checkout requires another review before sending an order. Collection and unchanged delivery pricing keep working normally.
 
-Fictional fixture data only. No changes to release gates, permissions or Squarespace. This PR does not include the separate standalone retail demo fix.
+Fictional fixtures only. No release, permission, workflow protection or Squarespace changes. No changes for the separate standalone retail demo.

@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-staff-handover-20261205"
-EXPECTED = "21b64a9d3fd1360f0dc21d94100ba0c415388bc0"
-PRIOR = "8cb0879c413b3d1031faa67ec8595a2631feef65"
+BRANCH = "release/maintenance-fulfilment-20261205"
+EXPECTED = "ee5ff1ba2bb91d1b8ba22e0570bdc5d3dd8ddbd9"
+PRIOR = "41ef08cf52e8cbc9945eeea5cd1c88751ffce690"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Prevent duplicate Staff Diary handover submissions"
+TITLE = "Preserve collection handover evidence and recheck delivery costs"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

@@ -61,7 +61,7 @@ const assets = [
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
   [staff, '/diary/reports.js', '5f599adb1ee866d25e91750b235aac0e2d36911f3be3c36d7e6c6e23b8f80947'],
   [staff, '/diary/week.js', '97b65b3e312f057ddfded104ee459ebba27e488e7dee9c4ddf4f37c434ae614d'],
-  [retail, '/consumer-preview/assets/checkout-page.js', '53b970a79b8bc68b389880556bd1d687ee192f1dbdfdea4ce209f823f4d1d666'],
+  [retail, '/consumer-preview/assets/checkout-page.js', 'cb42c76b12c3c8f3c1775bf87c44d8ddb8f93fdd5010c2772f92533a9e384fb9'],
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
   [admin, '/admin/crm-account.js', '4e1a9e3465ab099b8d19dbb8d01b20fb12c35fb0bc5aca48fece8024a58c012d'],
 ];
