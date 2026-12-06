@@ -55,7 +55,7 @@ const assets = [
   [staff, '/diary/today.js', '6746c9b721da1bba72d05067651cd0c592198417692511a81dc9d08107d52efe'],
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
-  [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
+  [rota, '/rota/planner.js', '5dff78eac127f4e5a3c0ef93cea53a8f7645a59b7aa4007f7ebbc9edf64a68a3'],
   [wholesale, '/wholesale/wholesale.js', 'd6687a9aca44abe6622c7df24c6396fbeea39616c7ba681dad08fbf90c0770ef'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
@@ -76,7 +76,7 @@ const assets = [
   [staff, '/ui.css', '4bee11cf2722e2de768e5548bc59751101a7e66b48feffa7485e4423125ec4c9'],
 ];
 // The asset build pins this module's root-relative CSV import to the same versioned graph.
-const versionedHashes = { '/admin/wholesale-insights.js': '60e741effab448ce82af4d4415d0c0910047c0ddc45f022f47e48b2bff61fc5c' };
+const versionedHashes = { '/admin/wholesale-insights.js': '430b8b6fb4a38f19d08e352f10771a2358ccd8810fca6b35e3104cfc4067aea9' };
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
     const response = await get(origin + prefix + path);
