@@ -28,7 +28,7 @@ const assets = [
   [staff, '/diary/maintenance-workspace.js', 'edae37b245ced46163d2f5f868d98c4abc995642904a8c78f79e90f33869bc51'],
   [staff, '/diary/workspace-refinements.css', '96af0757fc5d259a990610099a5479c11261f36f50ad54e7003ab10854e17f87'],
   [rota, '/rota/leave.css', '41e5e6dfe9472e0c3efc036bccc1e9952631bf29d047debd483d2e5738aa92b1'],
-  [rota, '/rota/leave.js', 'e5a588515716fbddea0a1c13d1e9ec5e6a6d08509f7ea7d6a33cb17ce7921d45'],
+  [rota, '/rota/leave.js', 'a727fc37a47414da161358918882b59de6f188458b9f107449534c7bbd3bba0c'],
   [rota, '/rota/rota.css', '461bf01774964f3678fd8ed8e5f1e807bb45c19152421e5e6f9047ea59ce7082'],
   [staff, '/shared/workspace-theme.css', '00e74e609318b9212e8ba5cb79f132e328c2be42930acde417bc405534dd593c'],
   [staff, '/diary/management.js', '17466f7212f55762ed2687e3b25cbc01984cf74cc08507e0105c2b4e28b63863'],
@@ -66,10 +66,11 @@ const assets = [
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
   [admin, '/admin/crm-account.js', '4e1a9e3465ab099b8d19dbb8d01b20fb12c35fb0bc5aca48fece8024a58c012d'],
   [admin, '/admin/crm.css', 'e72fc6a69e40b1c7ea47c949261249688a24c8cddfa8a4bf7820147ccfdaad7c'],
-  [retail, '/consumer-preview/assets/app.js', '4163a22ca94713729c3739850a7590eebbbc3a9ba89b683becb1ecf7cf9fab62'],
+  [retail, '/consumer-preview/assets/app.js', '7e20aaff4a7b8563350a02a6a6f6accf67fbebdf67e2e83c43dc6dccc313e790'],
   [admin, '/admin/crm-account-billing.js', '0edb32fc9736a37ca566a029b3b3692fc65822a467dd510041c5a1ab6c60654f'],
   [retail, '/consumer-preview/assets/account.js', 'f2df3f786b3cf639f7d72e01cb1a1a3b98bd4ac4ba896598e646d61a02f732d6'],
   [wholesale, '/wholesale/wholesale.css', 'd6d01082c547dd22ce3b72ab2f4db26a7e2acc21694f6c06322038fad4e9a511'],
+  [retail, '/consumer-preview/assets/style.css', 'fe534680221d3be55ad89f65861b87bb6b3ad12fe47032ebbc6ae6fc06c24dd8'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {

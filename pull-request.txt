@@ -1,6 +1,5 @@
 ## Strangers maintenance
-- Staff can resume starter fire safety setup after the server explicitly refuses further additions, without re-adding checks still present. An unconfirmed write is not replayed.
-- Admin Wholesale order pages keep the operator's place in Search, Print or an open order while earlier results arrive. When the pager owns keyboard focus, it retains or hands it off on the final page.
-- Trade order history preserves the disclosure the buyer actually left open, keeps the selected order control, and moves focus to the first newly loaded order when the final-page button goes away.
+- Rota’s next-year review distinguishes dates saved for reference from days actually held in the allowance. No calculation or eligibility changes.
+- Retail keeps keyboard focus on Retry when the stock lookup fails, without reopening a drawer the customer closed.
 
-Phone and desktop browser tests use fictional fixtures only. No business policy, provider writes, or production record changes. Standard protected rollout and post-deploy verification remain unchanged.
+Fictional data only, with focused phone and desktop regressions and unchanged production protections.
