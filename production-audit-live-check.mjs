@@ -56,11 +56,11 @@ const assets = [
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
-  [wholesale, '/wholesale/wholesale.js', '328ccebb386a43b4cf905c5885dd083820b94a281832dc32cbc93ea4e82315fa'],
+  [wholesale, '/wholesale/wholesale.js', 'd6687a9aca44abe6622c7df24c6396fbeea39616c7ba681dad08fbf90c0770ef'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
-  [staff, '/diary/reports.js', '7bfe6f12883658d23588ca5f0656bf280b54791fb36ca75995262eb568c64e42'],
+  [staff, '/diary/reports.js', '9548d8c9ead94d5484f6e6ed5327a312c2816192af850f3d236f8ee853aa0f7e'],
   [staff, '/diary/week.js', '6d651842237431c1e22ed943ab9bc357f6e63317a25c094827f8d4305b970a0f'],
   [retail, '/consumer-preview/assets/checkout-page.js', 'cb42c76b12c3c8f3c1775bf87c44d8ddb8f93fdd5010c2772f92533a9e384fb9'],
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
@@ -73,9 +73,10 @@ const assets = [
   [retail, '/consumer-preview/assets/style.css', 'fe534680221d3be55ad89f65861b87bb6b3ad12fe47032ebbc6ae6fc06c24dd8'],
   [admin, '/admin/wholesale-insights.css', 'f37b7d834df0839685c78d515037cc4be1a708790cef7d847fca14c0dd6a9e3b'],
   [admin, '/admin/wholesale-insights.js', 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9'],
+  [staff, '/ui.css', '4bee11cf2722e2de768e5548bc59751101a7e66b48feffa7485e4423125ec4c9'],
 ];
 // The asset build pins this module's root-relative CSV import to the same versioned graph.
-const versionedHashes = { '/admin/wholesale-insights.js': '0b76810f15f06e2778363623ba586c51bada9195468e18c8c4eb409e9a68ad6f' };
+const versionedHashes = { '/admin/wholesale-insights.js': '60e741effab448ce82af4d4415d0c0910047c0ddc45f022f47e48b2bff61fc5c' };
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
     const response = await get(origin + prefix + path);

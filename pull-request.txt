@@ -1,5 +1,6 @@
 ## Strangers maintenance
-- Inspection reports include corrective actions resolved during the selected period, even from earlier inspections. The latest-inspection summary is unchanged.
-- The Admin account finder keeps keyboard focus on All matched accounts while search results load or fail. No accounting figures change.
 
-Focused local browser fixtures use fictional data only. Existing protected and production verification checks are unchanged.
+- Staff's corrective actions are readable on phones. Full dates and each field, including By, stay visible; the desktop table and downloadable report are unchanged.
+- Trade catalogue refreshes no longer discard unadded bag size, grind and quantity when reviewing or cancelling an order. Current prices and availability still apply.
+
+Chromium checks use fictional data only, including phone, desktop and the downloaded report. Same protected GitHub and production checks.
