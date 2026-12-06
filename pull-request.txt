@@ -1,6 +1,6 @@
-## Strangers maintenance: interrupted Trade split orders
-- Stop the continuation review instead of silently dropping unavailable saved coffee lines.
-- Name the missing coffee and completed sites. When a coffee returns, resume the original request and lines for remaining sites only.
-- Keep focus usable without letting an earlier, late-closing receipt dismiss or steal focus from the current review.
+## Strangers maintenance: Rota Holidays retry
+- Keep the visible read-only Try again control usable after a failed calendar load, for touch and mouse.
+- Leave the existing offline restrictions for write controls in place.
+- Synthetic browser tests cover a failed new-month read and recovery on phone and desktop.
 
-Synthetic fixture testing only. No actions on production orders, permissions, release protections or Squarespace changes.
+No live information, permissions, release protections or Squarespace changes.

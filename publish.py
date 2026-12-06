@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-trade-split-coffee-20261205"
-EXPECTED = "cc72bc860470d2d6eef8d6ce73ab545c314bab71"
-PRIOR = "ba3b71050db9e73a74ec7dc11aab8172038cc040"
+BRANCH = "release/maintenance-rota-holidays-read-retry-20261206"
+EXPECTED = "45f7cffc5049b991729d9fbc8e4b0a82c05e9089"
+PRIOR = "33cb29959041286c3e264c8f9edb28f55651727e"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Keep interrupted Trade orders intact when coffees disappear"
+TITLE = "Keep the Holidays read retry tappable after a failed load"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
