@@ -1,6 +1,6 @@
 ## Strangers maintenance
-- Retail keeps keyboard focus on the cart action when another tab refreshes the bag.
-- Staff Rota does not offer to save dates based on an out-of-date Holiday review.
-- Trade drops an out-of-date My account load rather than opening it over later work.
+- Kitchen Diary keeps the next Prove-it draft while one reading saves and prevents duplicate submissions. Completion feedback is scoped to its original site, account and screen.
+- Admin billing keeps keyboard focus where the operator moved it during a filter request.
+- Trade leaves the current invoice details and keyboard controls in place as earlier invoices load.
 
-Local fictional browser fixtures, desktop and phone. No live records, orders, employees or provider sends. Same protected GitHub and live asset checks.
+All three use fictional browser fixtures at phone and desktop widths. No business policy or permissions changes; same protected Tests and live verification.
