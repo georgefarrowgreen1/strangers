@@ -1,6 +1,6 @@
-## Strangers maintenance: Rota Holidays retry
-- Keep the visible read-only Try again control usable after a failed calendar load, for touch and mouse.
-- Leave the existing offline restrictions for write controls in place.
-- Synthetic browser tests cover a failed new-month read and recovery on phone and desktop.
+## Strangers maintenance: pending workflow actions
+- Keep Staff delivery Accept/Reject from recording another answer while the original save is pending.
+- Keep the Admin support pager usable for keyboard users during loading, while preserving already loaded enquiries.
+- Keep a delayed Trade Order again catalogue lookup in its original view instead of reopening or disturbing another view without a new request.
 
-No live information, permissions, release protections or Squarespace changes.
+Phone and desktop synthetic test coverage. No production records, messages or orders accessed or created. No change to permissions or release protections.
