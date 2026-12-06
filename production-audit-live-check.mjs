@@ -19,8 +19,8 @@ assert.ok(graph, 'Missing versioned storefront module');
 const assets = [
   [admin, '/admin/admin.css', 'b8676f9b8ad6e19ad76982683068ecd846d4f2f54c2ed90c85ed5a8240e7a2e2'],
   [admin, '/admin/admin.js', '5a559e539517467593ae76f2b543b58dcc07645bba46fecbcd8d17b2c5d3686d'],
-  [admin, '/admin/crm-account-support.js', '4664795293ddf2a239a478c538c4692ba5077115e54cce8555c1a7a301f91a46'],
-  [admin, '/admin/crm-account.css', 'ed96d88402422b1ddd44f5ae299fcfa164e53dce6a846190acaee748f904c647'],
+  [admin, '/admin/crm-account-support.js', '072937bba5a1d5bab3f1c77386d024cc32ae018955b431ad1b2723135cdfd20d'],
+  [admin, '/admin/crm-account.css', '2ddf7583effa38445acba3da19cdd81b1675029ce9e38d0b509b972a0032ebeb'],
   [admin, '/admin/settings.js', 'dd1ecd50c7e169c5145e68412211c60a01531eb514e4d6eb9e795a8fc5289a6b'],
   [admin, '/admin/wholesale-workspace.css', 'ab4790c391a8d4794343b15184fe9fd2f491593f6241003fb3cd02cc4480c0d5'],
   [admin, '/admin/workspace-team.css', '9779749da34e56a09ee8d6a2e6ad630f41a27211a3dcca2cf01808385419007a'],
@@ -51,7 +51,7 @@ const assets = [
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
   [admin, '/admin/wholesale.js', 'c03f68e4d89875fac66ecbb5283e804568dc9ef9549afc2b953db7e62dd6ae06'],
   [staff, '/diary/core.js', '6bb70b4bd3fe7f04426b3a601fb284928a533789321958509977d6e36611856b'],
-  [staff, '/diary/records.js', '990707506fd81bfc3027ae88e158f34be6c2a0f70a2175dab002478bd13643fb'],
+  [staff, '/diary/records.js', '5f3c9b9310136158e18438814e93410bb4e4606a6a45347bc33532f00097f98e'],
   [staff, '/diary/today.js', '6746c9b721da1bba72d05067651cd0c592198417692511a81dc9d08107d52efe'],
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
@@ -68,6 +68,7 @@ const assets = [
   [admin, '/admin/crm.css', 'e72fc6a69e40b1c7ea47c949261249688a24c8cddfa8a4bf7820147ccfdaad7c'],
   [retail, '/consumer-preview/assets/app.js', '4163a22ca94713729c3739850a7590eebbbc3a9ba89b683becb1ecf7cf9fab62'],
   [admin, '/admin/crm-account-billing.js', '0edb32fc9736a37ca566a029b3b3692fc65822a467dd510041c5a1ab6c60654f'],
+  [retail, '/consumer-preview/assets/account.js', 'f2df3f786b3cf639f7d72e01cb1a1a3b98bd4ac4ba896598e646d61a02f732d6'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {

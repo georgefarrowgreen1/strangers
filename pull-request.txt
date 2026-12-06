@@ -1,6 +1,6 @@
 ## Strangers maintenance
-- Kitchen Diary keeps the next Prove-it draft while one reading saves and prevents duplicate submissions. Completion feedback is scoped to its original site, account and screen.
-- Admin billing keeps keyboard focus where the operator moved it during a filter request.
-- Trade leaves the current invoice details and keyboard controls in place as earlier invoices load.
+- Kitchen Diary applies starter fire checks only to the site that requested them and prevents restarting the same batch while pending.
+- Admin Support enquiries keep keyboard focus in place when a status save completes.
+- Retail order history keeps receipt and help controls in place during a stock update.
 
-All three use fictional browser fixtures at phone and desktop widths. No business policy or permissions changes; same protected Tests and live verification.
+Reviewed with local fictional fixtures. Same protected GitHub and live asset checks. No production record or provider side effects in tests.
