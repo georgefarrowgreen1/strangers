@@ -1,6 +1,6 @@
 ## Strangers maintenance
-- Kitchen Diary applies starter fire checks only to the site that requested them and prevents restarting the same batch while pending.
-- Admin Support enquiries keep keyboard focus in place when a status save completes.
-- Retail order history keeps receipt and help controls in place during a stock update.
+- Staff can resume starter fire safety setup after the server explicitly refuses further additions, without re-adding checks still present. An unconfirmed write is not replayed.
+- Admin Wholesale order pages keep the operator's place in Search, Print or an open order while earlier results arrive. When the pager owns keyboard focus, it retains or hands it off on the final page.
+- Trade order history preserves the disclosure the buyer actually left open, keeps the selected order control, and moves focus to the first newly loaded order when the final-page button goes away.
 
-Reviewed with local fictional fixtures. Same protected GitHub and live asset checks. No production record or provider side effects in tests.
+Phone and desktop browser tests use fictional fixtures only. No business policy, provider writes, or production record changes. Standard protected rollout and post-deploy verification remain unchanged.

@@ -17,7 +17,7 @@ const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/as
 assert.ok(graph, 'Missing versioned storefront module');
 
 const assets = [
-  [admin, '/admin/admin.css', 'b8676f9b8ad6e19ad76982683068ecd846d4f2f54c2ed90c85ed5a8240e7a2e2'],
+  [admin, '/admin/admin.css', '0a91dec4e7638c8707980ffec9ee9d9701a01b9351453c89ba02645f39b25a82'],
   [admin, '/admin/admin.js', '5a559e539517467593ae76f2b543b58dcc07645bba46fecbcd8d17b2c5d3686d'],
   [admin, '/admin/crm-account-support.js', '072937bba5a1d5bab3f1c77386d024cc32ae018955b431ad1b2723135cdfd20d'],
   [admin, '/admin/crm-account.css', '2ddf7583effa38445acba3da19cdd81b1675029ce9e38d0b509b972a0032ebeb'],
@@ -39,7 +39,7 @@ const assets = [
   [admin, '/admin/quickbooks-history.js', '510be57a5ecac1dac15a3e1119e3df051dc3b46cdd335147be7234c59660d3d3'],
   [admin, '/admin/quickbooks-history.css', '0c3e2406ea382c080bac3eaa6617676643c43956a8d73cf03f2659edc5cc5223'],
   [staff, '/shared/core.js', 'afb6ae95760a0204d20384a67e3da7ef7aed8880654ed699db8be598994d5f0b'],
-  [staff, '/claude-shim.js', '3327ed3f9187726ada346d55e238b222e057c77a6aec191120f16f5850359fff'],
+  [staff, '/claude-shim.js', '1096e77b1f2bc3e5a9c7f493b3ac38cc2f400af1bf0ec0bc4df01ef7323799e6'],
   [admin, '/admin/crm-account-directory.js', '26ec0af87fceafcbb3cf9aa3cc51c7e7d091dccf43a44f2172e4170e5f7f6d2e'],
   [admin, '/admin/quickbooks.js', '92f570622d91c9d69fb586f900835b454a034d8bd47c35fbff2259b322ff8197'],
   [staff, '/errors.js', 'c67accb420de7e2dcc80fd2ece0ea699973da0aaf32b524760aaf5b8040f31e8'],
@@ -49,14 +49,14 @@ const assets = [
   [admin, '/admin/consumer.js', '58eee0c57527a04bfb8498d007eb8bb133f7d11da9f3062f217bc1741a0fefdc'],
   [admin, '/admin/sickness.js', '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571'],
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
-  [admin, '/admin/wholesale.js', 'c03f68e4d89875fac66ecbb5283e804568dc9ef9549afc2b953db7e62dd6ae06'],
+  [admin, '/admin/wholesale.js', '799536d59a9d7fd3a4b34920de496b1937b85f3dc370610b392ae014121229b6'],
   [staff, '/diary/core.js', '6bb70b4bd3fe7f04426b3a601fb284928a533789321958509977d6e36611856b'],
-  [staff, '/diary/records.js', '5f3c9b9310136158e18438814e93410bb4e4606a6a45347bc33532f00097f98e'],
+  [staff, '/diary/records.js', '0e76c1daa414496aa8401186d92de2083922c59d4f7c191fa670a65d26b69bf1'],
   [staff, '/diary/today.js', '6746c9b721da1bba72d05067651cd0c592198417692511a81dc9d08107d52efe'],
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
-  [wholesale, '/wholesale/wholesale.js', 'b07f4fb24454e100f1e8ff82c3e0d08b15089b94014036c9194df7fa3cf538ed'],
+  [wholesale, '/wholesale/wholesale.js', '328ccebb386a43b4cf905c5885dd083820b94a281832dc32cbc93ea4e82315fa'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
@@ -69,6 +69,7 @@ const assets = [
   [retail, '/consumer-preview/assets/app.js', '4163a22ca94713729c3739850a7590eebbbc3a9ba89b683becb1ecf7cf9fab62'],
   [admin, '/admin/crm-account-billing.js', '0edb32fc9736a37ca566a029b3b3692fc65822a467dd510041c5a1ab6c60654f'],
   [retail, '/consumer-preview/assets/account.js', 'f2df3f786b3cf639f7d72e01cb1a1a3b98bd4ac4ba896598e646d61a02f732d6'],
+  [wholesale, '/wholesale/wholesale.css', 'd6d01082c547dd22ce3b72ab2f4db26a7e2acc21694f6c06322038fad4e9a511'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
