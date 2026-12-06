@@ -14,13 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-rota-retail-20261206"
-EXPECTED = "4df571c024572f78559aec066b3ab0fda496b6f9"
-PRIOR = "87e3b23bd025b2201b0bec6bc5f86fc21cdd595a"
+BRANCH = "release/maintenance-staff-reports-admin-search-20261206"
+EXPECTED = "9364abbad65334761a41cc1109260babaad5d18b"
+PRIOR = "99ec2b9ace90f7e375401aea867c64982e020c71"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Clarify next-year Rota leave and keep Retail retry focus"
+TITLE = "Keep Staff reports complete and Admin search focused"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent

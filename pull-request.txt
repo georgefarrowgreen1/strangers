@@ -1,5 +1,5 @@
 ## Strangers maintenance
-- Rota’s next-year review distinguishes dates saved for reference from days actually held in the allowance. No calculation or eligibility changes.
-- Retail keeps keyboard focus on Retry when the stock lookup fails, without reopening a drawer the customer closed.
+- Inspection reports include corrective actions resolved during the selected period, even from earlier inspections. The latest-inspection summary is unchanged.
+- The Admin account finder keeps keyboard focus on All matched accounts while search results load or fail. No accounting figures change.
 
-Fictional data only, with focused phone and desktop regressions and unchanged production protections.
+Focused local browser fixtures use fictional data only. Existing protected and production verification checks are unchanged.

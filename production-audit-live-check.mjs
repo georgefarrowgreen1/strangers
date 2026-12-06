@@ -60,7 +60,7 @@ const assets = [
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
-  [staff, '/diary/reports.js', '5f599adb1ee866d25e91750b235aac0e2d36911f3be3c36d7e6c6e23b8f80947'],
+  [staff, '/diary/reports.js', '7bfe6f12883658d23588ca5f0656bf280b54791fb36ca75995262eb568c64e42'],
   [staff, '/diary/week.js', '6d651842237431c1e22ed943ab9bc357f6e63317a25c094827f8d4305b970a0f'],
   [retail, '/consumer-preview/assets/checkout-page.js', 'cb42c76b12c3c8f3c1775bf87c44d8ddb8f93fdd5010c2772f92533a9e384fb9'],
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
@@ -71,13 +71,17 @@ const assets = [
   [retail, '/consumer-preview/assets/account.js', 'f2df3f786b3cf639f7d72e01cb1a1a3b98bd4ac4ba896598e646d61a02f732d6'],
   [wholesale, '/wholesale/wholesale.css', 'd6d01082c547dd22ce3b72ab2f4db26a7e2acc21694f6c06322038fad4e9a511'],
   [retail, '/consumer-preview/assets/style.css', 'fe534680221d3be55ad89f65861b87bb6b3ad12fe47032ebbc6ae6fc06c24dd8'],
+  [admin, '/admin/wholesale-insights.css', 'f37b7d834df0839685c78d515037cc4be1a708790cef7d847fca14c0dd6a9e3b'],
+  [admin, '/admin/wholesale-insights.js', 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9'],
 ];
+// The asset build pins this module's root-relative CSV import to the same versioned graph.
+const versionedHashes = { '/admin/wholesale-insights.js': '0b76810f15f06e2778363623ba586c51bada9195468e18c8c4eb409e9a68ad6f' };
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
     const response = await get(origin + prefix + path);
     assert.equal(response.status, 200, origin + prefix + path);
     assert.match(response.headers.get('content-type') || '', path.endsWith('.css') ? /text\/css/ : /javascript/, path);
-    assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'), hash, origin + prefix + path);
+    assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'), (prefix && versionedHashes[path]) || hash, origin + prefix + path);
   }
 }
 const session = await get(admin + '/api/auth/me');
