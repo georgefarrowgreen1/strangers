@@ -1,6 +1,6 @@
-## Strangers maintenance: pending workflow actions
-- Keep Staff delivery Accept/Reject from recording another answer while the original save is pending.
-- Keep the Admin support pager usable for keyboard users during loading, while preserving already loaded enquiries.
-- Keep a delayed Trade Order again catalogue lookup in its original view instead of reopening or disturbing another view without a new request.
+## Strangers maintenance
+- Retail keeps keyboard focus on the cart action when another tab refreshes the bag.
+- Staff Rota does not offer to save dates based on an out-of-date Holiday review.
+- Trade drops an out-of-date My account load rather than opening it over later work.
 
-Phone and desktop synthetic test coverage. No production records, messages or orders accessed or created. No change to permissions or release protections.
+Local fictional browser fixtures, desktop and phone. No live records, orders, employees or provider sends. Same protected GitHub and live asset checks.

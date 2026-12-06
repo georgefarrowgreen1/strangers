@@ -28,7 +28,7 @@ const assets = [
   [staff, '/diary/maintenance-workspace.js', 'edae37b245ced46163d2f5f868d98c4abc995642904a8c78f79e90f33869bc51'],
   [staff, '/diary/workspace-refinements.css', '96af0757fc5d259a990610099a5479c11261f36f50ad54e7003ab10854e17f87'],
   [rota, '/rota/leave.css', '41e5e6dfe9472e0c3efc036bccc1e9952631bf29d047debd483d2e5738aa92b1'],
-  [rota, '/rota/leave.js', 'c44d4708c944c411e15e1f3414fb908741683e352d2ca5656796978cf8073b1c'],
+  [rota, '/rota/leave.js', 'e5a588515716fbddea0a1c13d1e9ec5e6a6d08509f7ea7d6a33cb17ce7921d45'],
   [rota, '/rota/rota.css', '461bf01774964f3678fd8ed8e5f1e807bb45c19152421e5e6f9047ea59ce7082'],
   [staff, '/shared/workspace-theme.css', '00e74e609318b9212e8ba5cb79f132e328c2be42930acde417bc405534dd593c'],
   [staff, '/diary/management.js', '17466f7212f55762ed2687e3b25cbc01984cf74cc08507e0105c2b4e28b63863'],
@@ -56,7 +56,7 @@ const assets = [
   [staff, '/diary/shell.js', '31f16fbcdfa17f22c1f94c3cc79cb3a9ef61688b29fd4bc8a2ba3cf4a8d0c56c'],
   [staff, '/orders/orders.js', '31d42883613f43865e6c7e101b45c36ce3ac42bea72cb5ac8a6a02072fecf239'],
   [rota, '/rota/planner.js', '9c1e979bfd0923c040ce9fa51d670c80cbefbd84b49fed00f5d2dffc2a467f15'],
-  [wholesale, '/wholesale/wholesale.js', '2bda9297b12f5752cc911bde2b3616520a98096e593e9569e06005257b787345'],
+  [wholesale, '/wholesale/wholesale.js', '212622804ec696c724bfac602436c7fce972c477ff1b198119012072871b3739'],
   [retail, '/consumer-preview/assets/product-paths.js', 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0'],
   [retail, '/consumer-preview/assets/checkout.js', 'f0d88a97fea3c81fb0fc8b3cc344015b512ce023ae03090612383405b0ca71ba'],
   [retail, '/consumer-preview/assets/order-confirmation.js', '819d1e031e3d0c563cc29b82b4a96b36412fe295c1a935121d0b3e8079971967'],
@@ -66,6 +66,7 @@ const assets = [
   [retail, '/consumer-preview/assets/contact.js', '5b4eabd7669bf7677cfa892c79af62bd49d2907ac33dabbb30e7419301e60528'],
   [admin, '/admin/crm-account.js', '4e1a9e3465ab099b8d19dbb8d01b20fb12c35fb0bc5aca48fece8024a58c012d'],
   [admin, '/admin/crm.css', 'e72fc6a69e40b1c7ea47c949261249688a24c8cddfa8a4bf7820147ccfdaad7c'],
+  [retail, '/consumer-preview/assets/app.js', '4163a22ca94713729c3739850a7590eebbbc3a9ba89b683becb1ecf7cf9fab62'],
 ];
 for (const [origin, path, hash] of assets) {
   for (const prefix of ['', graph]) {
