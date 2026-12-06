@@ -4,3 +4,5 @@
 - Trade catalogue refreshes no longer discard unadded bag size, grind and quantity when reviewing or cancelling an order. Current prices and availability still apply.
 
 Chromium checks use fictional data only, including phone, desktop and the downloaded report. Same protected GitHub and production checks.
+
+The existing mobile dispatch test now measures aligned controls in one frame, with the same thresholds.
