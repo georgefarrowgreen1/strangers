@@ -1,6 +1,9 @@
-## Staff Rota
+## Interface review
 
-- Save a corrected unpaid break without changing the shift times.
-- Require a valid whole-minute break, while allowing an explicit zero. Keep a supplied reason, or record a default reason for break-only corrections.
+- Staff sign-in keeps keyboard focus and displayed credentials consistent while password requests run. Packing retains the delivery address and focus while bagging saves finish.
+- Kitchen Diary preserves newer inspection edits and HACCP Plan drafts through pending saves and stale list reads. Rota leaves later dialogs open when earlier updates finish.
+- Admin keeps customer follow-up filters when returning from a profile, includes pending applications in filtered counts, and associates availability saves with the originating form.
+- Trade keeps invoice focus and preserves the confirmed standing-delivery state through lagging history reads. Ordering flows keep actions associated with the record under review.
+- Branded retail restores coffee finder answers and matches on browser Back, rechecks live stock before adding, and preserves account details and keyboard focus through interrupted requests.
 
-Phone and desktop fictional-fixture regressions passed. Scheduling and the existing protected release checks are unchanged.
+The browser preflight covers fictional local data. The protected Tests workflow and production smoke checks cover the release before and after merge.

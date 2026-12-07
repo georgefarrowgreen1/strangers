@@ -76,6 +76,24 @@ class AuthenticationTests(unittest.TestCase):
             publish.verify_destination("unrelated refs/heads/" + publish.BRANCH, env={}, cwd=None)
 
 
+class PayloadTests(unittest.TestCase):
+    def test_bundle_exposes_only_the_reviewed_source_ref(self):
+        refs = subprocess.check_output(
+            ["git", "bundle", "list-heads", str(publish.ROOT / "wholesale-staff-integration.bundle")],
+            text=True,
+        )
+        self.assertEqual(refs.split(), [publish.EXPECTED, publish.BUNDLE_REF])
+
+    def test_base_must_match_the_reviewed_main_ref(self):
+        with patch.object(publish, "command", return_value=f"{publish.BASE}\trefs/heads/main"):
+            publish.verify_base(env={}, cwd=None)
+        for response in ("", f"{publish.EXPECTED}\trefs/heads/main", f"{publish.BASE}\trefs/heads/other"):
+            with self.subTest(response=response):
+                with patch.object(publish, "command", return_value=response):
+                    with self.assertRaisesRegex(RuntimeError, "production base changed"):
+                        publish.verify_base(env={}, cwd=None)
+
+
 class RetryTests(unittest.TestCase):
     def test_exact_schema_fixture_reader_lock_can_retry_once(self):
         log = "not ok 100 - migrations run once each, in order, and are recorded; the list indexes are used\nCommand failed: wrangler d1 execute kitchen-diary --local --persist-to /tmp/test --json --command SELECT id FROM wholesale_invoice_settings\ndatabase is locked: SQLITE_BUSY\ntest/migration.test.mjs:85:24\n# fail 1\n"

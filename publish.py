@@ -14,13 +14,15 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/maintenance-rota-break-20261206"
-EXPECTED = "bfe8edcef832cee882574e8c2b1b7bbeeec27ded"
-PRIOR = "0a3f8628bbe8c2163cd73bf1adc0fa55aae7eb4e"
+BRANCH = "release/interface-review-20261207"
+BUNDLE_REF = "refs/heads/feature/ui-review-continuation-dec6"
+EXPECTED = "059034b69b15387a6695cc34245ff04577957ac5"
+BASE = "12f8aea34d6d325371d6a41663b8692f8e6bb00d"
+PRIOR = None
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Allow break-only corrections in Staff Rota"
+TITLE = "Release reviewed Strangers interface refinements"
 DRAFT_ONLY = False
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -57,6 +59,12 @@ def verify_destination(existing, *, env, cwd):
         command(["git", "merge-base", "--is-ancestor", PRIOR, EXPECTED], env=env, cwd=cwd)
     except RuntimeError:
         raise RuntimeError("The expected previous branch commit is not an ancestor of the tested commit; refusing to publish.") from None
+
+
+def verify_base(*, env, cwd):
+    main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
+    if main.split() != [BASE, "refs/heads/main"]:
+        raise RuntimeError("The production base changed. Rehearse the interface release against the new main before publishing.")
 
 
 class Progress:
@@ -225,23 +233,29 @@ def publish(env, progress, work):
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
     command(["git", "bundle", "verify", bundle], env=env, cwd=source)
-    command(["git", "fetch", bundle, f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"], env=env, cwd=source)
+    command(["git", "fetch", bundle, f"{BUNDLE_REF}:refs/heads/{BRANCH}"], env=env, cwd=source)
     actual = command(["git", "rev-parse", BRANCH], env=env, cwd=source)
     if actual != EXPECTED:
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
-    # Check the reviewed revision in an isolated browser container before publishing it.
-    # Only the source archive is mounted. Repository credentials stay on the host.
-    progress.update("Testing reviewed Strangers app fixes", "Testing privacy boundaries and the reviewed business workflows.")
-    archive = work / "crm-account-source.tar"
+    command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
+    verify_base(env=env, cwd=source)
+    # Mount the source archive and test script. Repository credentials stay on the host.
+    progress.update("Testing the reviewed Strangers interfaces",
+                    "Building the Worker and running the reviewed staff, Admin, Trade and retail browser suites.")
+    archive = work / "interface-review-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
+    preflight = ROOT / "release-preflight.sh"
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
+        "--mount", f"type=bind,source={preflight},target=/tmp/release-preflight.sh,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "-ec", "mkdir /tmp/app && cd /tmp/app && tar -xf /tmp/source.tar && git init -q && git add -f . && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.63.0 && npm run build && npm run typecheck && node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin.test.mjs test/production-smoke.test.mjs test/production-architecture.test.mjs test/request-lifetime.test.mjs test/worker-branch-preview.test.mjs test/admin-audit-api.test.mjs test/admin-audit-frontend.test.mjs test/diary-journal.test.mjs test/bike-courier-outbox.test.mjs test/retail-audit-regressions.test.mjs test/migration.test.mjs test/rota-leave-api.test.mjs test/rota.test.mjs && npm run test:quickbooks && node --test --test-concurrency=2 test/e2e.test.mjs test/quickbooks-history*.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-people-panes.e2e.test.mjs test/admin-sheet-ownership.e2e.test.mjs test/consumer-storefront.e2e.test.mjs test/crm-account-support.e2e.test.mjs test/crm-account-workspace.e2e.test.mjs test/diary-next-task.e2e.test.mjs test/diary-demand.e2e.test.mjs test/diary-audit-fixes.e2e.test.mjs test/handover-compose.e2e.test.mjs test/identity.e2e.test.mjs test/payroll-export.e2e.test.mjs test/history.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs test/wholesale-collection-handover.e2e.test.mjs test/wholesale-customer-ui.e2e.test.mjs test/wholesale-standing-changes.e2e.test.mjs test/crm-account-quickbooks-history.e2e.test.mjs test/diary-prove-save.e2e.test.mjs test/wholesale-invoice-pagination.e2e.test.mjs test/rota-leave.e2e.test.mjs test/diary-fire-defaults.e2e.test.mjs test/admin-wholesale-order-pagination.e2e.test.mjs test/wholesale-order-pagination.e2e.test.mjs test/leave-next-year.e2e.test.mjs test/wholesale-catalogue-polish.e2e.test.mjs test/wholesale-dispatch-queue.e2e.test.mjs && node --test --test-name-pattern='lost core|persistent core|stylesheet that fails twice|missing invoice dependency' test/admin-assets.e2e.test.mjs && node --test --test-name-pattern='Rota Day clash shortcut|Rota Day saves a break-only' test/rota.e2e.test.mjs && node node_modules/wrangler/bin/wrangler.js deploy --dry-run",
+        "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Strangers audit-fix preflight passed", "The Worker built and access, browser and reviewed UI checks passed. GitHub will now run all four application test shards.")
+    progress.update("Interface release preflight passed",
+                    "The Worker and retail preview built. The reviewed browser suites passed. GitHub will now run all four application test shards.")
+    verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
     command(
@@ -286,7 +300,7 @@ def publish(env, progress, work):
         command(["gh", "pr", "ready", url, "--repo", TARGET], env=env)
     progress.update("PR published; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
-    # Allow the required Tests job its 35-minute budget and time for GitHub to report the result.
+    # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
     merge_busy_since = None
     retried_test = None
@@ -354,6 +368,7 @@ def publish(env, progress, work):
                         continue
                 raise RuntimeError(f"Tests concluded {run['conclusion']}; the PR has been left for review: {url}")
             try:
+                verify_base(env=env, cwd=source)
                 command(
                     ["gh", "pr", "merge", url, "--repo", TARGET, "--squash", "--delete-branch",
                      "--match-head-commit", EXPECTED], env=env,
