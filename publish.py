@@ -14,14 +14,15 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/wholesale-order-again-dec7"
-BUNDLE_REF = "refs/heads/codex/wholesale-repeat-history-dec7"
-EXPECTED = "6e509cbdef2eadf666b9dc41d41a74d562a80eef"
-BASE = "8f7f9ebe2aa81c5ba75f6ee9057de68a461758af"
+BRANCH = "release/rota-holiday-award-correction-dec7"
+BUNDLE_REF = "refs/heads/codex/rota-holiday-award-correction-dec7"
+EXPECTED = "cf354eb6fb5d213605dcef589cdb8819c3a9712a"
+BASE = "6396d0ba78de1c6b05346715c1fb38f02d7719c1"
+EXPECTED_TREE = "0f36823d2cac3080ce652e31d1b6c60764d6937c"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Preserve My orders when cancelling Order again"
+TITLE = "Improve extra-hours holiday corrections in Staff Rota"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -57,7 +58,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the retail Contact release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Staff Rota release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -191,9 +192,12 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
-def verify_live_release(sha, url, progress, work):
+def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
+    merged_tree = command(["gh", "api", f"repos/{TARGET}/git/commits/{sha}", "--jq", ".tree.sha"], env=env)
+    if merged_tree != EXPECTED_TREE:
+        raise RuntimeError("The merged production commit does not match the reviewed source tree.")
     progress.update("Checking the live release", f"Waiting for Cloudflare and checking production routes for `{sha}`.", url=url)
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
@@ -207,9 +211,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verifying Wholesale Order again on production", "Checking the released buyer script and protected route boundaries.", url=url)
+    progress.update("Checking the Staff Rota holiday release on production", "Checking the released holiday assets and anonymous Staff Rota access.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed Wholesale buyer script matched the reviewed SHA-256 hashes on its raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Staff Rota holiday assets matched the reviewed SHA-256 hashes on their raw and versioned routes. Staff sign-in showed the merged release marker and anonymous access to Holiday management required sign-in.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -220,7 +224,7 @@ def publish(env, progress, work):
     ))
     already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
     if already:
-        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work)
+        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
     existing_release_pr(env=env)
     source = work / "StrangersRepo"
@@ -231,12 +235,15 @@ def publish(env, progress, work):
     actual = command(["git", "rev-parse", BRANCH], env=env, cwd=source)
     if actual != EXPECTED:
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
+    tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
+    if tree != EXPECTED_TREE:
+        raise RuntimeError("Source tree verification failed; no branch was pushed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Wholesale Order again release",
-                    "Building and typechecking the Worker and running Wholesale history and locations APIs and buyer browser suites.")
-    archive = work / "wholesale-order-again-source.tar"
+    progress.update("Testing the Staff Rota holiday release",
+                    "Building and typechecking the Worker, running holiday and rota API and browser suites, and checking the Wrangler deployment dry run.")
+    archive = work / "rota-holiday-award-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -247,8 +254,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Wholesale Order again preflight passed",
-                    "The Worker built and typechecked. The Wholesale history and locations APIs and buyer browser suites passed. GitHub will now run all four application test shards.")
+    progress.update("Staff Rota holiday preflight passed",
+                    "The Worker built and typechecked. The holiday and rota API and browser suites and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
@@ -287,7 +294,7 @@ def publish(env, progress, work):
         if pr["headRefOid"] != EXPECTED:
             raise RuntimeError("The PR head changed; no merge was requested by this publisher.")
         if pr["state"] == "MERGED":
-            verify_live_release(pr["mergeCommit"]["oid"], url, progress, work)
+            verify_live_release(pr["mergeCommit"]["oid"], url, progress, work, env)
             return True
         if pr["state"] != "OPEN":
             raise RuntimeError("The PR closed without merging; no merge was requested by this publisher.")
@@ -320,7 +327,7 @@ def publish(env, progress, work):
                     command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
                     retried_test, retried_at = identity, time.monotonic()
                     progress.update("Retrying the employee-contact browser test shard",
-                                    f"[{url}]({url})\n\nThe phone employee-contact test timed out waiting for its row. The iPad case and the other three shards passed. Rerunning the failed shard on the same wholesale tracking commit.", url=url)
+                                    f"[{url}]({url})\n\nThe phone employee-contact test timed out waiting for its row. The iPad case and the other three shards passed. Rerunning the failed shard on the same reviewed commit.", url=url)
                     time.sleep(5)
                     continue
                 if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":

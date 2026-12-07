@@ -10,12 +10,7 @@ npm ci --no-audit --no-fund
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 npm run build
 npm run typecheck
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/wholesale-history-api.test.mjs test/wholesale-locations-api.test.mjs
-node --test --test-concurrency=2 \
-  test/wholesale.e2e.test.mjs \
-  test/wholesale-basket-collection.e2e.test.mjs \
-  test/wholesale-catalogue-polish.e2e.test.mjs \
-  test/wholesale-locations.e2e.test.mjs \
-  test/wholesale-multi-site.e2e.test.mjs \
-  test/wholesale-order-pagination.e2e.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
+  test/holiday-accrual-math.test.mjs test/holiday-accrual.test.mjs test/rota-leave-api.test.mjs
+node --test --test-concurrency=2 test/holiday-accrual.e2e.test.mjs test/rota-leave.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

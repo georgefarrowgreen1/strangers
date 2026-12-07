@@ -1,11 +1,11 @@
 ## Summary
 
-- Return buyers to the same expanded order in My orders when they choose Keep current basket or Close repeat order.
-- Restore keyboard focus to the Order again button and preserve the current basket.
-- Cover mobile and desktop and verify that accepting the repeat opens the basket. Check that checkout uses the current saved default when the original delivery location was removed, while preserving the address shown on the original order.
+- Keep a later Holiday management dialog open when an extra-hours holiday correction finishes in the background. Preserve its draft and use the existing deferred refresh to update the selected employee’s allowance.
+- Return keyboard focus to the award button when a manager dismisses the correction dialog.
+- Cover an outstanding correction on a phone and retrying a rejected write on desktop with fixture accounts.
 
 ## Verification
 
-- Worker build, TypeScript check and deployment dry run.
-- Wholesale history and locations APIs, repeat order, basket, catalogue, locations, multi-site and order pagination suites.
-- The existing protected Tests workflow runs all four application shards before squash merge. Production smoke checks confirm the Cloudflare build, the changed buyer script on its raw and versioned URLs, and anonymous route boundaries.
+- Worker asset build, TypeScript check and Wrangler deployment dry run.
+- Holiday accrual math, accrual and Rota leave API suites, plus the Holiday accrual and Rota leave browser suites.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, Staff sign-in release marker, reviewed Rota script and anonymous Holiday management access.

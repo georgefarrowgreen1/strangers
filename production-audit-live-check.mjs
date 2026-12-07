@@ -5,74 +5,61 @@ import { setTimeout as pause } from 'node:timers/promises';
 const revision = process.argv[2];
 assert.match(revision || '', /^[a-f0-9]{40}$/);
 const staff = 'https://staffstrangerscoffee.com';
-const admin = 'https://admin.staffstrangerscoffee.com';
-const wholesale = 'https://strangerscoffee.trade';
-const retail = 'https://preview.staffstrangerscoffee.com';
+const rota = 'https://rota.staffstrangerscoffee.com';
 const get = url => fetch(url, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000) });
-const expectedGraph = '/_releases/81989401e6548f3f3504';
-const buyerScript = '/wholesale/wholesale.js';
-const priorHash = 'fc5ed6ebd3a797c60a2b94354e74d891d5d157cf0db436d37270670266199a10';
-const rawHash = 'b819777a4f6ca2062c7de932781c44ec91b3509b8537d7724a129b0d1e28bfc7';
-const versionedHash = 'b819777a4f6ca2062c7de932781c44ec91b3509b8537d7724a129b0d1e28bfc7';
-async function checkBuyerScript() {
-  const page = await get(wholesale + '/signin');
-  assert.equal(page.status, 200);
-  assert.match(page.headers.get('content-type') || '', /text\/html/);
-  assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
-  const html = await page.text();
+const expectedGraph = '/_releases/15598603ea3229c05599';
+const assets = [
+  {
+    path: '/rota/leave.js',
+    versionedPath: expectedGraph + '/rota/leave.js',
+    contentType: /javascript/,
+    priorHash: '5473407e1e4f2badec28b835160ff7a2cd0d3b6cc094807f443f42b84b91f61d',
+    rawHash: '74a9e06cd570074ff295f4f444f1e697a8bd03f86d238e1f2cf2abf37adc6a8e',
+    versionedHash: '74a9e06cd570074ff295f4f444f1e697a8bd03f86d238e1f2cf2abf37adc6a8e',
+  },
+];
+
+async function checkHolidayAssets() {
+  const signIn = await get(staff + '/signin');
+  assert.equal(signIn.status, 200);
+  assert.match(signIn.headers.get('content-type') || '', /text\/html/);
+  const html = await signIn.text();
   if (!html.includes('<meta name="sc-release" content="' + revision + '">')) return false;
-  assert.ok(html.includes('"' + expectedGraph + '/wholesale/signin.js"'), 'Expected the reviewed Wholesale asset graph on sign-in');
-  for (const [prefix, hash] of [['', rawHash], [expectedGraph, versionedHash]]) {
-    const url = wholesale + prefix + buyerScript;
-    const response = await get(url);
-    if (prefix && response.status === 404) {
-      await response.body?.cancel();
-      return false;
+  assert.ok(html.includes('"' + expectedGraph + '/signin.js"'), 'Expected the reviewed asset graph on Staff sign-in');
+
+  for (const { path, versionedPath, contentType, priorHash, rawHash, versionedHash } of assets) {
+    for (const [assetPath, hash] of [[path, rawHash], [versionedPath, versionedHash]]) {
+      const url = rota + assetPath;
+      const response = await get(url);
+      if (assetPath === versionedPath && response.status === 404) {
+        await response.body?.cancel();
+        return false;
+      }
+      assert.equal(response.status, 200, url);
+      assert.match(response.headers.get('content-type') || '', contentType, url);
+      const actual = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+      if (assetPath === path && actual !== hash && actual === priorHash) return false;
+      assert.equal(actual, hash, url);
     }
-    assert.equal(response.status, 200, url);
-    assert.match(response.headers.get('content-type') || '', /javascript/, url);
-    const actual = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
-    if (!prefix && actual !== hash && actual === priorHash) return false;
-    assert.equal(actual, hash, url);
   }
   return true;
 }
 
 let verified = false;
-for (let attempt = 0; attempt < 6; attempt++) {
-  verified = await checkBuyerScript();
+for (let attempt = 0; attempt < 8; attempt++) {
+  verified = await checkHolidayAssets();
   if (verified) break;
-  if (attempt < 5) await pause(5000);
+  if (attempt < 7) await pause(10000);
 }
-assert.ok(verified, 'Wholesale sign-in and buyer script did not propagate within the release check window');
+assert.ok(verified, 'Staff sign-in and Rota holiday assets did not propagate within the release check window');
 
-const session = await get(admin + '/api/auth/me');
-assert.equal(session.status, 200);
-assert.equal((await session.json()).user, null);
-for (const [origin, path, status] of [
-  [retail, '/api/retail/support', 405],
-  [staff, '/api/retail/support', 404],
-  [admin, '/api/retail/support', 404],
-  [wholesale, '/api/retail/support', 404],
-  [admin, '/api/changes', 401],
-  [admin, '/api/admin/wholesale/quickbooks/history/reliability?environment=production', 401],
-  [retail, '/api/admin/wholesale/quickbooks/history/reliability?environment=production', 404],
-  [admin, '/api/admin/wholesale/quickbooks/history/withheld?environment=production', 401],
-  [wholesale, '/api/admin/wholesale/quickbooks/history/withheld?environment=production', 404],
-  [retail, '/api/admin/wholesale/quickbooks/history/withheld?environment=production', 404],
-  [admin, '/api/admin/wholesale/quickbooks/history/aliases?environment=production', 401],
-  [wholesale, '/api/admin/wholesale/quickbooks/history/aliases?environment=production', 404],
-  [admin, '/api/admin/wholesale/quickbooks/history/matches?environment=production', 401],
-  [retail, '/api/admin/wholesale/quickbooks/history/matches?environment=production', 404],
-  [wholesale, '/api/wholesale/orders/repeat', 401],
-  [retail, '/api/wholesale/orders/repeat', 404],
-  [staff, '/api/wholesale/orders/repeat', 401],
-  [admin, '/api/wholesale/orders/repeat', 401],
-  [admin, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 401],
-  [retail, '/api/admin/wholesale/quickbooks/history/progress?environment=production', 404],
-]) {
-  const response = await get(origin + path);
-  assert.equal(response.status, status, origin + path);
-  await response.body?.cancel();
-}
-console.log('Verified the reviewed Wholesale buyer script and access boundaries for ' + revision);
+const home = await get(rota + '/');
+assert.equal(home.status, 302);
+assert.equal(new URL(home.headers.get('location'), rota).href, rota + '/signin');
+await home.body?.cancel();
+
+const holidayManagement = await get(rota + '/api/rota/leave/admin');
+assert.equal(holidayManagement.status, 401);
+await holidayManagement.body?.cancel();
+
+console.log('Verified the reviewed Staff Rota holiday assets and sign-in boundary for ' + revision);
