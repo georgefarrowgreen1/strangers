@@ -1,10 +1,11 @@
 ## Summary
 
-- Restore focus to the originating product action when a stock refresh redraws the page while the cart drawer is open.
-- Cover product detail and catalogue Quick view interactions using fixture catalogue data and a browser-local cart.
+- Keep the active exception usable when the Last 4 weeks report updates in the background, and continue opening the diary entry for its date.
+- Use the same 28-day counting rules in the More summary and the history report.
+- Preserve a newer Cleaning draft when an earlier record save finishes.
 
 ## Verification
 
 - Worker asset build, TypeScript check and Wrangler deployment dry run.
-- Branded retail package tests and focused consumer storefront browser tests with fixture data.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, page release markers, and changed raw and versioned assets using read-only requests.
+- Focused diary history, Cleaning and staff journey browser tests using local fixtures.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher then checks the merged tree, Cloudflare build, Staff sign-in release marker, changed raw and versioned diary assets, and signed-out diary and API boundaries.
