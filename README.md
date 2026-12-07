@@ -1,5 +1,5 @@
 # Strangers release publisher
 
-This publisher carries the 7 December 2026 Admin Insights fix for QuickBooks report selection. The source bundle identifies the reviewed commit and its production base. The workflow verifies the commit and tree, runs the Insights preflight in an isolated container with local fixtures, and opens a protected pull request in `strangerscoffee/StrangersRepo`. It waits for the required Tests workflow before requesting a squash merge, then verifies the merged tree, Cloudflare build, Staff sign-in release marker, released Insights assets and Admin sign-in boundary.
+This publisher carries the 7 December 2026 consumer storefront fix for cart focus after a stock refresh. The source bundle identifies the reviewed commit and its production base. The workflow verifies the commit and tree, runs the storefront preflight in an isolated container with local fixtures, and opens a protected pull request in `strangerscoffee/StrangersRepo`. It waits for the required Tests workflow before requesting a squash merge, then verifies the merged tree, the Cloudflare build, the coffee catalogue and Tasting Flight release markers, and the raw and versioned storefront assets at `preview.staffstrangerscoffee.com`.
 
-The separate Retail dev preview workflow manages the standalone shop preview.
+The separate Retail dev preview workflow manages the standalone shop demo on `workers.dev`.

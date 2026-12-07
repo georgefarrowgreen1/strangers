@@ -10,7 +10,6 @@ npm ci --no-audit --no-fund
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 npm run build
 npm run typecheck
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
-  test/insights-math.test.mjs test/wholesale-insights.test.mjs
-node --test --test-concurrency=2 test/wholesale-insights.e2e.test.mjs
+node --test test/branded-retail-package.test.mjs
+node --test --test-name-pattern='tasting flight|stock refresh|quick-view cart' test/consumer-storefront.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

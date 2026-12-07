@@ -1,11 +1,10 @@
 ## Summary
 
-- Keep the latest selected report active when reads complete out of order in Admin → Wholesale → Insights → Data & export → Import QuickBooks history.
-- Keep an import tied to the same report from its first batch to its last, and keep late results from replacing subsequent dialogs.
-- Cover report switching with local QuickBooks report fixtures.
+- Restore focus to the originating product action when a stock refresh redraws the page while the cart drawer is open.
+- Cover product detail and catalogue Quick view interactions using fixture catalogue data and a browser-local cart.
 
 ## Verification
 
 - Worker asset build, TypeScript check and Wrangler deployment dry run.
-- Insights math and API suites and the authenticated Wholesale Insights browser suite with local fixture data.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, Staff sign-in release marker, raw and versioned Insights asset hashes and anonymous Admin access using read-only requests.
+- Branded retail package tests and focused consumer storefront browser tests with fixture data.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, page release markers, and changed raw and versioned assets using read-only requests.

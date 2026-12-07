@@ -3,73 +3,65 @@ import { createHash } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const revision = process.argv[2];
-assert.match(revision || '', /^[a-f0-9]{40}$/);
-const staff = 'https://staffstrangerscoffee.com';
-const admin = 'https://admin.staffstrangerscoffee.com';
-const get = url => fetch(url, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000) });
-const expectedGraph = '/_releases/130f29011d88fd232503';
+assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the merged application SHA.');
+const origin = 'https://preview.staffstrangerscoffee.com';
+const graph = '511f15f37f8fd28fa4f9';
 const assets = [
   {
-    path: '/admin/wholesale-insights.js',
-    versionedPath: expectedGraph + '/admin/wholesale-insights.js',
-    contentType: /javascript/,
-    priorHash: 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9',
-    rawHash: '6c3e8ac128cec666daed4e89f838250a7355d4703f4194518449a3ea5f6d9b03',
-    versionedHash: 'c13415723999d46bc1f3d6606d44819194760492b97b223e88f58ba8a1fe58f5',
-  },
-  {
-    path: '/admin/wholesale-insights.css',
-    versionedPath: '/_releases/bd4910698aa8f46f8500/admin/wholesale-insights.css',
-    contentType: /text\/css/,
-    priorHash: 'f37b7d834df0839685c78d515037cc4be1a708790cef7d847fca14c0dd6a9e3b',
-    rawHash: '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7',
-    versionedHash: '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7',
-  },
+    "file": "app.js",
+    "raw": "788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505",
+    "versioned": "788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505"
+  }
 ];
+const marker = '<meta name="sc-release" content="' + revision + '">';
+const paths = ['/coffee/', '/coffee/p/roasters-tasting-flight/'];
+assert.match(graph, /^[a-f0-9]{20}$/);
+assert.ok(Array.isArray(assets) && assets.length > 0, 'Pin the changed browser assets from the reviewed build.');
 
-async function checkInsightsAssets() {
-  const signIn = await get(staff + '/signin');
-  assert.equal(signIn.status, 200);
-  assert.match(signIn.headers.get('content-type') || '', /text\/html/);
-  const html = await signIn.text();
-  if (!html.includes('<meta name="sc-release" content="' + revision + '">')) return false;
-  assert.ok(html.includes('"' + expectedGraph + '/signin.js"'), 'Expected the reviewed asset graph on Staff sign-in');
+const get = path => fetch(new URL(path, origin), {
+  method: 'GET', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000),
+});
 
-  for (const { path, versionedPath, contentType, priorHash, rawHash, versionedHash } of assets) {
-    for (const [assetPath, hash] of [[path, rawHash], [versionedPath, versionedHash]]) {
-      const url = admin + assetPath;
-      const response = await get(url);
-      if (assetPath === versionedPath && response.status === 404) {
-        await response.body?.cancel();
-        return false;
-      }
-      assert.equal(response.status, 200, url);
-      assert.match(response.headers.get('content-type') || '', contentType, url);
-      const actual = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
-      if (assetPath === path && actual !== hash && actual === priorHash) return false;
-      assert.equal(actual, hash, url);
+async function checkPage(path) {
+  const response = await get(path);
+  if (response.status === 503) {
+    await response.body?.cancel();
+    return false;
+  }
+  assert.equal(response.status, 200, path);
+  assert.match(response.headers.get('content-type') ?? '', /text\/html/, path);
+  assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, path);
+  const html = await response.text();
+  if (!html.includes(marker)) return false;
+  assert.ok(html.includes('/_releases/' + graph + '/consumer-preview/assets/app.js'), path + ' must load the reviewed storefront module graph.');
+  return true;
+}
+
+async function checkAsset({ file, raw, versioned }) {
+  const asset = '/consumer-preview/assets/' + file;
+  const mime = file.endsWith('.css') ? /text\/css/ : /javascript/;
+  for (const [path, expected] of [[asset, raw], ['/_releases/' + graph + asset, versioned]]) {
+    const response = await get(path);
+    if (response.status === 404) {
+      await response.body?.cancel();
+      return false;
     }
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type') ?? '', mime, path);
+    const hash = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+    if (hash !== expected) return false;
   }
   return true;
 }
 
 let verified = false;
-for (let attempt = 0; attempt < 8; attempt++) {
-  verified = await checkInsightsAssets();
-  if (verified) break;
-  if (attempt < 7) await pause(10000);
+for (let attempt = 0; attempt < 6; attempt++) {
+  const pages = await Promise.all(paths.map(checkPage));
+  if (pages.every(Boolean) && (await Promise.all(assets.map(checkAsset))).every(Boolean)) {
+    verified = true;
+    break;
+  }
+  if (attempt < 5) await pause(5000);
 }
-assert.ok(verified, 'Staff sign-in and the Admin Insights assets did not propagate within the release check window');
-
-const page = await get(admin + '/admin');
-assert.equal(page.status, 302);
-assert.equal(new URL(page.headers.get('location'), admin).href, admin + '/signin?next=%2Fadmin');
-await page.body?.cancel();
-
-for (const apiPath of ['', '/history', '/history/rows']) {
-  const response = await get(admin + '/api/admin/wholesale/insights' + apiPath);
-  assert.equal(response.status, 401, apiPath);
-  await response.body?.cancel();
-}
-
-console.log('Verified the reviewed Admin Insights asset and sign-in boundary for ' + revision);
+assert.ok(verified, 'The consumer pages and reviewed raw and versioned assets did not propagate within the release check window.');
+console.log('Verified the coffee catalogue, Tasting Flight and changed assets for ' + revision);

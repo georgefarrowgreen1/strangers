@@ -14,15 +14,15 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-insights-import-dec7"
-BUNDLE_REF = "refs/heads/codex/admin-insights-import-dec7"
-EXPECTED = "59cc313354490f069f05f47dec4b77df47039b52"
-BASE = "f5a750f298f10eda4adfffd916fb0fd79ad32717"
-EXPECTED_TREE = "1ab15c49aafd414da9cda3eea733b472c8eef38e"
+BRANCH = "release/consumer-tasting-flight-focus-dec7"
+BUNDLE_REF = "refs/heads/codex/consumer-tasting-flight-focus-dec7"
+EXPECTED = "0ba29d0bcfa2d99dd652919a9f68c94bb214d5f5"
+BASE = "bfe8baecfca000bd32b324f0ca2a556a4c202f0c"
+EXPECTED_TREE = "76fda78ea5ecd357172a87ebc98a485b99425588"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Preserve the latest file in Admin Insights history import"
+TITLE = "Restore focus after a retail stock refresh while the cart is open"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -58,7 +58,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Admin Insights release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the consumer focus release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -211,9 +211,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Admin Insights release on production", "Checking the released Insights assets and anonymous Admin access.", url=url)
+    progress.update("Checking the consumer focus release on production", "Checking the product and catalogue release markers, and the changed storefront assets.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Admin Insights assets matched the reviewed SHA-256 hashes on their raw and versioned routes. Staff sign-in showed the merged release marker, and anonymous requests to Admin and the Insights history API required authentication.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed storefront assets matched the reviewed SHA-256 hashes on their raw and versioned routes. The Tasting Flight and coffee catalogue pages showed the merged release marker.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -241,9 +241,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Admin Insights history import release",
-                    "Building and typechecking the Worker, running Insights API and browser suites with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "admin-insights-source.tar"
+    progress.update("Testing the consumer cart focus release",
+                    "Building and typechecking the Worker, running the focused consumer storefront browser tests with local fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "consumer-focus-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -254,8 +254,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Admin Insights history import preflight passed",
-                    "The Worker built and typechecked. The Insights API and browser suites and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Consumer cart focus preflight passed",
+                    "The Worker built and typechecked. The focused consumer storefront browser tests and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
