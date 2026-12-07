@@ -1,11 +1,11 @@
 ## Summary
 
-- Keep a later Holiday management dialog open when an extra-hours holiday correction finishes in the background. Preserve its draft and use the existing deferred refresh to update the selected employee’s allowance.
-- Return keyboard focus to the award button when a manager dismisses the correction dialog.
-- Cover an outstanding correction on a phone and retrying a rejected write on desktop with fixture accounts.
+- Keep the latest selected report active when reads complete out of order in Admin → Wholesale → Insights → Data & export → Import QuickBooks history.
+- Keep an import tied to the same report from its first batch to its last, and keep late results from replacing subsequent dialogs.
+- Cover report switching with local QuickBooks report fixtures.
 
 ## Verification
 
 - Worker asset build, TypeScript check and Wrangler deployment dry run.
-- Holiday accrual math, accrual and Rota leave API suites, plus the Holiday accrual and Rota leave browser suites.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, Staff sign-in release marker, reviewed Rota script and anonymous Holiday management access.
+- Insights math and API suites and the authenticated Wholesale Insights browser suite with local fixture data.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher checks the merged tree, Cloudflare build, Staff sign-in release marker, raw and versioned Insights asset hashes and anonymous Admin access using read-only requests.

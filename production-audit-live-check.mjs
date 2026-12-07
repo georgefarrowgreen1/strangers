@@ -5,21 +5,29 @@ import { setTimeout as pause } from 'node:timers/promises';
 const revision = process.argv[2];
 assert.match(revision || '', /^[a-f0-9]{40}$/);
 const staff = 'https://staffstrangerscoffee.com';
-const rota = 'https://rota.staffstrangerscoffee.com';
+const admin = 'https://admin.staffstrangerscoffee.com';
 const get = url => fetch(url, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000) });
-const expectedGraph = '/_releases/15598603ea3229c05599';
+const expectedGraph = '/_releases/130f29011d88fd232503';
 const assets = [
   {
-    path: '/rota/leave.js',
-    versionedPath: expectedGraph + '/rota/leave.js',
+    path: '/admin/wholesale-insights.js',
+    versionedPath: expectedGraph + '/admin/wholesale-insights.js',
     contentType: /javascript/,
-    priorHash: '5473407e1e4f2badec28b835160ff7a2cd0d3b6cc094807f443f42b84b91f61d',
-    rawHash: '74a9e06cd570074ff295f4f444f1e697a8bd03f86d238e1f2cf2abf37adc6a8e',
-    versionedHash: '74a9e06cd570074ff295f4f444f1e697a8bd03f86d238e1f2cf2abf37adc6a8e',
+    priorHash: 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9',
+    rawHash: '6c3e8ac128cec666daed4e89f838250a7355d4703f4194518449a3ea5f6d9b03',
+    versionedHash: 'c13415723999d46bc1f3d6606d44819194760492b97b223e88f58ba8a1fe58f5',
+  },
+  {
+    path: '/admin/wholesale-insights.css',
+    versionedPath: '/_releases/bd4910698aa8f46f8500/admin/wholesale-insights.css',
+    contentType: /text\/css/,
+    priorHash: 'f37b7d834df0839685c78d515037cc4be1a708790cef7d847fca14c0dd6a9e3b',
+    rawHash: '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7',
+    versionedHash: '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7',
   },
 ];
 
-async function checkHolidayAssets() {
+async function checkInsightsAssets() {
   const signIn = await get(staff + '/signin');
   assert.equal(signIn.status, 200);
   assert.match(signIn.headers.get('content-type') || '', /text\/html/);
@@ -29,7 +37,7 @@ async function checkHolidayAssets() {
 
   for (const { path, versionedPath, contentType, priorHash, rawHash, versionedHash } of assets) {
     for (const [assetPath, hash] of [[path, rawHash], [versionedPath, versionedHash]]) {
-      const url = rota + assetPath;
+      const url = admin + assetPath;
       const response = await get(url);
       if (assetPath === versionedPath && response.status === 404) {
         await response.body?.cancel();
@@ -47,19 +55,21 @@ async function checkHolidayAssets() {
 
 let verified = false;
 for (let attempt = 0; attempt < 8; attempt++) {
-  verified = await checkHolidayAssets();
+  verified = await checkInsightsAssets();
   if (verified) break;
   if (attempt < 7) await pause(10000);
 }
-assert.ok(verified, 'Staff sign-in and Rota holiday assets did not propagate within the release check window');
+assert.ok(verified, 'Staff sign-in and the Admin Insights assets did not propagate within the release check window');
 
-const home = await get(rota + '/');
-assert.equal(home.status, 302);
-assert.equal(new URL(home.headers.get('location'), rota).href, rota + '/signin');
-await home.body?.cancel();
+const page = await get(admin + '/admin');
+assert.equal(page.status, 302);
+assert.equal(new URL(page.headers.get('location'), admin).href, admin + '/signin?next=%2Fadmin');
+await page.body?.cancel();
 
-const holidayManagement = await get(rota + '/api/rota/leave/admin');
-assert.equal(holidayManagement.status, 401);
-await holidayManagement.body?.cancel();
+for (const apiPath of ['', '/history', '/history/rows']) {
+  const response = await get(admin + '/api/admin/wholesale/insights' + apiPath);
+  assert.equal(response.status, 401, apiPath);
+  await response.body?.cancel();
+}
 
-console.log('Verified the reviewed Staff Rota holiday assets and sign-in boundary for ' + revision);
+console.log('Verified the reviewed Admin Insights asset and sign-in boundary for ' + revision);

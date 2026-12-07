@@ -11,6 +11,6 @@ npm install --no-save --no-audit --no-fund playwright@1.63.0
 npm run build
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
-  test/holiday-accrual-math.test.mjs test/holiday-accrual.test.mjs test/rota-leave-api.test.mjs
-node --test --test-concurrency=2 test/holiday-accrual.e2e.test.mjs test/rota-leave.e2e.test.mjs
+  test/insights-math.test.mjs test/wholesale-insights.test.mjs
+node --test --test-concurrency=2 test/wholesale-insights.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run
