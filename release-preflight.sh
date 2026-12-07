@@ -11,6 +11,7 @@ npm install --no-save --no-audit --no-fund playwright@1.63.0
 npm run build
 npm run typecheck
 npm run test:retail-preview
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/quickbooks-matches.test.mjs
 node --test --test-concurrency=2 \
   test/e2e.test.mjs \
   test/admin-activity-layout.e2e.test.mjs \
@@ -20,6 +21,7 @@ node --test --test-concurrency=2 \
   test/customers-navigation.e2e.test.mjs \
   test/diary-demand.e2e.test.mjs \
   test/diary-editors.e2e.test.mjs \
+  test/diary-next-task.e2e.test.mjs \
   test/diary-plan-save.e2e.test.mjs \
   test/diary-prove-save.e2e.test.mjs \
   test/history.e2e.test.mjs \

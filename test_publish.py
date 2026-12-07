@@ -94,6 +94,19 @@ class PayloadTests(unittest.TestCase):
                         publish.verify_base(env={}, cwd=None)
 
 
+    def test_release_requires_the_existing_reviewed_pr(self):
+        pr = {"url": f"https://github.com/{publish.TARGET}/pull/372", "state": "OPEN",
+              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.PRIOR}
+        with patch.object(publish, "command", return_value=json.dumps(pr)):
+            publish.verify_release_pr(env={})
+        for change in ({"url": pr["url"] + "0"}, {"state": "CLOSED"}, {"baseRefName": "other"},
+                       {"headRefName": "other"}, {"headRefOid": publish.BASE}):
+            with self.subTest(change=change):
+                with patch.object(publish, "command", return_value=json.dumps(pr | change)):
+                    with self.assertRaisesRegex(RuntimeError, "reviewed pull request changed"):
+                        publish.verify_release_pr(env={})
+
+
 class RetryTests(unittest.TestCase):
     def test_exact_schema_fixture_reader_lock_can_retry_once(self):
         log = "not ok 100 - migrations run once each, in order, and are recorded; the list indexes are used\nCommand failed: wrangler d1 execute kitchen-diary --local --persist-to /tmp/test --json --command SELECT id FROM wholesale_invoice_settings\ndatabase is locked: SQLITE_BUSY\ntest/migration.test.mjs:85:24\n# fail 1\n"

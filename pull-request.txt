@@ -7,3 +7,5 @@
 - Branded retail restores coffee finder answers and matches on browser Back, rechecks live stock before adding, and preserves account details and keyboard focus through interrupted requests.
 
 The browser preflight covers fictional local data. The protected Tests workflow and production smoke checks cover the release before and after merge.
+
+The follow-up commit updates two test fixtures. Diary calendar checks use the current London week and explicit year-boundary dates. The QuickBooks match fixture retries the local SQLite lock on one idempotent setup update.

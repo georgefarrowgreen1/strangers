@@ -16,9 +16,10 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/interface-review-20261207"
 BUNDLE_REF = "refs/heads/feature/ui-review-continuation-dec6"
-EXPECTED = "059034b69b15387a6695cc34245ff04577957ac5"
+EXPECTED = "f4a213d6682ca126bafed13a1e8f01e544c6787f"
 BASE = "12f8aea34d6d325371d6a41663b8692f8e6bb00d"
-PRIOR = None
+PRIOR = "059034b69b15387a6695cc34245ff04577957ac5"
+RELEASE_PR = 372
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
@@ -65,6 +66,17 @@ def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
         raise RuntimeError("The production base changed. Rehearse the interface release against the new main before publishing.")
+
+
+def verify_release_pr(*, env):
+    pr = json.loads(command(
+        ["gh", "pr", "view", str(RELEASE_PR), "--repo", TARGET,
+         "--json", "url,state,baseRefName,headRefName,headRefOid"],
+        env=env,
+    ))
+    if (pr["url"] != f"https://github.com/{TARGET}/pull/{RELEASE_PR}" or pr["state"] != "OPEN"
+            or pr["baseRefName"] != "main" or pr["headRefName"] != BRANCH or pr["headRefOid"] not in (PRIOR, EXPECTED)):
+        raise RuntimeError("The reviewed pull request changed. The release branch was not pushed.")
 
 
 class Progress:
@@ -206,7 +218,7 @@ def publish(env, progress, work):
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
     ))
-    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
+    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == f"https://github.com/{TARGET}/pull/{RELEASE_PR}"), None)
     if already:
         duplicates = json.loads(command(
             ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
@@ -239,6 +251,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
+    verify_release_pr(env=env)
     # Mount the source archive and test script. Repository credentials stay on the host.
     progress.update("Testing the reviewed Strangers interfaces",
                     "Building the Worker and running the reviewed staff, Admin, Trade and retail browser suites.")
@@ -258,35 +271,22 @@ def publish(env, progress, work):
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing, env=env, cwd=source)
+    verify_release_pr(env=env)
     command(
         ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
          "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
         env=env, cwd=source,
     )
-    prs = json.loads(command(
-        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-         "--state", "open", "--json", "url"], env=env,
-    ))
-    if prs:
-        url = prs[0]["url"]
-        number = url.removeprefix(f"https://github.com/{TARGET}/pull/")
-        if not number.isdigit():
-            raise RuntimeError("The existing PR URL did not match the verified repository.")
-        metadata = work / "pr-metadata.json"
-        metadata.write_text(json.dumps({
-            "title": TITLE,
-            "body": (ROOT / "pull-request.txt").read_text(),
-        }))
-        command(
-            ["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{number}",
-             "--input", str(metadata)], env=env,
-        )
-    else:
-        url = command(
-            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-             "--title", TITLE, *(["--draft"] if DRAFT_ONLY else []),
-             "--body-file", str(ROOT / "pull-request.txt")], env=env,
-        ).splitlines()[-1]
+    url = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
+    metadata = work / "pr-metadata.json"
+    metadata.write_text(json.dumps({
+        "title": TITLE,
+        "body": (ROOT / "pull-request.txt").read_text(),
+    }))
+    command(
+        ["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{RELEASE_PR}",
+         "--input", str(metadata)], env=env,
+    )
     review = json.loads(command(["gh", "pr", "view", url, "--repo", TARGET, "--json", "isDraft,headRefOid"], env=env))
     if review["headRefOid"] != EXPECTED:
         raise RuntimeError("The pull request head has changed since this release was reviewed.")
