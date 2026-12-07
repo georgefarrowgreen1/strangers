@@ -128,6 +128,34 @@ class PayloadTests(unittest.TestCase):
                 sleep.assert_called_once_with(2)
 
 
+class ReviewedResumeTests(unittest.TestCase):
+    def test_only_the_pinned_tests_run_for_pr_382_is_accepted(self):
+        result = {"id": publish.REVIEWED_TEST_RUN, "name": "Tests", "event": "pull_request",
+                  "head_sha": publish.EXPECTED, "pull_requests": [{"number": publish.RELEASE_PR}]}
+        with patch.object(publish, "command", return_value=json.dumps(result)):
+            self.assertEqual(publish.read_reviewed_tests({}), result)
+        for changed in ({"head_sha": publish.PRIOR}, {"pull_requests": [{"number": 381}]}, {"event": "push"}):
+            with self.subTest(changed=changed):
+                with patch.object(publish, "command", return_value=json.dumps(result | changed)):
+                    with self.assertRaisesRegex(RuntimeError, "did not match"):
+                        publish.read_reviewed_tests({})
+
+    def test_retry_requires_only_the_pinned_failed_browser_job(self):
+        jobs = [{"name": f"shard {number} of 4", "head_sha": publish.EXPECTED, "status": "completed",
+                 "conclusion": "success"} for number in range(1, 5)]
+        jobs[-1].update(id=publish.REVIEWED_FAILED_JOB, conclusion="failure",
+                        steps=[{"name": "Site test in a browser", "conclusion": "failure"}])
+        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})):
+            publish.verify_reviewed_failed_shard({})
+        for index, change in ((0, {"conclusion": "failure"}), (3, {"id": 1}),
+                              (3, {"steps": [{"name": "Typecheck and API tests", "conclusion": "failure"}]})):
+            with self.subTest(change=change):
+                changed = [job | change if position == index else job for position, job in enumerate(jobs)]
+                with patch.object(publish, "command", return_value=json.dumps({"jobs": changed})):
+                    with self.assertRaisesRegex(RuntimeError, "reviewed"):
+                        publish.verify_reviewed_failed_shard({})
+
+
 class RetryTests(unittest.TestCase):
     def test_exact_schema_fixture_reader_lock_can_retry_once(self):
         log = "not ok 100 - migrations run once each, in order, and are recorded; the list indexes are used\nCommand failed: wrangler d1 execute kitchen-diary --local --persist-to /tmp/test --json --command SELECT id FROM wholesale_invoice_settings\ndatabase is locked: SQLITE_BUSY\ntest/migration.test.mjs:85:24\n# fail 1\n"

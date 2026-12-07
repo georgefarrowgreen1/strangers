@@ -22,9 +22,8 @@ EXPECTED_TREE = "cba51d5b0249827894036c073684686c7ab6f99a"
 PRIOR = "b2e438035147b6885a9b06628738ac5ef3277fc5"
 RELEASE_PR = 382
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-TIMED_OUT_TEST_RUN = None
-REVIEWED_BROWSER_RETRY = None
-REVIEWED_QUICKBOOKS_RETRY = None
+REVIEWED_TEST_RUN = 47890053411
+REVIEWED_FAILED_JOB = 146877549486
 TITLE = "Keep buyer order and invoice history in place during refresh"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -214,6 +213,31 @@ def verify_live_release(sha, url, progress, work, env):
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed buyer assets matched the reviewed SHA-256 hashes on their raw and versioned routes. Trade sign-in showed the merged release marker. Signed-out invoice, invoice PDF, and order history access remained protected.", conclusion="success", url=url)
 
 
+def read_reviewed_tests(env):
+    run = json.loads(command(
+        ["gh", "api", f"repos/{TARGET}/actions/runs/{REVIEWED_TEST_RUN}"], env=env,
+    ))
+    if (run["id"] != REVIEWED_TEST_RUN or run["name"] != "Tests" or run["event"] != "pull_request"
+            or run["head_sha"] != EXPECTED or {pr["number"] for pr in run["pull_requests"]} != {RELEASE_PR}):
+        raise RuntimeError("The Tests run did not match the reviewed PR #382 commit.")
+    return run
+
+
+def verify_reviewed_failed_shard(env):
+    jobs = json.loads(command(
+        ["gh", "api", f"repos/{TARGET}/actions/runs/{REVIEWED_TEST_RUN}/attempts/1/jobs"], env=env,
+    ))["jobs"]
+    shards = {job["name"]: job for job in jobs if job["name"].startswith("shard ")}
+    expected = {f"shard {number} of 4": "success" if number != 4 else "failure" for number in range(1, 5)}
+    if ({name: job["conclusion"] for name, job in shards.items()} != expected
+            or any(job["head_sha"] != EXPECTED or job["status"] != "completed" for job in shards.values())):
+        raise RuntimeError("The Tests attempt did not have only the reviewed failing shard.")
+    failed = shards["shard 4 of 4"]
+    failures = [step["name"] for step in failed["steps"] if step["conclusion"] == "failure"]
+    if failed["id"] != REVIEWED_FAILED_JOB or failures != ["Site test in a browser"]:
+        raise RuntimeError("The failed shard did not match the reviewed browser job.")
+
+
 def publish(env, progress, work):
     if EXPECTED == PRIOR:
         raise RuntimeError("The recovery needs a new reviewed source commit and production base.")
@@ -226,7 +250,7 @@ def publish(env, progress, work):
     if already:
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
-    existing_release_pr(env=env, heads=(PRIOR,))
+    url = existing_release_pr(env=env, heads=(EXPECTED,))
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -234,40 +258,17 @@ def publish(env, progress, work):
     command(["git", "fetch", bundle, f"{BUNDLE_REF}:refs/heads/{BRANCH}"], env=env, cwd=source)
     actual = command(["git", "rev-parse", BRANCH], env=env, cwd=source)
     if actual != EXPECTED:
-        raise RuntimeError("Source commit verification failed; no branch was pushed.")
+        raise RuntimeError("Source commit verification failed.")
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
-        raise RuntimeError("Source tree verification failed; no branch was pushed.")
+        raise RuntimeError("Source tree verification failed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     command(["git", "merge-base", "--is-ancestor", PRIOR, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
-    # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Wholesale buyer history release",
-                    "Building and typechecking the Worker, running the focused order and invoice history API, pagination, and standing-order browser tests with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "wholesale-buyer-history-source.tar"
-    command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
-    runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
-    preflight = ROOT / "release-preflight.sh"
-    command([
-        "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-        "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
-        "--mount", f"type=bind,source={preflight},target=/tmp/release-preflight.sh,readonly",
-        "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
-        "bash", "/tmp/release-preflight.sh",
-    ], env=runner)
-    progress.update("Wholesale buyer history preflight passed",
-                    "The Worker built and typechecked. The focused order and invoice history API, pagination, and standing-order browser tests and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
-    verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
-    verify_destination(existing, PRIOR)
-    existing_release_pr(env=env, heads=(PRIOR,))
-    command(
-        ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-         "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
-        env=env, cwd=source,
-    )
-    url = existing_release_pr(env=env, heads=(PRIOR, EXPECTED))
-    progress.update("PR #382 updated; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
+    verify_destination(existing, EXPECTED)
+    progress.update("Resuming PR #382 at the reviewed head",
+                    f"[{url}]({url})\n\nThe existing publisher completed preflight. Waiting for the pinned Tests run.")
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
@@ -295,46 +296,23 @@ def publish(env, progress, work):
         if finished(pr):
             return
         use_saved_merge_identity(pr, url, env)
-        runs = json.loads(command(
-            ["gh", "api", f"repos/{TARGET}/actions/runs?head_sha={EXPECTED}&event=pull_request&per_page=100"], env=env,
-        ))["workflow_runs"]
-        tests = sorted((r for r in runs if r["name"] == "Tests"), key=lambda r: r["id"], reverse=True)
-        if tests and tests[0]["status"] == "completed":
-            if tests[0]["conclusion"] != "success":
-                run = tests[0]
-                identity = (run["id"], run.get("run_attempt", 1))
-                if retried_test == identity and time.monotonic() - retried_at < 60:
+        run = read_reviewed_tests(env)
+        if run["status"] == "completed":
+            if run["conclusion"] != "success":
+                attempt = run["run_attempt"]
+                if retried_test == attempt and time.monotonic() - retried_at < 60:
                     time.sleep(5)
                     continue
-                if retried_test is None and identity == (REVIEWED_QUICKBOOKS_RETRY, 1) and run["conclusion"] == "failure":
-                    command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
-                    retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying the QuickBooks test shard",
-                                    f"[{url}]({url})\n\nThe local QuickBooks fixture hit its fetch timeout in one shard. The other three passed. The failed shard is running again on the same tracking commit.", url=url)
+                if retried_test is None and attempt == 1 and run["conclusion"] == "failure":
+                    verify_base(env=env, cwd=source)
+                    existing_release_pr(env=env, heads=(EXPECTED,))
+                    verify_reviewed_failed_shard(env)
+                    command(["gh", "run", "rerun", str(REVIEWED_TEST_RUN), "--repo", TARGET, "--failed"], env=env)
+                    retried_test, retried_at = attempt, time.monotonic()
+                    progress.update("Retrying the reviewed mobile editor shard",
+                                    f"[{url}]({url})\n\nThe unrelated mobile editor preview test timed out in shard 4. Retrying the failed shard once on the same reviewed commit.", url=url)
                     time.sleep(5)
                     continue
-                if retried_test is None and identity == (REVIEWED_BROWSER_RETRY, 1) and run["conclusion"] == "failure":
-                    command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
-                    retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying the employee-contact browser test shard",
-                                    f"[{url}]({url})\n\nThe phone employee-contact test timed out waiting for its row. The iPad case and the other three shards passed. Rerunning the failed shard on the same reviewed commit.", url=url)
-                    time.sleep(5)
-                    continue
-                if retried_test is None and identity == (TIMED_OUT_TEST_RUN, 1) and run["conclusion"] == "cancelled":
-                    # This exact verified Tests attempt ran until its 25-minute job limit.
-                    command(["gh", "api", "--method", "POST", f"repos/{TARGET}/actions/runs/{run['id']}/rerun"], env=env)
-                    retried_test, retried_at = identity, time.monotonic()
-                    progress.update("Retrying the timed-out Tests job", f"[{url}]({url})\n\nTests reached its runner time limit. The existing suite is running again on the same reviewed commit.", url=url)
-                    time.sleep(5)
-                    continue
-                if retried_test is None and run["conclusion"] == "failure" and run.get("run_attempt", 1) == 1:
-                    log = command(["gh", "run", "view", str(run["id"]), "--repo", TARGET, "--log-failed"], env=env)
-                    if transient_database_lock(log) or transient_schema_read_lock(log) or transient_invoice_fixture_port(log):
-                        command(["gh", "run", "rerun", str(run["id"]), "--repo", TARGET, "--failed"], env=env)
-                        retried_test, retried_at = identity, time.monotonic()
-                        progress.update("Retrying a temporary test fixture startup failure", f"[{url}]({url})\n\nA test fixture hit the verified SQLite lock or invoice-server port collision. Rerunning its normal Tests job once; a successful test run is still required before merge.", url=url)
-                        time.sleep(5)
-                        continue
                 raise RuntimeError(f"Tests concluded {run['conclusion']}; the PR has been left for review: {url}")
             try:
                 verify_base(env=env, cwd=source)
