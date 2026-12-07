@@ -1,6 +1,11 @@
-## Retail Contact
+## Summary
 
-- Keep keyboard focus on the send button while an enquiry is pending so shoppers can retry from the keyboard if the response is interrupted.
-- Cover repeated activation during a pending request and retry behavior in the storefront browser suite.
+- Return buyers to the same expanded order in My orders when they choose Keep current basket or Close repeat order.
+- Restore keyboard focus to the Order again button and preserve the current basket.
+- Cover mobile and desktop and verify that accepting the repeat opens the basket. Check that checkout uses the current saved default when the original delivery location was removed, while preserving the address shown on the original order.
 
-The publisher builds the Worker and runs the retail browser suites against fixture data. The required Tests workflow runs all four shards before merge. After deployment, the production smoke checks verify the Contact page and the raw and versioned Contact script and stylesheet, along with public and authenticated route boundaries.
+## Verification
+
+- Worker build, TypeScript check and deployment dry run.
+- Wholesale history and locations APIs, repeat order, basket, catalogue, locations, multi-site and order pagination suites.
+- The existing protected Tests workflow runs all four application shards before squash merge. Production smoke checks confirm the Cloudflare build, the changed buyer script on its raw and versioned URLs, and anonymous route boundaries.
