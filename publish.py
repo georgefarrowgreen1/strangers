@@ -16,7 +16,7 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/wholesale-order-again-dec7"
 BUNDLE_REF = "refs/heads/codex/wholesale-repeat-history-dec7"
-EXPECTED = "6d74c511cfc289b6596537bb0d7a64d147c6a7f3"
+EXPECTED = "6e509cbdef2eadf666b9dc41d41a74d562a80eef"
 BASE = "8f7f9ebe2aa81c5ba75f6ee9057de68a461758af"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
