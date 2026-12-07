@@ -14,17 +14,14 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/interface-review-20261207"
-BUNDLE_REF = "refs/heads/feature/ui-review-continuation-dec6"
-EXPECTED = "a0ba9056b7e1d4c5c9a6248dc9b80a517bba6e30"
-BASE = "12f8aea34d6d325371d6a41663b8692f8e6bb00d"
-PRIOR = "f4a213d6682ca126bafed13a1e8f01e544c6787f"
-RELEASE_PR = 372
+BRANCH = "release/retail-contact-retry-dec7"
+BUNDLE_REF = "refs/heads/review/consumer-enquiry-dec7-71decdf"
+EXPECTED = "981298a028885beca51d3abb9511b33d6c6b57ef"
+BASE = "71decdf5588f82adf6a91b3b703394b649857c2d"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Release reviewed Strangers interface refinements"
-DRAFT_ONLY = False
+TITLE = "Keep keyboard focus when retrying a retail enquiry"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -45,7 +42,7 @@ def command(args, *, env, cwd=None):
     return result.stdout.strip()
 
 
-def verify_destination(existing, *, env, cwd):
+def verify_destination(existing):
     if not existing:
         return
     parts = existing.split()
@@ -54,29 +51,32 @@ def verify_destination(existing, *, env, cwd):
     head = parts[0]
     if head == EXPECTED:
         return
-    if head != PRIOR:
-        raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
-    try:
-        command(["git", "merge-base", "--is-ancestor", PRIOR, EXPECTED], env=env, cwd=cwd)
-    except RuntimeError:
-        raise RuntimeError("The expected previous branch commit is not an ancestor of the tested commit; refusing to publish.") from None
+    raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
 
 
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the interface release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the retail Contact release against the new main before publishing.")
 
 
-def verify_release_pr(*, env):
-    pr = json.loads(command(
-        ["gh", "pr", "view", str(RELEASE_PR), "--repo", TARGET,
-         "--json", "url,state,baseRefName,headRefName,headRefOid"],
-        env=env,
+def verify_release_pr(pr):
+    url = pr["url"]
+    if (not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url)
+            or pr["state"] != "OPEN" or pr["baseRefName"] != "main"
+            or pr["isCrossRepository"] or pr["headRefName"] != BRANCH or pr["headRefOid"] != EXPECTED or pr["isDraft"]):
+        raise RuntimeError("The pull request did not match the reviewed release.")
+    return url
+
+
+def existing_release_pr(*, env):
+    prs = json.loads(command(
+        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+         "--state", "open", "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
     ))
-    if (pr["url"] != f"https://github.com/{TARGET}/pull/{RELEASE_PR}" or pr["state"] != "OPEN"
-            or pr["baseRefName"] != "main" or pr["headRefName"] != BRANCH or pr["headRefOid"] not in (PRIOR, EXPECTED)):
-        raise RuntimeError("The reviewed pull request changed. The release branch was not pushed.")
+    if len(prs) > 1:
+        raise RuntimeError("Multiple pull requests match the release branch.")
+    return verify_release_pr(prs[0]) if prs else None
 
 
 class Progress:
@@ -207,9 +207,9 @@ def verify_live_release(sha, url, progress, work):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Verifying reviewed Strangers assets on production", "Checking reviewed Staff, Admin, Trade and retail files and their access boundaries.", url=url)
+    progress.update("Verifying retail Contact on production", "Checking the released Contact assets and public and authenticated route boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The reviewed browser files matched their expected hashes on both their raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed retail assets matched the reviewed hashes on their raw and versioned routes. Wholesale sign-in suppressed referrers and anonymous access was checked on the wholesale and Admin APIs. Public sign-in and navigation checks passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -218,29 +218,11 @@ def publish(env, progress, work):
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
     ))
-    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == f"https://github.com/{TARGET}/pull/{RELEASE_PR}"), None)
+    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
     if already:
-        duplicates = json.loads(command(
-            ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-             "--state", "open", "--json", "url,headRefOid"], env=env,
-        ))
-        for duplicate in duplicates:
-            if duplicate["headRefOid"] != EXPECTED:
-                continue
-            number = duplicate["url"].removeprefix(f"https://github.com/{TARGET}/pull/")
-            if not number.isdigit():
-                raise RuntimeError("A duplicate PR URL did not match the verified repository.")
-            command(["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{number}",
-                     "-f", "state=closed"], env=env)
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work)
         return
-    if DRAFT_ONLY:
-        open_prs = json.loads(command(
-            ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-             "--state", "open", "--json", "isDraft,headRefOid"], env=env,
-        ))
-        if any(not pr["isDraft"] or pr["headRefOid"] not in (EXPECTED, PRIOR) for pr in open_prs):
-            raise RuntimeError("The open pull request is outside this draft release.")
+    existing_release_pr(env=env)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -251,11 +233,10 @@ def publish(env, progress, work):
         raise RuntimeError("Source commit verification failed; no branch was pushed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
-    verify_release_pr(env=env)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the reviewed Strangers interfaces",
-                    "Building the Worker and running the reviewed staff, Admin, Trade and retail browser suites.")
-    archive = work / "interface-review-source.tar"
+    progress.update("Testing the retail Contact release",
+                    "Building the Worker and running the retail storefront and preview browser suites.")
+    archive = work / "retail-contact-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -266,38 +247,29 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Interface release preflight passed",
-                    "The Worker and retail preview built. The reviewed browser suites passed. GitHub will now run all four application test shards.")
+    progress.update("Retail Contact preflight passed",
+                    "The Worker and retail preview built. The retail browser suites passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
-    verify_destination(existing, env=env, cwd=source)
-    verify_release_pr(env=env)
+    verify_destination(existing)
+    existing_release_pr(env=env)
     command(
         ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
          "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
         env=env, cwd=source,
     )
-    url = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-    metadata = work / "pr-metadata.json"
-    metadata.write_text(json.dumps({
-        "title": TITLE,
-        "body": (ROOT / "pull-request.txt").read_text(),
-    }))
-    command(
-        ["gh", "api", "--method", "PATCH", f"repos/{TARGET}/pulls/{RELEASE_PR}",
-         "--input", str(metadata)], env=env,
-    )
-    review = json.loads(command(["gh", "pr", "view", url, "--repo", TARGET, "--json", "isDraft,headRefOid"], env=env))
-    if review["headRefOid"] != EXPECTED:
-        raise RuntimeError("The pull request head has changed since this release was reviewed.")
-    if DRAFT_ONLY:
-        if not review["isDraft"]:
-            raise RuntimeError("The reviewed release is not on its expected draft pull request.")
-        progress.update("Draft pull request ready", f"[{url}]({url})", conclusion="success", url=url)
-        print(f"Draft pull request: {url}", flush=True)
-        return
-    if review["isDraft"]:
-        command(["gh", "pr", "ready", url, "--repo", TARGET], env=env)
+    url = existing_release_pr(env=env)
+    if url is None:
+        url = command(
+            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
+        ).splitlines()[-1]
+    review = json.loads(command(
+        ["gh", "pr", "view", url, "--repo", TARGET,
+         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
+    ))
+    if verify_release_pr(review) != url:
+        raise RuntimeError("The pull request URL changed during publication.")
     progress.update("PR published; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.

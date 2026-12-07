@@ -73,7 +73,7 @@ class AuthenticationTests(unittest.TestCase):
 
     def test_destination_branch_cannot_be_overwritten(self):
         with self.assertRaisesRegex(RuntimeError, "other work"):
-            publish.verify_destination("unrelated refs/heads/" + publish.BRANCH, env={}, cwd=None)
+            publish.verify_destination("unrelated refs/heads/" + publish.BRANCH)
 
 
 class PayloadTests(unittest.TestCase):
@@ -94,17 +94,23 @@ class PayloadTests(unittest.TestCase):
                         publish.verify_base(env={}, cwd=None)
 
 
-    def test_release_requires_the_existing_reviewed_pr(self):
-        pr = {"url": f"https://github.com/{publish.TARGET}/pull/372", "state": "OPEN",
-              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.PRIOR}
-        with patch.object(publish, "command", return_value=json.dumps(pr)):
-            publish.verify_release_pr(env={})
-        for change in ({"url": pr["url"] + "0"}, {"state": "CLOSED"}, {"baseRefName": "other"},
-                       {"headRefName": "other"}, {"headRefOid": publish.BASE}):
+    def test_existing_release_pr_must_match_the_reviewed_branch_and_head(self):
+        pr = {"url": f"https://github.com/{publish.TARGET}/pull/123", "state": "OPEN",
+              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
+              "isDraft": False, "isCrossRepository": False}
+        with patch.object(publish, "command", return_value=json.dumps([pr])):
+            self.assertEqual(publish.existing_release_pr(env={}), pr["url"])
+        with patch.object(publish, "command", return_value="[]"):
+            self.assertIsNone(publish.existing_release_pr(env={}))
+        with patch.object(publish, "command", return_value=json.dumps([pr, pr])):
+            with self.assertRaisesRegex(RuntimeError, "Multiple pull requests"):
+                publish.existing_release_pr(env={})
+        for change in ({"url": f"https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
+                       {"baseRefName": "other"}, {"headRefName": "other"},
+                       {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
-                with patch.object(publish, "command", return_value=json.dumps(pr | change)):
-                    with self.assertRaisesRegex(RuntimeError, "reviewed pull request changed"):
-                        publish.verify_release_pr(env={})
+                with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
+                    publish.verify_release_pr(pr | change)
 
 
 class RetryTests(unittest.TestCase):
