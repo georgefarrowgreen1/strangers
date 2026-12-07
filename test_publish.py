@@ -114,6 +114,34 @@ class PayloadTests(unittest.TestCase):
 
 
 class RetryTests(unittest.TestCase):
+    def test_contact_retry_is_limited_to_the_reviewed_failed_job(self):
+        run = {"id": publish.REVIEWED_CONTACT_RUN, "name": "Tests", "head_sha": publish.EXPECTED,
+               "head_branch": publish.BRANCH, "event": "pull_request",
+               "pull_requests": [{"number": publish.REVIEWED_CONTACT_PR}],
+               "run_attempt": 1, "status": "completed", "conclusion": "failure"}
+        jobs = [{"name": f"shard {index} of 4", "id": publish.REVIEWED_CONTACT_JOB if index == 2 else index,
+                 "conclusion": "failure" if index == 2 else "success", "run_attempt": 1,
+                 "head_sha": publish.EXPECTED, "status": "completed"} for index in range(1, 5)]
+        url = f"https://github.com/{publish.TARGET}/pull/{publish.REVIEWED_CONTACT_PR}"
+        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})) as command:
+            with patch.object(publish, "verify_base"), patch.object(publish, "existing_release_pr", return_value=url):
+                publish.retry_contact_shard(run, env={}, cwd=None)
+            self.assertEqual(command.call_count, 2)
+            self.assertEqual(command.call_args.args[0], [
+                "gh", "api", "--method", "POST",
+                f"repos/{publish.TARGET}/actions/jobs/{publish.REVIEWED_CONTACT_JOB}/rerun",
+            ])
+        for change in ({"id": 1}, {"run_attempt": 2}, {"head_sha": publish.BASE}, {"pull_requests": []}):
+            with self.subTest(change=change), patch.object(publish, "command") as command:
+                with self.assertRaisesRegex(RuntimeError, "approved first attempt"):
+                    publish.retry_contact_shard(run | change, env={}, cwd=None)
+                command.assert_not_called()
+        jobs[0]["conclusion"] = "failure"
+        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})) as command:
+            with self.assertRaisesRegex(RuntimeError, "approved failed job"):
+                publish.retry_contact_shard(run, env={}, cwd=None)
+            command.assert_called_once()
+
     def test_exact_schema_fixture_reader_lock_can_retry_once(self):
         log = "not ok 100 - migrations run once each, in order, and are recorded; the list indexes are used\nCommand failed: wrangler d1 execute kitchen-diary --local --persist-to /tmp/test --json --command SELECT id FROM wholesale_invoice_settings\ndatabase is locked: SQLITE_BUSY\ntest/migration.test.mjs:85:24\n# fail 1\n"
         self.assertTrue(publish.transient_schema_read_lock(log))
