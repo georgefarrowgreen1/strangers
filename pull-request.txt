@@ -1,10 +1,9 @@
 ## Summary
 
-- Keep keyboard focus on Send setup link, Send reset link or Save password while the request is pending so a failed request can be retried from the same position.
-- Preserve focus when someone moves to a link outside the form while waiting. Announce the email confirmation when focus stays outside the form.
+- Preserve the draft, caret and selected text in the Staff Diary handover checklist's Add an item field when another device updates the handover notes. Keep focus on Add item or Done when either control was active.
 
 ## Verification
 
-- Worker asset build, TypeScript check, branded storefront package tests, and Wrangler deployment dry run.
-- Consumer account browser coverage with fixture responses at phone and desktop sizes, plus the Worker retailer route and authentication suite.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree and Cloudflare build, then checks the consumer account release marker, raw and immutable account assets, and signed-out account and recovery route boundaries with read-only requests.
+- Worker asset build, TypeScript check, handover API tests, and Wrangler deployment dry run.
+- Local fixture browser tests for the handover checklist, including a draft with selected text and a draft with focus on Add item or Done during live updates on desktop and phone.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Today script digests, and signed-out Diary and data routes.
