@@ -1,11 +1,11 @@
 ## Summary
 
-- Keep the active exception usable when the Last 4 weeks report updates in the background, and continue opening the diary entry for its date.
-- Use the same 28-day counting rules in the More summary and the history report.
-- Preserve a newer Cleaning draft when an earlier record save finishes.
+- Keep delayed loads and saves in the Wholesale announcement editor scoped to the editor that started the request.
+- Keep newer edits open when an earlier draft finishes saving. Show the latest saved announcement on conflict so the admin can compare it with the draft before retrying.
+- Wrap long announcement headings and messages to keep the preview and comparison readable on phones.
 
 ## Verification
 
-- Worker asset build, TypeScript check and Wrangler deployment dry run.
-- Focused diary history, Cleaning and staff journey browser tests using local fixtures.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher then checks the merged tree, Cloudflare build, Staff sign-in release marker, changed raw and versioned diary assets, and signed-out diary and API boundaries.
+- Worker asset build, TypeScript check, and Wrangler deployment dry run.
+- Announcement API tests and browser coverage for the editor and Admin Settings using local fixtures.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher then checks the merged tree, Cloudflare build, Staff sign-in release marker, changed raw and versioned Admin assets, and signed-out Admin and announcement API boundaries.

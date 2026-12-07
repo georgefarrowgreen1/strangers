@@ -4,54 +4,49 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 const revision = process.argv[2];
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the merged application SHA.');
-const origin = 'https://staffstrangerscoffee.com';
-const graph = '6f80d465fee666921d58';
+
+const staff = 'https://staffstrangerscoffee.com';
+const admin = 'https://admin.staffstrangerscoffee.com';
+const trade = 'https://strangerscoffee.trade';
+const graph = 'f02a8b0186deec3e5901';
 const assets = [
   {
-    "path": "/claude-shim.js",
-    "versionedPath": "/_releases/144b851c02c1026c25b9/claude-shim.js",
-    "rawHash": "c786b777cdf7874ff721f4c619ef0c1825ca910cd5be2941a8953babd25c61ce",
-    "versionedHash": "c786b777cdf7874ff721f4c619ef0c1825ca910cd5be2941a8953babd25c61ce"
+    "path": "/admin/admin.css",
+    "rawHash": "ac2a9a07ed2341caba3967e7813af6d937b371b01b5c02c5f50576e3c3332502",
+    "versionedHash": "ac2a9a07ed2341caba3967e7813af6d937b371b01b5c02c5f50576e3c3332502"
   },
   {
-    "path": "/diary/core.js",
-    "versionedPath": "/_releases/6dc063bdca028c752ece/diary/core.js",
-    "rawHash": "f7ac267d03c998483722e973c9a829047b03ef3d8adff41733b8d70de22e1842",
-    "versionedHash": "f7ac267d03c998483722e973c9a829047b03ef3d8adff41733b8d70de22e1842"
+    "path": "/admin/admin.js",
+    "rawHash": "9fc754cbe3d1f250cbfc27099b1c0fe8525a29e64473fce74ffd3cf4b173ad06",
+    "versionedHash": "9fc754cbe3d1f250cbfc27099b1c0fe8525a29e64473fce74ffd3cf4b173ad06"
   },
   {
-    "path": "/diary/records.js",
-    "versionedPath": "/_releases/b712c4674c0f11f3c934/diary/records.js",
-    "rawHash": "5e6b19a0c78ee3c97a10416bf0f8fd87502ec654a0968df8af6bacde743aa6c3",
-    "versionedHash": "5e6b19a0c78ee3c97a10416bf0f8fd87502ec654a0968df8af6bacde743aa6c3"
-  },
-  {
-    "path": "/diary/shell.js",
-    "versionedPath": "/_releases/f73c0511d9dcce1791df/diary/shell.js",
-    "rawHash": "a5b35a30de2309e395731304b007394858c6c81649bfe1012dbd1e9f6b91c844",
-    "versionedHash": "a5b35a30de2309e395731304b007394858c6c81649bfe1012dbd1e9f6b91c844"
+    "path": "/admin/wholesale.js",
+    "rawHash": "7ae0a8539f7193fb58a78020d3db19320fb1976387a305e8dbee72cc6b235e2f",
+    "versionedHash": "7ae0a8539f7193fb58a78020d3db19320fb1976387a305e8dbee72cc6b235e2f"
   }
 ];
 assert.match(graph, /^[a-f0-9]{20}$/);
-assert.ok(Array.isArray(assets) && assets.length > 0, 'Pin the changed browser assets from the reviewed build.');
+assert.ok(assets.length > 0, 'Pin the changed Admin browser assets from the reviewed build.');
 
-const get = path => fetch(new URL(path, origin), {
+const get = (host, path) => fetch(new URL(path, host), {
   method: 'GET', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000),
 });
 
 async function checkRelease() {
-  const signIn = await get('/signin');
+  const signIn = await get(staff, '/signin');
   assert.equal(signIn.status, 200);
   assert.match(signIn.headers.get('content-type') ?? '', /text\/html/);
   const html = await signIn.text();
   if (!html.includes('<meta name="sc-release" content="' + revision + '">')) return false;
   assert.ok(html.includes('"/_releases/' + graph + '/signin.js"'), 'Expected the reviewed asset graph on Staff sign-in');
 
-  for (const { path, versionedPath, rawHash, versionedHash } of assets) {
+  for (const { path, rawHash, versionedHash } of assets) {
+    const versioned = '/_releases/' + graph + path;
     const contentType = path.endsWith('.css') ? /text\/css/ : /javascript/;
-    for (const [assetPath, hash] of [[path, rawHash], [versionedPath, versionedHash]]) {
-      const response = await get(assetPath);
-      if (assetPath === versionedPath && response.status === 404) {
+    for (const [assetPath, hash] of [[path, rawHash], [versioned, versionedHash]]) {
+      const response = await get(admin, assetPath);
+      if (assetPath === versioned && response.status === 404) {
         await response.body?.cancel();
         return false;
       }
@@ -70,18 +65,26 @@ for (let attempt = 0; attempt < 8; attempt++) {
   if (verified) break;
   if (attempt < 7) await pause(10000);
 }
-assert.ok(verified, 'The Staff sign-in release and diary assets did not propagate within the release check window.');
+assert.ok(verified, 'The Staff sign-in release and Admin announcement assets did not propagate within the release check window.');
 
-const diary = await get('/');
-assert.equal(diary.status, 302);
-assert.equal(diary.headers.get('location'), '/signin');
-assert.match(diary.headers.get('cache-control') ?? '', /no-store/);
-await diary.body?.cancel();
-
-for (const path of ['/api/db/query', '/api/db/poll', '/api/changes']) {
-  const response = await get(path);
-  assert.equal(response.status, 401, path);
-  assert.equal((await response.json()).code, 'unauthenticated', path);
+for (const [path, location] of [
+  ['/', '/signin'],
+  ['/admin', '/signin?next=%2Fadmin'],
+  ['/signin', staff + '/signin?next=' + encodeURIComponent(admin + '/')],
+]) {
+  const response = await get(admin, path);
+  assert.equal(response.status, 302, path);
+  assert.equal(response.headers.get('location'), location, path);
+  assert.match(response.headers.get('cache-control') ?? '', /no-store/, path);
+  await response.body?.cancel();
 }
 
-console.log('Verified the Staff Kitchen Diary asset and sign-in boundary for ' + revision);
+const apiPath = '/api/admin/wholesale/announcement';
+for (const [host, status, code] of [[admin, 401, 'unauthenticated'], [trade, 404, 'not_found']]) {
+  const response = await get(host, apiPath);
+  assert.equal(response.status, status, host + apiPath);
+  assert.match(response.headers.get('cache-control') ?? '', /no-store/, host + apiPath);
+  assert.equal((await response.json()).code, code, host + apiPath);
+}
+
+console.log('Verified the Admin wholesale announcement assets and signed-out access for ' + revision);

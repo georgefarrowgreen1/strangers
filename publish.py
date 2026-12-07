@@ -14,15 +14,15 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/staff-diary-history-focus-dec7"
-BUNDLE_REF = "refs/heads/codex/staff-diary-history-focus-dec7"
-EXPECTED = "30b0c663f707b147eef51a28620dbdd20ea4e424"
-BASE = "4bf816d1b1535bb300a32e9654d39de46eabf9cc"
-EXPECTED_TREE = "3ec52f8b917cd521ea715d7a217a210569bbbc80"
+BRANCH = "release/admin-wholesale-announcement-dec7"
+BUNDLE_REF = "refs/heads/codex/admin-wholesale-announcement-dec7"
+EXPECTED = "17329ea0a1131b1668eabb4ca148e031a4b725b8"
+BASE = "2de17a2098a767ddb94dd71d90dd362f5efdd7bd"
+EXPECTED_TREE = "1e3206724e263466711df0380701b09dc597762d"
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None
 REVIEWED_QUICKBOOKS_RETRY = None
-TITLE = "Keep Staff Kitchen Diary history and cleaning entries usable during updates"
+TITLE = "Keep the Admin wholesale announcement editor usable during requests"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -58,7 +58,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Staff Kitchen Diary records release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Admin wholesale announcement release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -211,9 +211,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Staff Kitchen Diary records release on production", "Checking the Staff sign-in release marker, the changed diary assets, and anonymous access boundaries.", url=url)
+    progress.update("Checking the Admin wholesale announcement release on production", "Checking the Staff sign-in release marker, the changed Admin assets, and anonymous access boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed diary assets matched the reviewed SHA-256 hashes on their raw and versioned routes. The Staff sign-in page showed the merged release marker, and the diary remained protected.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The changed Admin assets matched the reviewed SHA-256 hashes on their raw and versioned routes. The Staff sign-in page showed the merged release marker, and Admin pages and the announcement API remained protected.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -241,9 +241,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Staff Kitchen Diary records release",
-                    "Building and typechecking the Worker, running the focused diary records browser tests with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "staff-diary-history-source.tar"
+    progress.update("Testing the Admin wholesale announcement release",
+                    "Building and typechecking the Worker, running the focused announcement API and browser tests with local fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "admin-wholesale-announcement-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -254,8 +254,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Staff Kitchen Diary records preflight passed",
-                    "The Worker built and typechecked. The focused diary records browser tests and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Admin wholesale announcement preflight passed",
+                    "The Worker built and typechecked. The focused announcement API and browser tests and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
