@@ -1,9 +1,10 @@
 ## Summary
 
-- Preserve the draft, caret and selected text in the Staff Diary handover checklist's Add an item field when another device updates the handover notes. Keep focus on Add item or Done when either control was active.
+- Keep the draft when Wholesale Bike courier settings change during an edit. Apply independent edits together and ask for a choice when the same setting changed in both versions. The courier number and its consent stay together.
+- Lock the editable fields while a save is pending so a late response cannot silently discard further edits.
 
 ## Verification
 
-- Worker asset build, TypeScript check, handover API tests, and Wrangler deployment dry run.
-- Local fixture browser tests for the handover checklist, including a draft with selected text and a draft with focus on Add item or Done during live updates on desktop and phone.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Today script digests, and signed-out Diary and data routes.
+- Worker asset build, TypeScript check, Bike courier API tests, and Wrangler deployment dry run.
+- Admin Bike courier browser tests with local provider fixtures on desktop and phone.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Bike courier script and stylesheet digests, and signed-out Admin and courier API boundaries.

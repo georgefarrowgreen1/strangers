@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/staff-handover-selection-dec7"
-BUNDLE_REF = "refs/heads/codex/staff-handover-selection-dec7"
-EXPECTED = "982ffb2132c7ccf0341fd686f775644bb0da46f6"
-BASE = "cfe86af94d89d06db08004a53a4de72ea9c7f522"
-EXPECTED_TREE = "fe6bbf1724241ab126594dcb2de1541c91abd0fd"
-TITLE = "Preserve the Staff handover item draft during live updates"
+BRANCH = "release/admin-bike-courier-conflict-dec7"
+BUNDLE_REF = "refs/heads/codex/admin-bike-courier-conflict-dec7"
+EXPECTED = "86bb35a38153691ff04cb3d9d5badba4a11da0f2"
+BASE = "8565cc1dc1c05243783470e952b91ee5ad509ddb"
+EXPECTED_TREE = "b0e463511cd7f59137c7c97ab2278903956ee3e8"
+TITLE = "Recover from concurrent edits to Bike courier settings"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Staff handover release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Bike courier settings release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,9 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Staff handover release on production", "Checking the Staff sign-in release marker, the reviewed Today script, and the signed-out Diary and data routes.", url=url)
+    progress.update("Checking the Bike courier settings release on production", "Checking the Staff sign-in release marker, the reviewed Bike courier assets, and the signed-out Admin and courier API boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Today script matched the reviewed SHA-256 hashes on its raw and immutable routes. Staff sign-in showed the merged release marker, and the signed-out Diary and data route boundaries passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. The Bike courier assets matched the reviewed SHA-256 hashes on their raw and immutable routes. Staff sign-in showed the merged release marker, and the Admin sign-in and signed-out courier API boundaries passed.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -202,9 +202,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Staff handover release",
-                    "Building and typechecking the Worker, checking handover API behavior, running Staff handover checklist browser tests with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "staff-handover-source.tar"
+    progress.update("Testing the Bike courier settings release",
+                    "Building and typechecking the Worker, checking Bike courier API behavior, running Admin Bike courier browser tests with local fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "admin-bike-courier-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -215,8 +215,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Staff handover preflight passed",
-                    "The Worker built and typechecked. The handover API tests, Staff handover checklist browser tests, and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Bike courier settings preflight passed",
+                    "The Worker built and typechecked. The Bike courier API tests, Admin Bike courier browser tests, and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
