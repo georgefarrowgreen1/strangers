@@ -72,11 +72,19 @@ class AuthenticationTests(unittest.TestCase):
                 self.assertNotIn("private-deploy-token", json.dumps(request.call_args.args[2]))
 
     def test_destination_branch_cannot_be_overwritten(self):
-        with self.assertRaisesRegex(RuntimeError, "other work"):
-            publish.verify_destination("unrelated refs/heads/" + publish.BRANCH)
+        publish.verify_destination(f"{publish.PRIOR} refs/heads/{publish.BRANCH}", publish.PRIOR)
+        for tip in ("", "unrelated refs/heads/" + publish.BRANCH):
+            with self.assertRaisesRegex(RuntimeError, "differs"):
+                publish.verify_destination(tip, publish.PRIOR)
 
 
 class PayloadTests(unittest.TestCase):
+    def test_unpinned_recovery_stops_before_repository_access(self):
+        with patch.object(publish, "EXPECTED", publish.PRIOR), patch.object(publish, "command") as command:
+            with self.assertRaisesRegex(RuntimeError, "needs a new reviewed source"):
+                publish.publish({}, Progress(), Path("/unused"))
+            command.assert_not_called()
+
     def test_bundle_exposes_only_the_reviewed_source_ref(self):
         refs = subprocess.check_output(
             ["git", "bundle", "list-heads", str(publish.ROOT / "wholesale-staff-integration.bundle")],
@@ -94,23 +102,30 @@ class PayloadTests(unittest.TestCase):
                         publish.verify_base(env={}, cwd=None)
 
 
-    def test_existing_release_pr_must_match_the_reviewed_branch_and_head(self):
-        pr = {"url": f"https://github.com/{publish.TARGET}/pull/123", "state": "OPEN",
-              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
+    def test_existing_release_pr_must_match_the_reviewed_number_branch_and_head(self):
+        pr = {"url": publish.RELEASE_URL, "state": "OPEN",
+              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.PRIOR,
               "isDraft": False, "isCrossRepository": False}
-        with patch.object(publish, "command", return_value=json.dumps([pr])):
-            self.assertEqual(publish.existing_release_pr(env={}), pr["url"])
-        with patch.object(publish, "command", return_value="[]"):
-            self.assertIsNone(publish.existing_release_pr(env={}))
-        with patch.object(publish, "command", return_value=json.dumps([pr, pr])):
-            with self.assertRaisesRegex(RuntimeError, "Multiple pull requests"):
-                publish.existing_release_pr(env={})
-        for change in ({"url": f"https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
+        with patch.object(publish, "command", return_value=json.dumps(pr)) as command:
+            self.assertEqual(publish.existing_release_pr(env={}, heads=(publish.PRIOR,)), pr["url"])
+            self.assertEqual(command.call_args.args[0][:4], ["gh", "pr", "view", "382"])
+        for change in ({"url": f"https://github.com/{publish.TARGET}/pull/381"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
                        {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
                 with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
-                    publish.verify_release_pr(pr | change)
+                    publish.verify_release_pr(pr | change, publish.PRIOR)
+
+    def test_existing_release_pr_waits_for_updated_head_metadata(self):
+        prior = {"url": publish.RELEASE_URL, "state": "OPEN", "baseRefName": "main",
+                 "headRefName": publish.BRANCH, "headRefOid": publish.PRIOR,
+                 "isDraft": False, "isCrossRepository": False}
+        expected = "3" * 40
+        updated = prior | {"headRefOid": expected}
+        with patch.object(publish, "command", side_effect=[json.dumps(prior), json.dumps(updated)]):
+            with patch.object(publish.time, "sleep") as sleep:
+                self.assertEqual(publish.existing_release_pr(env={}, heads=(publish.PRIOR, expected)), prior["url"])
+                sleep.assert_called_once_with(2)
 
 
 class RetryTests(unittest.TestCase):

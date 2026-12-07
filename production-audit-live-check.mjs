@@ -10,9 +10,9 @@ const retail = 'https://preview.staffstrangerscoffee.com';
 const assets = [
   {
     "path": "/wholesale/wholesale.js",
-    "versioned": "/_releases/5efe04b530edd344cefc/wholesale/wholesale.js",
-    "rawHash": "5d2ba9b0f65c07aa453fc8fe1466e0e8ab47daccfec69e3871e223d2bf20d10b",
-    "versionedHash": "5d2ba9b0f65c07aa453fc8fe1466e0e8ab47daccfec69e3871e223d2bf20d10b"
+    "versioned": "/_releases/1681331e73c89dad0daa/wholesale/wholesale.js",
+    "rawHash": "041ce221452c1580e82693085b5cc2b4981b4ede14b7251aaceeab86082df336",
+    "versionedHash": "041ce221452c1580e82693085b5cc2b4981b4ede14b7251aaceeab86082df336"
   }
 ];
 assert.ok(assets.length > 0, 'Pin the changed Trade browser assets from the reviewed build.');
