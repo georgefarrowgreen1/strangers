@@ -1,11 +1,10 @@
 ## Summary
 
-- Keep previously loaded pages in view when refreshing either Orders or Invoices in My orders.
-- Apply the refreshed pages together. A temporary failure leaves the current results available.
-- Preserve expanded details and the buyer’s reading position when the refreshed history still contains that order or invoice.
+- Keep keyboard focus on Send setup link, Send reset link or Save password while the request is pending so a failed request can be retried from the same position.
+- Preserve focus when someone moves to a link outside the form while waiting. Announce the email confirmation when focus stays outside the form.
 
 ## Verification
 
-- Worker asset build, TypeScript check, and Wrangler deployment dry run.
-- Buyer order and invoice history API tests cover the repeat shortcut, separate fixture businesses, and invoice PDF access. Browser tests cover both history tabs on phone and desktop, including standing-order changes and staff preview history for orders linked to a business.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher then checks the merged tree, Cloudflare build, Trade sign-in release marker, changed raw and versioned buyer assets, and signed-out order, invoice, and PDF access boundaries.
+- Worker asset build, TypeScript check, branded storefront package tests, and Wrangler deployment dry run.
+- Consumer account browser coverage with fixture responses at phone and desktop sizes, plus the Worker retailer route and authentication suite.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree and Cloudflare build, then checks the consumer account release marker, raw and immutable account assets, and signed-out account and recovery route boundaries with read-only requests.

@@ -4,73 +4,80 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 const revision = process.argv[2];
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the merged application SHA.');
-
-const trade = 'https://strangerscoffee.trade';
-const retail = 'https://preview.staffstrangerscoffee.com';
-const assets = [
-  {
-    "path": "/wholesale/wholesale.js",
-    "versioned": "/_releases/1681331e73c89dad0daa/wholesale/wholesale.js",
-    "rawHash": "041ce221452c1580e82693085b5cc2b4981b4ede14b7251aaceeab86082df336",
-    "versionedHash": "041ce221452c1580e82693085b5cc2b4981b4ede14b7251aaceeab86082df336"
-  }
+const origin = 'https://preview.staffstrangerscoffee.com';
+const graph = '706b0c58465d599bac92';
+const accountAssets = '/consumer-preview/assets/';
+const accountEntry = '/consumer-preview/assets/account-page.js';
+const expectedAssets = [
+  ['account.js', 'c1830e1c72c97f7768cee708877117e91c1ae9307d5c8bf3a4c1d0927d1986ae', 'c1830e1c72c97f7768cee708877117e91c1ae9307d5c8bf3a4c1d0927d1986ae'],
+  ['account.css', '92c7968c1a0e8e3a831176e8f461f547cfcc4c9c2c30229d18bf42d58ec768ca', '92c7968c1a0e8e3a831176e8f461f547cfcc4c9c2c30229d18bf42d58ec768ca'],
 ];
-assert.ok(assets.length > 0, 'Pin the changed Trade browser assets from the reviewed build.');
+const expectedDigests = expectedAssets.flatMap(([file, raw, immutable]) => [
+  [accountAssets + file, raw],
+  ['/_releases/' + graph + accountAssets + file, immutable],
+]);
+const marker = '<meta name="sc-release" content="' + revision + '">';
+const pagePaths = ['/account/', '/account/?mode=forgot&return_to=%2Fcheckout%2F', '/account/?mode=reset', '/account/?mode=register'];
 
-const get = (host, path) => fetch(new URL(path, host), {
+const get = path => fetch(new URL(path, origin), {
   method: 'GET', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000),
 });
 
-async function checkRelease() {
-  const signIn = await get(trade, '/signin');
-  assert.equal(signIn.status, 200);
-  assert.match(signIn.headers.get('content-type') ?? '', /text\/html/);
-  assert.match(signIn.headers.get('cache-control') ?? '', /no-store/);
-  const html = await signIn.text();
-  if (!html.includes('<meta name="sc-release" content="' + revision + '">')) return false;
-  assert.match(html, /"\/_releases\/[0-9a-f]{20}\/wholesale\/signin\.js"/);
-
-  for (const { path, versioned, rawHash, versionedHash } of assets) {
-    const contentType = path.endsWith('.css') ? /text\/css/ : /javascript/;
-    for (const [assetPath, hash] of [[path, rawHash], [versioned, versionedHash]]) {
-      const response = await get(trade, assetPath);
-      if (assetPath === versioned && response.status === 404) {
-        await response.body?.cancel();
-        return false;
-      }
-      assert.equal(response.status, 200, assetPath);
-      assert.match(response.headers.get('content-type') ?? '', contentType, assetPath);
-      if (assetPath === versioned) assert.match(response.headers.get('cache-control') ?? '', /immutable/, assetPath);
-      const actual = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
-      if (actual !== hash) return false;
-    }
+async function checkPage(path) {
+  const response = await get(path);
+  if (response.status === 503) {
+    await response.body?.cancel();
+    return false;
   }
+  assert.equal(response.status, 200, path);
+  assert.match(response.headers.get('content-type') ?? '', /text\/html/, path);
+  assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, path);
+  const html = await response.text();
+  if (!html.includes(marker)) return false;
+  assert.ok(html.includes('/_releases/' + graph + accountEntry), path + ' should load the reviewed account module graph.');
+  assert.ok(html.includes('/_releases/' + graph + accountAssets + 'account.css'), path + ' should load the reviewed account stylesheet.');
   return true;
 }
 
+async function checkAsset([path, expected]) {
+  const response = await get(path);
+  if (response.status === 404 || response.status === 503) {
+    await response.body?.cancel();
+    return false;
+  }
+  assert.equal(response.status, 200, path);
+  const mime = path.endsWith('.css') ? /text\/css/ : /javascript/;
+  assert.match(response.headers.get('content-type') ?? '', mime, path);
+  if (path.startsWith('/_releases/')) assert.match(response.headers.get('cache-control') ?? '', /immutable/, path);
+  return createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex') === expected;
+}
+
+async function checkBoundary(path, status, header, expected) {
+  const response = await get(path);
+  try {
+    assert.equal(response.status, status, path);
+    assert.equal(response.headers.get(header), expected, path);
+    assert.equal(response.headers.get('set-cookie'), null, path);
+  } finally {
+    await response.body?.cancel();
+  }
+}
+
 let verified = false;
-for (let attempt = 0; attempt < 8; attempt++) {
-  verified = await checkRelease();
-  if (verified) break;
-  if (attempt < 7) await pause(10000);
+for (let attempt = 0; attempt < 6; attempt++) {
+  if ((await Promise.all(pagePaths.map(checkPage))).every(Boolean)
+      && (await Promise.all(expectedDigests.map(checkAsset))).every(Boolean)) {
+    verified = true;
+    break;
+  }
+  if (attempt < 5) await pause(5000);
 }
-assert.ok(verified, 'The Trade sign-in release marker and buyer assets did not propagate within the release check window.');
-
-const shop = await get(trade, '/');
-assert.equal(shop.status, 302);
-assert.equal(shop.headers.get('location'), '/signin');
-assert.match(shop.headers.get('cache-control') ?? '', /no-store/);
-await shop.body?.cancel();
-
-for (const path of ['/api/wholesale/orders', '/api/wholesale/invoices', '/api/wholesale/invoices/1/pdf']) {
-  const signedOut = await get(trade, path);
-  assert.equal(signedOut.status, 401, path);
-  assert.match(signedOut.headers.get('cache-control') ?? '', /no-store/, path);
-  assert.equal((await signedOut.json()).code, 'unauthenticated', path);
-
-  const retailResponse = await get(retail, path);
-  assert.equal(retailResponse.status, 404, path);
-  await retailResponse.body?.cancel();
-}
-
-console.log('Verified the Trade history release assets and signed-out access for ' + revision);
+assert.ok(verified, 'The account pages and reviewed raw and immutable assets did not propagate within the release check window.');
+await Promise.all([
+  checkBoundary('/signin', 302, 'location', '/account/'),
+  checkBoundary('/api/account', 401, 'content-type', 'application/json; charset=utf-8'),
+  checkBoundary('/consumer-auth/register', 405, 'allow', 'POST'),
+  checkBoundary('/consumer-auth/forgot', 405, 'allow', 'POST'),
+  checkBoundary('/consumer-auth/reset', 405, 'allow', 'POST'),
+]);
+console.log('Verified the signed-out consumer account, registration and recovery routes and reviewed account assets for ' + revision);
