@@ -34,6 +34,8 @@ node --test --test-concurrency=2 \
   test/wholesale-basket-collection.e2e.test.mjs \
   test/wholesale-customer-ui.e2e.test.mjs \
   test/wholesale-invoice-pagination.e2e.test.mjs \
+  test/wholesale-locations.e2e.test.mjs \
+  test/wholesale-multi-site.e2e.test.mjs \
   test/wholesale-minimum.e2e.test.mjs \
   test/wholesale-mobile-header.e2e.test.mjs \
   test/wholesale-order-pagination.e2e.test.mjs \

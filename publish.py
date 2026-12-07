@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/interface-review-20261207"
 BUNDLE_REF = "refs/heads/feature/ui-review-continuation-dec6"
-EXPECTED = "f4a213d6682ca126bafed13a1e8f01e544c6787f"
+EXPECTED = "a0ba9056b7e1d4c5c9a6248dc9b80a517bba6e30"
 BASE = "12f8aea34d6d325371d6a41663b8692f8e6bb00d"
-PRIOR = "059034b69b15387a6695cc34245ff04577957ac5"
+PRIOR = "f4a213d6682ca126bafed13a1e8f01e544c6787f"
 RELEASE_PR = 372
 TIMED_OUT_TEST_RUN = None
 REVIEWED_BROWSER_RETRY = None

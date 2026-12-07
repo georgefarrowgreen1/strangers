@@ -14,7 +14,7 @@ assert.equal(homepage.status, 200);
 const html = await homepage.text();
 assert.ok(html.includes('<meta name="sc-release" content="' + revision + '">'));
 const graph = html.match(/src="(\/_releases\/[a-f0-9]{20})\/consumer-preview\/assets\/app\.js"/)?.[1];
-assert.equal(graph, '/_releases/3b5248e71f8b98b26f2c', 'Expected the reviewed storefront asset graph');
+assert.equal(graph, '/_releases/a66fb574276556bfa6b0', 'Expected the reviewed storefront asset graph');
 
 const assets = [
   [admin, '/admin/admin.css', 'df15a4c5c8100fa0f7d36a747dfb3cfb758f2c391526ca73f4492b39d93bb78a'],
@@ -38,7 +38,7 @@ const assets = [
   [admin, '/admin/settings.js', '8bc7eb4c3a3af91d1d7be7263bdbbd042f641ebb8e878bf79ccdc4114c77015b'],
   [admin, '/admin/sickness.js', '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571'],
   [admin, '/admin/wholesale-insights.css', 'f37b7d834df0839685c78d515037cc4be1a708790cef7d847fca14c0dd6a9e3b'],
-  [admin, '/admin/wholesale-insights.js', 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9', '70430aba98d73a585b8413e7d8f7a199daa39e2042b501b068b88fac4c1f6e19'],
+  [admin, '/admin/wholesale-insights.js', 'd2e86b71d36187db9194e267789b8896df3063eb8119f1e5ead6d3b433463cd9', '6adefe9bbe9d2b231cd9173f322037ad492dd0d4d62188f0ee0052368e63a745'],
   [admin, '/admin/wholesale-invoices.js', 'ad83badc66e0db9c22bfcfa1c1f9ee70ecdec019c3d1de3072d28087756cd11d'],
   [admin, '/admin/wholesale-workspace.css', 'ab4790c391a8d4794343b15184fe9fd2f491593f6241003fb3cd02cc4480c0d5'],
   [admin, '/admin/wholesale.js', '799536d59a9d7fd3a4b34920de496b1937b85f3dc370610b392ae014121229b6'],
@@ -104,7 +104,7 @@ const assets = [
   [wholesale, '/wholesale/catalogue.css', 'd9450579fa19fff366f9dc9520615bdf6f161302a4d0820f34a35ad3565991ad'],
   [wholesale, '/wholesale/signin.js', '2d8723af074f406b19d63cc91167716c4126290d814854fe516ac8ac04e672be'],
   [wholesale, '/wholesale/wholesale.css', '0711e0a8b0427660390fa06051fe23e869b2c8416f94011552caf13bed28f47e'],
-  [wholesale, '/wholesale/wholesale.js', '60838c812b7c2b7c95ad1a5e4c5754e987f7602a341488b6168d75cf57a7a77e'],
+  [wholesale, '/wholesale/wholesale.js', 'fc5ed6ebd3a797c60a2b94354e74d891d5d157cf0db436d37270670266199a10'],
 ];
 for (const [origin, path, rawHash, versionedHash = rawHash] of assets) {
   for (const prefix of ['', graph]) {
