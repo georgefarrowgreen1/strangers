@@ -1,10 +1,11 @@
 ## Summary
 
-- Keep the checkout page at the reader’s scroll position while fetching order status. Remove the previous private order details during the check and show an accessible status message in place.
-- Restore focus to Refresh order status after success when focus stayed on the refresh. Respect focus moved elsewhere, and ignore a response that belongs to an earlier account session.
+- Keep one Staff Rota shift per draft while the create is pending and when a saved shift loses its response. Preserve a newly opened editor if an earlier save finishes after navigation.
+- Restore the Add action after checking the connection. If the earlier submission committed, keep the saved shift available for review. In By person, preselect the employee and allow administrators to choose an open shift.
+- Measure the connected mobile Rota tabs so a Requests badge refresh cannot invalidate the width and wrapping check.
 
 ## Verification
 
-- Worker asset build, retail preview build, TypeScript check, branded retail package and Worker route tests, and Wrangler deployment dry run.
-- Local fixture browser tests cover guest and account refresh on phones and desktop, a session change during a pending refresh, and neighboring receipt and order support flows.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, checkout release marker and module graph, raw and immutable order status asset digests, and signed-out account and guest order route boundaries using read-only requests.
+- Worker asset build, retail preview build, TypeScript check, D1 migration and Rota API tests, and Wrangler deployment dry run.
+- Browser fixtures cover lost responses, reconnection, draft preservation, By person assignment, Undo and the narrow Rota tab layout.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable planner digests, and signed-out Rota routes using read-only requests.

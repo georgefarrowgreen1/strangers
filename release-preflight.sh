@@ -12,7 +12,6 @@ npm run build
 npm run build:retail-preview
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/branded-retail-package.test.mjs test/branded-retail.test.mjs
-node --test --test-name-pattern='order status refresh keeps|older signed order refresh|signed receipt conceals private information|a hosted receipt opens|sending order support' \
-  test/consumer-storefront.e2e.test.mjs
+  test/migration.test.mjs test/rota.test.mjs
+node --test --test-name-pattern='New shift|late shift create|edited recovery|narrow Rota section' test/rota.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

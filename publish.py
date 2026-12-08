@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/consumer-order-status-refresh-dec8"
-BUNDLE_REF = "refs/heads/codex/consumer-order-status-refresh-dec8"
-EXPECTED = "2d0d87c0b3542630b10ae116f3a9f04c3227d36e"
-BASE = "bc6aa8afa199bf643d269309df2aed0b586d4346"
-EXPECTED_TREE = "94e080a444b80242a243838812ef0d54c5e70d51"
-TITLE = "Preserve focus while refreshing consumer order status"
+BRANCH = "release/rota-shift-creation-dec8"
+BUNDLE_REF = "refs/heads/codex/rota-shift-creation-dec8"
+EXPECTED = "abdec70040744e009089dcbfdd114ccd589e5fd7"
+BASE = "6811dba6621c3e5929281f4d9a4834e738fc31ee"
+EXPECTED_TREE = "ec59300104822df7f3c0210d8637d9939ace2f81"
+TITLE = "Keep Rota shift creation safe across retries"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the consumer order status release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Rota shift creation release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,9 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the consumer order status release on production", "Checking the checkout release marker and module graph, the reviewed order status assets, and the signed-out account and guest order routes.", url=url)
+    progress.update("Checking the Staff Rota release on production", "Checking the Staff sign-in release marker, the reviewed Rota planner assets, and the signed-out Rota routes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Checkout showed the merged release marker and loaded the reviewed order status assets. The raw and immutable script and stylesheet matched their SHA-256 hashes, and the signed-out account and guest order route boundaries passed.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in showed the merged release marker, the Rota planner matched the reviewed hashes on its raw and immutable routes, and signed-out Rota routes retained their redirects and access checks.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -202,9 +202,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the consumer order status release",
-                    "Building the Worker assets and retail preview, checking TypeScript and the branded retail routes, running order status and receipt browser tests with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "consumer-order-status-source.tar"
+    progress.update("Testing the Staff Rota release",
+                    "Building Worker and retail preview assets, checking TypeScript and D1 migrations, running Rota API and new shift browser tests with local fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "rota-shift-creation-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -215,8 +215,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Consumer order status preflight passed",
-                    "The Worker assets, retail preview, TypeScript check, branded retail tests, order status and receipt browser tests, and Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Staff Rota preflight passed",
+                    "Worker and retail preview assets, TypeScript, D1 migrations, Rota API and new shift browser tests, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
