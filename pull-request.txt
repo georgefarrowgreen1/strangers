@@ -1,10 +1,10 @@
 ## Summary
 
-- Calculate forecasts and the roast plan for the selected customer when Admin filters Wholesale Insights. Build the full customer chooser from customer summaries so it stays available with the same names, ordering and totals.
-- Keep the all-customer view and the filtered response shape intact. Tests compare the customer chooser, customer-specific forecasts, roast plan and source totals against their established behavior.
+- Help Wholesale buyers recover when contact or delivery details change in another session while My account is open. Preserve their edits and other saved changes. When both sessions changed the same detail, let the buyer choose which value to save.
+- Use the existing account version and ordering identity checks on save.
 
 ## Verification
 
-- Worker asset build, retail preview build, TypeScript check, Insights math and API tests, and Wrangler deployment dry run.
-- Browser fixtures cover importing QuickBooks history, switching to a single customer's sales and forecast, and returning to all customers.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Insights asset digests, and signed-out Insights endpoints using read-only requests.
+- Build the Worker and retail preview assets, verify the Wholesale assets against the reviewed build, check TypeScript, run account and role-boundary API tests, and run Wrangler’s deployment dry run.
+- Use local browser fixtures at phone and desktop sizes to exercise two-session account conflicts, lost save replies and a late phone save.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the Staff and Trade sign-in revisions, raw and immutable Wholesale JavaScript and CSS, and signed-out access using read-only requests.

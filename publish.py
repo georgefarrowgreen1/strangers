@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-insights-customer-fastpath-dec8"
-BUNDLE_REF = "refs/heads/codex/admin-insights-customer-fastpath-dec8"
-EXPECTED = "ca3e91f7faf721415a41a1f4ed7b7a6e87881486"
-BASE = "2f9079ffd5b664106abf56de85a61aed1648ef48"
-EXPECTED_TREE = "1b406131f0809f551fbe867a4671abaa170de864"
-TITLE = "Skip global forecasts for customer-filtered Admin Insights"
+BRANCH = "release/wholesale-buyer-account-conflict-dec8"
+BUNDLE_REF = "refs/heads/codex/wholesale-buyer-account-conflict-dec8"
+EXPECTED = "49f64f1707c14a3514fb2bb4d30d024fbde64d01"
+BASE = "09219e873a859277c08b3a39ee3518454e7fdfd7"
+EXPECTED_TREE = "235db5b58560454ba0cbc9de388f4a6906cd9032"
+TITLE = "Recover concurrent edits in Wholesale buyer accounts"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Admin Insights release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Wholesale buyer account release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,9 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Admin Insights release on production", "Checking the Staff sign-in release marker, the reviewed Insights assets, and the signed-out Admin Insights endpoints.", url=url)
+    progress.update("Checking the Wholesale buyer account release on production", "Checking the Staff and Trade sign-in release markers, the reviewed Wholesale JavaScript and CSS, and the signed-out account access boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in showed the merged release marker, the Admin Insights script and stylesheet matched their reviewed raw and immutable hashes, and the signed-out Insights endpoints retained their access checks.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff and Trade sign-in showed the merged release marker, the Wholesale JavaScript and CSS matched their reviewed raw and immutable hashes, and signed-out account routes retained their access checks.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -201,22 +201,24 @@ def publish(env, progress, work):
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
-    # Mount the source archive and test script. Repository credentials stay on the host.
-    progress.update("Testing the Admin Insights release",
-                    "Building Worker and retail preview assets, checking TypeScript and Insights calculations, running the Insights API and customer-filter browser tests with local fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "admin-insights-customer-source.tar"
+    # Mount the source archive and preflight scripts. Repository credentials stay on the host.
+    progress.update("Testing the Wholesale buyer account release",
+                    "Building and verifying Worker and retail preview assets, checking TypeScript, testing Wholesale account and role boundaries, running the buyer conflict browser fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "wholesale-buyer-account-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
+    release_check = ROOT / "production-audit-live-check.mjs"
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--mount", f"type=bind,source={preflight},target=/tmp/release-preflight.sh,readonly",
+        "--mount", f"type=bind,source={release_check},target=/tmp/production-audit-live-check.mjs,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Admin Insights preflight passed",
-                    "Worker and retail preview assets, TypeScript, Insights calculations, Insights API and customer-filter browser tests, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Wholesale buyer account preflight passed",
+                    "Worker and retail preview assets, TypeScript, Wholesale account and role boundaries, the buyer conflict browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
