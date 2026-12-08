@@ -12,6 +12,6 @@ npm run build
 npm run build:retail-preview
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/migration.test.mjs test/rota.test.mjs
-node --test --test-name-pattern='New shift|late shift create|edited recovery|narrow Rota section' test/rota.e2e.test.mjs
+  test/insights-math.test.mjs test/wholesale-insights.test.mjs
+node --test --test-name-pattern='import QuickBooks history, confirm products' test/wholesale-insights.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

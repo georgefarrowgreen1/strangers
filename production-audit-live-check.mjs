@@ -5,17 +5,19 @@ import { setTimeout as pause } from 'node:timers/promises';
 const revision = process.argv[2];
 assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the merged application SHA.');
 const staff = 'https://staffstrangerscoffee.com';
-const rota = 'https://rota.staffstrangerscoffee.com';
-const assetId = 'b5e2170562885dc84234';
-const raw = 'efca4de86e4bccef06704dbfa355f33473d806e80446db801d9442453a86c9b0';
-const immutable = 'efca4de86e4bccef06704dbfa355f33473d806e80446db801d9442453a86c9b0';
-assert.match(assetId, /^[a-f0-9]{20}$/, 'Use the reviewed planner release path.');
-for (const hash of [raw, immutable]) assert.match(hash, /^[a-f0-9]{64}$/, 'Use the reviewed planner digest.');
-const marker = '<meta name="sc-release" content="' + revision + '">';
+const admin = 'https://admin.staffstrangerscoffee.com';
+const graph = 'b5e2170562885dc84234';
+const cssId = 'bd4910698aa8f46f8500';
+for (const id of [graph, cssId]) assert.match(id, /^[a-f0-9]{20}$/, 'Use the reviewed asset path.');
 const assets = [
-  ['/rota/planner.js', raw],
-  ['/_releases/' + assetId + '/rota/planner.js', immutable],
+  ['/admin/wholesale-insights.js', '6c3e8ac128cec666daed4e89f838250a7355d4703f4194518449a3ea5f6d9b03'],
+  [`/_releases/${graph}/admin/wholesale-insights.js`, 'f40f022cd3baecf0b005d5f6d32837aa7afdc6989d3b4a088a9c3399d508845f'],
+  ['/admin/wholesale-insights.css', '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7'],
+  [`/_releases/${cssId}/admin/wholesale-insights.css`, '44ac1ca48a6a214a4c65f69e2c38496f06a3d553ff21339f529c8a98ff6f51f7'],
 ];
+for (const [path, hash] of assets) assert.match(hash, /^[a-f0-9]{64}$/, path);
+const marker = `<meta name="sc-release" content="${revision}">`;
+const insights = '/api/admin/wholesale/insights';
 
 const get = (origin, path) => fetch(new URL(path, origin), {
   method: 'GET', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000),
@@ -27,21 +29,24 @@ async function checkSignin() {
   try {
     if (response.status === 503) return false;
     assert.equal(response.status, 200, staff + path);
-    assert.match(response.headers.get('content-type') ?? '', /text\/html/, staff + path);
-    assert.match(response.headers.get('cache-control') ?? '', /no-store/, staff + path);
-    assert.equal(response.headers.get('set-cookie'), null, staff + path);
-    return (await response.text()).includes(marker);
+    assert.match(response.headers.get('content-type') ?? '', /text\/html/, path);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store/, path);
+    assert.equal(response.headers.get('set-cookie'), null, path);
+    const html = await response.text();
+    if (!html.includes(marker)) return false;
+    assert.ok(html.includes(`"/_releases/${graph}/signin.js"`), 'Staff sign-in should load the reviewed asset graph.');
+    return true;
   } finally {
     if (!response.bodyUsed) await response.body?.cancel();
   }
 }
 
 async function checkAsset([path, expected]) {
-  const response = await get(rota, path);
+  const response = await get(admin, path);
   try {
     if (response.status === 404 || response.status === 503) return false;
     assert.equal(response.status, 200, path);
-    assert.match(response.headers.get('content-type') ?? '', /javascript/, path);
+    assert.match(response.headers.get('content-type') ?? '', path.endsWith('.css') ? /text\/css/ : /javascript/, path);
     assert.match(response.headers.get('cache-control') ?? '', path.startsWith('/_releases/') ? /immutable/ : /must-revalidate/, path);
     return createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex') === expected;
   } finally {
@@ -50,7 +55,7 @@ async function checkAsset([path, expected]) {
 }
 
 async function checkBoundary(path, status, location = null) {
-  const response = await get(rota, path);
+  const response = await get(admin, path);
   try {
     assert.equal(response.status, status, path);
     assert.match(response.headers.get('cache-control') ?? '', /no-store/, path);
@@ -73,11 +78,10 @@ for (let attempt = 0; attempt < 6; attempt++) {
   }
   if (attempt < 5) await pause(5000);
 }
-assert.ok(verified, 'The Staff sign-in revision and reviewed raw and immutable Rota planner did not propagate within the release check window.');
+assert.ok(verified, 'The Staff sign-in revision and reviewed Admin Insights assets did not propagate within the release check window.');
 await Promise.all([
-  checkBoundary('/', 302, '/signin'),
-  checkBoundary('/rota/', 302, '/'),
-  checkBoundary('/signin', 302, staff + '/signin?next=' + encodeURIComponent(rota + '/')),
-  ...['week', 'shifts', 'suggest'].map(route => checkBoundary('/api/rota/' + route, 401)),
+  checkBoundary('/admin', 302, '/signin?next=%2Fadmin'),
+  ...['', '?customer=release-check', '/history', '/history/rows', '/settings']
+    .map(suffix => checkBoundary(insights + suffix, 401)),
 ]);
-console.log('Verified the Staff sign-in revision, raw and immutable Rota planner and signed-out Rota routes for ' + revision);
+console.log('Verified the Staff sign-in revision, raw and immutable Admin Insights assets, and signed-out Insights routes for ' + revision);
