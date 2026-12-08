@@ -1,12 +1,10 @@
 ## Summary
 
-- Preserve edits made to the new segment form while an earlier save is pending. Reconcile the saved list without losing keyboard focus and let staff retry a failed refresh in place.
-- Retrying a save whose result was interrupted reuses the original request, so it produces one saved segment and one audit record. A stale retry cannot recreate a deleted segment.
-- Keep keyboard focus on the open shift offer action when Rota finishes loading candidate suggestions. Hold the suggestions until a pointer press ends so a click on the offer completes and releasing outside still cancels it.
-- Make the QuickBooks v82 upgrade fixture reflect the canonical schema so it exercises the real migration without losing existing CRM and wholesale records.
+- Reload Wholesale My orders on reopening so buyers see current order statuses after closing the sheet.
+- Keep a newly signed-in buyer in Wholesale when a cancelled invoice-visibility request returns after the new session has started.
 
 ## Verification
 
-- Build the Worker assets, verify the signed-in Admin and Rota pages register the reviewed CRM and planner assets in an isolated fixture, and check signed-out page and API boundaries.
-- Exercise segment creation and Customers navigation with synthetic test data. Run the CRM API, campaign, Rota shift action, and QuickBooks and CRM migration tests, TypeScript, and the Wrangler deployment dry run.
-- Wait for the protected Tests workflow before squash merge. After Cloudflare deploys the merged tree, use GET requests to verify the staff sign-in release marker, the raw and immutable Admin CRM and Rota asset digests, and the signed-out page and API boundaries.
+- Build the Worker assets and verify the signed-in Wholesale page serves the reviewed buyer and shared session scripts in a local Worker fixture.
+- Exercise reopening My orders, in-sheet invoices, multi-page history, and session protection in Chromium with synthetic accounts. Check TypeScript and Wrangler's deployment dry run.
+- Run the protected Tests workflow before squash merge. After Cloudflare deploys the merged tree, verify the public Wholesale sign-in release marker, both scripts at their raw and immutable URLs, and the signed-out order boundaries.

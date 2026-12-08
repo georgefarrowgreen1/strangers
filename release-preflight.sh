@@ -12,8 +12,7 @@ npm run build
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA"
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/crm.test.mjs test/crm-campaigns.test.mjs test/migration.test.mjs test/quickbooks-migration.test.mjs
-node --test --test-concurrency=1 test/customers-navigation.e2e.test.mjs
-rota_cases='New shift at (390|1440)px|a late shift create at (390|1440)px|the Rota Day clash shortcut|A pointer press on the open-shift offer survives incoming suggestions'
-node --test --test-concurrency=1 --test-name-pattern="$rota_cases" test/rota.e2e.test.mjs
+node --test --test-concurrency=1 \
+  test/wholesale-customer-ui.e2e.test.mjs test/wholesale-invoice-pagination.e2e.test.mjs \
+  test/wholesale-session-security.e2e.test.mjs test/session-backoff.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run
