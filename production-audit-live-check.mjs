@@ -7,12 +7,13 @@ import { pathToFileURL } from 'node:url';
 
 const trade = 'https://strangerscoffee.trade';
 const admin = 'https://admin.staffstrangerscoffee.com';
-const graph = '661b2750822f3b7a1bcc';
+const graph = 'ec8ce33109e1d4c34823';
 const previousGraph = '2d96824f09344b337d83';
 const entry = '/wholesale/wholesale.js';
 const core = '/shared/core.js';
 const coreFingerprint = '2d0161dd967106d78217';
 const immutable = (path, fingerprint) => `/_releases/${fingerprint}${path}`;
+const editorScript = '/admin/consumer-editor.js';
 const editorCss = '/admin/consumer-editor.css';
 const editorCssFingerprint = 'c7fb333c2c3bc5c5881e';
 const correctionReview = '/api/admin/wholesale/quickbooks/exports/1/correct-number';
@@ -22,11 +23,12 @@ const reviewedAssets = [
   { path: '/admin/quickbooks.js', origin: admin, fingerprint: graph, rawDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809', immutableDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809' },
   { path: '/admin/wholesale-invoices.js', origin: admin, fingerprint: graph, rawDigest: '8204179ac1688a896e58992173051cf6e8498d40bc86c7317570b4323636dd70', immutableDigest: '8204179ac1688a896e58992173051cf6e8498d40bc86c7317570b4323636dd70' },
   { path: '/admin/wholesale.js', origin: admin, fingerprint: graph, rawDigest: '177c8c9722aa24de6e848e7c1d234740f04fac577653206b70066410d3846df1', immutableDigest: '177c8c9722aa24de6e848e7c1d234740f04fac577653206b70066410d3846df1' },
+  { path: editorScript, origin: admin, fingerprint: graph, rawDigest: '30965d272a50b5faef1e8ff466caad1ee29e1ce42f7dbaf922e9629975559b5a', immutableDigest: '30965d272a50b5faef1e8ff466caad1ee29e1ce42f7dbaf922e9629975559b5a' },
   { path: editorCss, origin: admin, fingerprint: editorCssFingerprint, rawDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca', immutableDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca' },
 ];
 const retainedAssets = [
   { path: immutable(entry, previousGraph), digest: 'fa7587eed439306ec927d624f797140a1bd17ad7a4523d5c465a2f2aaa86ebf1' },
-  { path: immutable('/admin/consumer-editor.js', previousGraph), origin: admin, digest: '658a191248a867413ab080e50af26b726733391e42da04e6390b463a21b5b1db' },
+  { path: immutable(editorScript, previousGraph), origin: admin, digest: '658a191248a867413ab080e50af26b726733391e42da04e6390b463a21b5b1db' },
 ];
 const assets = [
   ...reviewedAssets.flatMap(({ path, origin, fingerprint, rawDigest, immutableDigest }) => [
