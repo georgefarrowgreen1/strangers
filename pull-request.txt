@@ -1,10 +1,10 @@
 ## Summary
 
-- Keep each café’s unsaved hours in Admin Settings while you save or reload a different café.
-- Keep edits made during a reload, show the saved schedule in the customer preview, and check the draft’s version when saving.
+- Keep reviewed contact and fulfilment details after reopening checkout and retrying an interrupted test order that requires a new review.
+- Verify the account again before restoring signed-in details and preserve a different shopper’s new draft while the catalogue refreshes.
 
 ## Verification
 
-- Build the Worker and retail preview assets, verify the packaged Collection script and stylesheet, check TypeScript, test Admin asset access and role boundaries, and run Wrangler’s deployment dry run.
-- Exercise Café collection in the signed-in Admin Settings browser fixture and check pickup date selection and recovery in retail checkout.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks Staff sign-in and retail checkout revisions, the raw and immutable Admin Collection assets, the private Admin routes, and public pickup availability with read-only requests.
+- Build the Worker and retail preview assets, verify the packaged checkout module graph, check TypeScript, run the branded retail package and Worker route tests, and run Wrangler’s deployment dry run.
+- Exercise checkout recovery and order retry in local browser fixtures.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the checkout release marker and module graph, compares the raw and immutable recovery assets with the reviewed build, and checks the signed-out account and order routes with read-only requests.

@@ -13,8 +13,7 @@ npm run build:retail-preview
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/admin-assets.test.mjs test/security-boundary.test.mjs
-node --test --test-concurrency=1 test/admin-settings.e2e.test.mjs
-node --test --test-name-pattern='mobile checkout keeps the collection date|stalled collection hours offer a retry' \
+  test/branded-retail-package.test.mjs test/branded-retail.test.mjs
+node --test --test-name-pattern='checkout recovers shopper details after a saved order retry is rejected|a rejected saved order leaves the new|checkout re-reviews basket and stock changes|a placement response from the former account|an older saved attempt|a renewed session for the same checkout account' \
   test/consumer-storefront.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

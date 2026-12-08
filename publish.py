@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-cafe-collection-dec8"
-BUNDLE_REF = "refs/heads/codex/admin-cafe-collection-dec8"
-EXPECTED = "4a8a6a5b6d2b21387ac5c70744529cac8b645686"
-BASE = "6dd5959c989c2010a32cd78e60166b6245cb8366"
-EXPECTED_TREE = "4e1cf12c1934a6c6ca0cfa9979d582f3c2218bb9"
-TITLE = "Keep café collection drafts when Admin reloads saved hours"
+BRANCH = "release/consumer-checkout-recovery-dec8"
+BUNDLE_REF = "refs/heads/codex/consumer-checkout-recovery-dec8"
+EXPECTED = "b1587dae3706a90c1b777b9a2adb06d510b30451"
+BASE = "4dbc247d1abdfcca1df229589dd0f30f28438ac6"
+EXPECTED_TREE = "634efae07ce45939d9b0db3c9bf807210dc7e97e"
+TITLE = "Keep checkout details when a test order needs review again"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Admin Café collection release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Consumer Preview checkout recovery release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,9 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Admin Café collection release on production", "Checking the Staff sign-in and retail checkout revisions, the reviewed Admin Collection assets, and the signed-out and public pickup routes.", url=url)
+    progress.update("Checking checkout recovery on Consumer Preview", "Checking the checkout revision, the reviewed checkout module graph and assets, and the public checkout and signed-out account boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in and retail checkout showed the merged release marker. The raw and immutable Admin Collection assets matched the reviewed digests, private Admin routes kept their sign-in boundary, and retail pickup availability responded successfully.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Consumer Preview checkout showed the merged release marker and loaded the reviewed checkout module graph. The raw and immutable recovery assets matched the reviewed digests, the account endpoint required sign-in, and the order endpoint rejected read requests.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -202,9 +202,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Admin Café collection release",
-                    "Building and verifying Worker and retail preview assets, checking TypeScript, testing the Admin asset and role boundaries, running the Admin Settings and retail pickup browser fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "admin-cafe-collection-source.tar"
+    progress.update("Testing the Consumer Preview checkout recovery release",
+                    "Building and verifying Worker and retail preview assets, checking TypeScript, running the branded retail package and Worker route tests and the checkout recovery browser fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "consumer-checkout-recovery-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -217,8 +217,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Admin Café collection preflight passed",
-                    "Worker and retail preview assets, TypeScript, Admin asset and role boundaries, Admin Settings and retail pickup browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Consumer Preview checkout recovery preflight passed",
+                    "Worker and retail preview assets, TypeScript, branded retail package and Worker route checks, checkout recovery browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
