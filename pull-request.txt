@@ -1,10 +1,11 @@
 ## Summary
 
-- Let the shared browser fixture deliver the delayed product SEO canvas response in the phone editor test.
-- Exercise product template inheritance and verify focus while the preview loads.
+- Scope Wholesale invoice links and CRM branch information to the owning business.
+- Check the initiating Staff or Admin session and current permission when saving protected order and export changes. Preserve follow-up work after a successful save.
+- Tie QuickBooks webhook and accounting updates to the current connection, suppress duplicate work, and remove private provider details from diagnostics.
 
 ## Verification
 
-- Consumer Editor SEO and browser fixture lifecycle tests.
+- Local invoice, CRM billing, order permission, and QuickBooks webhook and export fixtures.
 - Local Worker routes, smoke regressions, TypeScript, the asset build and Wrangler deployment dry run.
 - Public release marker and current and retained asset checks after deployment.

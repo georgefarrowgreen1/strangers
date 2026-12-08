@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-editor-seo-fixture-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-seo-fixture-cleanup"
-EXPECTED = "cbd2c73d57165b3fa3c96021ba5d0742a56e41fe"
-BASE = "ba081c1875e8f5c6f29b364d602d9cda6a075b3b"
-EXPECTED_TREE = "6c184e5e72cc1148b200b5ffcb3f471d35389bcf"
-TITLE = "Keep the SEO preview delay inside the browser fixture"
+BRANCH = "release/verify-invoice-sessions-quickbooks-dec8"
+BUNDLE_REF = "refs/heads/audit/dec8-manual-security"
+EXPECTED = "896e31e8e72c83cbec9743633e4188483e3dc98a"
+BASE = "b0a6e994433e3decc127ebbe1d8e8a81ffd659d8"
+EXPECTED_TREE = "359251c257276de56351ffb6acdb8b9cf3f3d08d"
+TITLE = "Enforce invoice ownership and recheck pending permissions"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -56,7 +56,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Verify the SEO fixture release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the security release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -230,9 +230,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the SEO fixture release",
-                    "Running the SEO and browser fixture lifecycle tests, building the Worker, and checking public routes, smoke regressions, packaged assets, TypeScript and the Wrangler dry run.")
-    archive = work / "seo-fixture-source.tar"
+    progress.update("Testing the security release",
+                    "Running local invoice, CRM, staff session and QuickBooks fixtures, building the Worker, and checking public routes, smoke regressions, packaged assets, TypeScript and the Wrangler dry run.")
+    archive = work / "security-release-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -248,8 +248,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("SEO fixture release preflight passed",
-                    "The SEO and fixture lifecycle tests, Worker assets, public routes, TypeScript, smoke regressions, and Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("Security release preflight passed",
+                    "The local invoice, CRM, staff session and QuickBooks fixtures, Worker assets, public routes, TypeScript, smoke regressions, and Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
