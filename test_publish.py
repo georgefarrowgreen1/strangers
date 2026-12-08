@@ -74,12 +74,12 @@ class AuthenticationTests(unittest.TestCase):
 
     def test_destination_branch_cannot_be_overwritten(self):
         branch = f"refs/heads/{publish.BRANCH}"
-        for head in [publish.PREVIOUS, publish.EXPECTED]:
-            self.assertEqual(publish.verify_destination(f"{head} {branch}"), head)
+        self.assertEqual(publish.verify_destination(f"{publish.EXPECTED} {branch}"), publish.EXPECTED)
         with self.assertRaisesRegex(RuntimeError, "was not found"):
             publish.verify_destination("")
-        with self.assertRaisesRegex(RuntimeError, "other work"):
-            publish.verify_destination(f"{publish.BASE} {branch}")
+        for head in [publish.BASE, publish.PREVIOUS]:
+            with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release head"):
+                publish.verify_destination(f"{head} {branch}")
         with self.assertRaisesRegex(RuntimeError, "response was unexpected"):
             publish.verify_destination(f"{publish.EXPECTED} refs/heads/main")
 
@@ -122,73 +122,107 @@ class PayloadTests(unittest.TestCase):
                     publish.verify_release_pr(pr | change, {publish.PREVIOUS})
 
     def test_tests_run_must_belong_to_the_reviewed_source_and_workflow(self):
-        reviewed = {"id": 1, "name": "Tests", "event": "pull_request", "path": ".github/workflows/test.yml",
-                    "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH,
+        reviewed = {"id": publish.REVIEWED_TEST_RUN, "name": "Tests", "event": "pull_request",
+                    "path": ".github/workflows/test.yml", "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH,
                     "head_repository": {"full_name": publish.TARGET}, "pull_requests": [{"number": publish.RELEASE_PR}]}
-        latest = reviewed | {"id": 2}
-        runs = [reviewed, latest, reviewed | {"id": 3, "head_sha": publish.BASE},
-                reviewed | {"id": 4, "path": "other.yml"}, reviewed | {"id": 5, "event": "push"},
-                reviewed | {"id": 6, "head_branch": "other"}, reviewed | {"id": 7, "head_repository": None},
-                reviewed | {"id": 8, "head_repository": {"full_name": "other/StrangersRepo"}},
-                reviewed | {"id": 9, "pull_requests": [{"number": publish.RELEASE_PR + 1}]},
-                reviewed | {"id": 10, "pull_requests": []}]
-        with patch.object(publish, "command", return_value=json.dumps({"workflow_runs": runs})):
-            self.assertEqual(publish.release_tests({}), [latest, reviewed])
+        with patch.object(publish, "command", return_value=json.dumps(reviewed)) as call:
+            self.assertEqual(publish.release_tests({}), reviewed)
+        self.assertEqual(call.call_args.args[0], [
+            "gh", "api", f"repos/{publish.TARGET}/actions/runs/{publish.REVIEWED_TEST_RUN}",
+        ])
+        for change in [
+            {"id": publish.REVIEWED_TEST_RUN + 1}, {"head_sha": publish.PREVIOUS}, {"path": "other.yml"},
+            {"event": "push"}, {"head_branch": "other"}, {"head_repository": None},
+            {"head_repository": {"full_name": "other/StrangersRepo"}},
+            {"pull_requests": [{"number": publish.RELEASE_PR + 1}]}, {"pull_requests": []},
+        ]:
+            with (self.subTest(change=change),
+                  patch.object(publish, "command", return_value=json.dumps(reviewed | change))):
+                with self.assertRaisesRegex(RuntimeError, "Tests run did not match"):
+                    publish.release_tests({})
 
-    def test_update_pushes_only_existing_release_branch_and_stops_if_required_tests_fail(self):
-        previous = "a" * 40
-        for initial_head in [previous, publish.EXPECTED]:
-            with self.subTest(initial_head=initial_head), patch.object(publish, "PREVIOUS", previous):
-                self.check_update(initial_head)
+    def test_resume_without_pushing_or_dispatching_and_verify_merge_once(self):
+        self.check_resume(conclusion="success")
 
-    def test_pr_head_mismatch_after_preflight_stops_before_push(self):
-        previous = "a" * 40
-        with patch.object(publish, "PREVIOUS", previous):
-            self.check_update(previous, drift=True)
+    def test_pr_head_mismatch_after_preflight_stops_before_metadata_update(self):
+        self.check_resume(drift=True)
 
-    def check_update(self, initial_head, *, drift=False):
-        remote_head = initial_head
+    def test_metadata_failure_still_checks_the_existing_tests_run(self):
+        self.check_resume(metadata_failure=True)
+
+    def test_preflight_race_verifies_the_existing_merge_without_merging_again(self):
+        self.check_resume(merged_during_preflight=True)
+
+    def check_resume(self, *, conclusion="failure", drift=False, metadata_failure=False, merged_during_preflight=False):
+        revision = "b" * 40
         branch = f"refs/heads/{publish.BRANCH}"
         pr = {"url": publish.RELEASE_URL, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
-              "headRefOid": remote_head, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
-        responses = {
-            ("gh", "pr", "view"): json.dumps(pr | {
-                "headRefOid": publish.EXPECTED, "title": publish.RELEASE_TITLE, "body": "Revised body",
-            }),
-            ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
-            ("git", "rev-parse", publish.EXPECTED + "^{tree}"): publish.EXPECTED_TREE,
-        }
+              "headRefOid": publish.EXPECTED, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None,
+              "title": publish.ORIGINAL_TITLE, "body": ""}
+        merged = False
+        remote_head = publish.EXPECTED
 
         def remote_command(args, **_kwargs):
-            nonlocal remote_head
+            nonlocal remote_head, merged
             if args[:3] == ["gh", "pr", "list"]:
-                return json.dumps([pr | {"headRefOid": remote_head}]) if "open" in args else "[]"
-            if drift and args[:2] == ["docker", "run"]:
-                remote_head = publish.EXPECTED
-                return ""
+                if "merged" in args:
+                    return json.dumps([pr | {"mergeCommit": {"oid": revision}}]) if merged else "[]"
+                return "[]" if merged else json.dumps([pr | {"headRefOid": remote_head}])
+            if args[:3] == ["gh", "pr", "view"]:
+                state = {"state": "MERGED", "mergeCommit": {"oid": revision}} if merged else {}
+                return json.dumps(pr | state)
+            if args[:3] == ["gh", "pr", "merge"]:
+                merged = True
+            if args[:4] == ["gh", "api", "--method", "PATCH"] and metadata_failure:
+                raise RuntimeError("unavailable")
+            if args[:2] == ["docker", "run"]:
+                if drift:
+                    remote_head = publish.PREVIOUS
+                if merged_during_preflight:
+                    merged = True
             if args[:3] == ["git", "ls-remote", "--heads"]:
-                branch_head = initial_head if drift else remote_head
-                return f"{branch_head} {branch}"
-            if args[0] == "git" and "push" in args:
-                remote_head = publish.EXPECTED
-            return responses.get(tuple(args[:3]), "")
+                return "" if merged else f"{publish.EXPECTED} {branch}"
+            if args[:3] == ["git", "rev-parse", publish.BRANCH]:
+                return publish.EXPECTED
+            if args[:3] == ["git", "rev-parse", publish.EXPECTED + "^{tree}"]:
+                return publish.EXPECTED_TREE
+            return ""
 
+        progress, work, env = Progress(), Path("/temporary/release"), {}
         with (patch.object(publish, "command", side_effect=remote_command) as command,
               patch.object(publish, "verify_base"),
-              patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "failure"}])):
-            error = "did not match the reviewed release" if drift else "Tests concluded failure"
-            with self.assertRaisesRegex(RuntimeError, error):
-                publish.publish({}, Progress(), Path("/temporary/release"))
+              patch.object(publish, "verify_live_release") as live,
+              patch.object(publish, "release_tests", return_value={"status": "completed", "conclusion": conclusion}) as tests,
+              patch("builtins.print") as output, patch.object(publish.time, "sleep")):
+            if conclusion == "success" or merged_during_preflight:
+                publish.publish(env, progress, work)
+                live.assert_called_once_with(revision, publish.RELEASE_URL, progress, work, env)
+            else:
+                error = "did not match the reviewed release" if drift else "Tests concluded failure"
+                with self.assertRaisesRegex(RuntimeError, error):
+                    publish.publish(env, progress, work)
+                live.assert_not_called()
+            if drift or merged_during_preflight:
+                tests.assert_not_called()
+            else:
+                tests.assert_called_once_with(env)
+            if metadata_failure:
+                self.assertTrue(any("::warning::Could not update PR metadata" in str(call) for call in output.call_args_list))
         commands = [call.args[0] for call in command.call_args_list]
-        self.assertFalse(any(args[:3] in (["gh", "pr", "create"], ["gh", "pr", "merge"]) for args in commands))
+        self.assertFalse(any(args[:3] in (["gh", "pr", "create"], ["gh", "workflow", "run"],
+                                         ["gh", "run", "rerun"]) for args in commands))
+        self.assertFalse(any(args[0] == "git" and "push" in args for args in commands))
         self.assertIn(["git", "merge-base", "--is-ancestor", publish.PREVIOUS, publish.EXPECTED], commands)
-        pushes = [args for args in commands if args[0] == "git" and "push" in args]
-        if initial_head == publish.PREVIOUS and not drift:
-            self.assertEqual(len(pushes), 1)
-            self.assertEqual(pushes[0][-1], f"{branch}:{branch}")
-            self.assertFalse(any(arg.startswith("--force") for arg in pushes[0]))
+        merges = [args for args in commands if args[:3] == ["gh", "pr", "merge"]]
+        if conclusion == "success":
+            self.assertEqual(merges, [
+                ["gh", "pr", "merge", publish.RELEASE_URL, "--repo", publish.TARGET, "--squash",
+                 "--delete-branch", "--match-head-commit", publish.EXPECTED],
+            ])
         else:
-            self.assertEqual(pushes, [])
+            self.assertEqual(merges, [])
+        metadata_edits = [args for args in commands if args[:4] == ["gh", "api", "--method", "PATCH"]]
+        self.assertEqual(len(metadata_edits), 0 if drift or merged_during_preflight else 1)
 
 
 class MetadataTests(unittest.TestCase):
@@ -200,15 +234,15 @@ class MetadataTests(unittest.TestCase):
         }
 
     def test_updates_only_metadata_that_still_matches_original(self):
-        destination = ["gh", "pr", "edit", publish.RELEASE_URL, "--repo", publish.TARGET]
-        title = ["--title", publish.RELEASE_TITLE]
-        body = ["--body-file", str(publish.ROOT / "pull-request.txt")]
+        destination = ["gh", "api", "--method", "PATCH", f"repos/{publish.TARGET}/pulls/{publish.RELEASE_PR}", "--input", "-"]
+        title = {"title": publish.RELEASE_TITLE}
+        body = {"body": (publish.ROOT / "pull-request.txt").read_bytes().decode("utf-8")}
         cases = [
-            ({}, title + body),
+            ({}, title | body),
             ({"body": "Original body\n\nHuman edits"}, title),
             ({"title": "Human title"}, body),
-            ({"title": "Human title", "body": "Human body"}, []),
-            ({"title": publish.RELEASE_TITLE, "body": "Revised body"}, []),
+            ({"title": "Human title", "body": "Human body"}, {}),
+            ({"title": publish.RELEASE_TITLE, "body": "Revised body"}, {}),
         ]
         digest = hashlib.sha256(b"Original body\n").hexdigest()
         for changes, expected in cases:
@@ -218,7 +252,16 @@ class MetadataTests(unittest.TestCase):
                 publish.update_release_metadata({})
                 commands = [call.args[0] for call in command.call_args_list]
                 self.assertEqual(commands[0][:4], ["gh", "pr", "view", publish.RELEASE_URL])
-                self.assertEqual(commands[1:], [destination + expected] if expected else [])
+                self.assertEqual(commands[1:], [destination] if expected else [])
+                if expected:
+                    self.assertEqual(json.loads(command.call_args.kwargs["input_text"]), expected)
+
+    def test_metadata_read_failure_warns_without_attempting_a_patch(self):
+        with (patch.object(publish, "command", side_effect=RuntimeError("unavailable")) as command,
+              patch("builtins.print") as output):
+            publish.update_release_metadata({})
+        self.assertEqual(command.call_count, 1)
+        self.assertIn("::warning::Could not read PR metadata", output.call_args.args[0])
 
     def test_metadata_requires_the_revised_protected_pr(self):
         for changes in [
