@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -158,6 +159,16 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(len(base_archive), 1)
         self.assertEqual(base_archive[0][-3], publish.BASE)
         self.assertTrue(any("target=/tmp/base-assets.tar,readonly" in arg for arg in preflight))
+
+    def test_preflight_runs_stateful_quickbooks_suites_without_name_filters(self):
+        script = (publish.ROOT / "release-preflight.sh").read_text().replace("\\\n", " ")
+        commands = [shlex.split(line) for line in script.splitlines() if line.startswith("node ")]
+        for spec in ("test/quickbooks-export-api.test.mjs", "test/auto-invoicing.test.mjs"):
+            with self.subTest(spec=spec):
+                invocations = [args for args in commands if spec in args]
+                self.assertEqual(len(invocations), 1)
+                self.assertIn("--test", invocations[0])
+                self.assertFalse(any(arg.startswith("--test-name-pattern") for arg in invocations[0]))
 
     def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
         for parent_line in (f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):

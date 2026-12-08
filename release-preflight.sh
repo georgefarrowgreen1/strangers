@@ -19,8 +19,9 @@ npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/quickbooks-migration.test.mjs test/quickbooks-number-conflict.test.mjs test/wholesale-invoice-pdf.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  --test-name-pattern='exact VAT pence|different customer|unsent Live conflict|request ID|original reference|financially immutable|verified foreign invoice|Runtime backups' \
-  test/quickbooks-export-api.test.mjs test/auto-invoicing.test.mjs test/quickbooks-history-routing.test.mjs
+  test/quickbooks-export-api.test.mjs test/auto-invoicing.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  --test-name-pattern='verified foreign invoice' test/quickbooks-history-routing.test.mjs
 node --test --test-concurrency=1 --test-name-pattern='number conflict|number correction|next available' \
   test/quickbooks.e2e.test.mjs test/auto-invoicing.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run
