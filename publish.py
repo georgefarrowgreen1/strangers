@@ -14,16 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/consumer-checkout-recovery-dec8"
-BUNDLE_REF = "refs/heads/codex/consumer-checkout-recovery-dec8"
-EXPECTED = "b1587dae3706a90c1b777b9a2adb06d510b30451"
-BASE = "4dbc247d1abdfcca1df229589dd0f30f28438ac6"
-EXPECTED_TREE = "634efae07ce45939d9b0db3c9bf807210dc7e97e"
-RELEASE_PR = 393
-RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-REVIEWED_TEST_RUN = 47997233450
-REVIEWED_FAILED_JOB = 147243464979
-REVIEWED_FAILED_SHARD = "shard 3 of 4"
+BRANCH = "release/staff-offline-queue-dec8"
+BUNDLE_REF = "refs/heads/codex/staff-offline-queue-dec8"
+EXPECTED = "bb07d546221b490c634d931199ed289bf7119bea"
+BASE = "6907942bd2071b11191c9dd8d8ac96a46cf2fc8a"
+EXPECTED_TREE = "20e200185531e06677b137776f4bcb3b9832a2f9"
+TITLE = "Resume Staff Kitchen Diary edits after reopening"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -46,7 +42,7 @@ def command(args, *, env, cwd=None):
 
 def verify_destination(existing):
     if not existing:
-        raise RuntimeError("The existing release branch was not found.")
+        return
     parts = existing.split()
     if len(parts) != 2 or parts[1] != f"refs/heads/{BRANCH}":
         raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
@@ -59,12 +55,12 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Consumer Preview checkout recovery release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Staff offline queue release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
     url = pr["url"]
-    if (url != RELEASE_URL
+    if (not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url)
             or pr["state"] != "OPEN" or pr["baseRefName"] != "main"
             or pr["isCrossRepository"] or pr["headRefName"] != BRANCH or pr["headRefOid"] != EXPECTED or pr["isDraft"]):
         raise RuntimeError("The pull request did not match the reviewed release.")
@@ -78,9 +74,7 @@ def existing_release_pr(*, env):
     ))
     if len(prs) > 1:
         raise RuntimeError("Multiple pull requests match the release branch.")
-    if not prs:
-        raise RuntimeError("The existing release pull request was not found.")
-    return verify_release_pr(prs[0])
+    return verify_release_pr(prs[0]) if prs else None
 
 
 class Progress:
@@ -178,36 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking checkout recovery on Consumer Preview", "Checking the checkout revision, the reviewed checkout module graph and assets, and the public checkout and signed-out account boundaries.", url=url)
+    progress.update("Checking the Staff offline queue release on production", "Checking the Staff sign-in revision, the reviewed Staff queue assets, and signed-out boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Consumer Preview checkout showed the merged release marker and loaded the reviewed checkout module graph. The raw and immutable recovery assets matched the reviewed digests, the account endpoint required sign-in, and the order endpoint rejected read requests.", conclusion="success", url=url)
-
-
-def read_reviewed_tests(env):
-    run = json.loads(command(
-        ["gh", "api", f"repos/{TARGET}/actions/runs/{REVIEWED_TEST_RUN}"], env=env,
-    ))
-    if (run["id"] != REVIEWED_TEST_RUN or run["name"] != "Tests" or run["event"] != "pull_request"
-            or run["path"] != ".github/workflows/test.yml" or run["head_sha"] != EXPECTED or run["head_branch"] != BRANCH
-            or {pr["number"] for pr in run["pull_requests"]} != {RELEASE_PR}
-            or run["run_attempt"] not in {1, 2}):
-        raise RuntimeError(f"The Tests run did not match the reviewed PR #{RELEASE_PR} commit and attempts.")
-    return run
-
-
-def verify_reviewed_failed_shard(env):
-    jobs = json.loads(command(
-        ["gh", "api", f"repos/{TARGET}/actions/runs/{REVIEWED_TEST_RUN}/attempts/1/jobs"], env=env,
-    ))["jobs"]
-    expected = {"test": "failure", **{f"shard {number} of 4": "success" for number in range(1, 5)}}
-    expected[REVIEWED_FAILED_SHARD] = "failure"
-    if (len(jobs) != len(expected) or {job["name"]: job["conclusion"] for job in jobs} != expected
-            or any(job["head_sha"] != EXPECTED or job["status"] != "completed" for job in jobs)):
-        raise RuntimeError("The Tests attempt did not have only the reviewed failing shard and its dependent gate.")
-    failed = next(job for job in jobs if job["name"] == REVIEWED_FAILED_SHARD)
-    failures = [step["name"] for step in failed["steps"] if step["conclusion"] == "failure"]
-    if failed["id"] != REVIEWED_FAILED_JOB or failures != ["Site test in a browser"]:
-        raise RuntimeError("The failed shard did not match the reviewed browser job.")
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in showed the merged release marker. The raw and immutable Staff queue assets matched the reviewed digests, and the Staff pages and data APIs kept their sign-in boundaries.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -216,11 +183,11 @@ def publish(env, progress, work):
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
     ))
-    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == RELEASE_URL), None)
+    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
     if already:
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
-    url = existing_release_pr(env=env)
+    existing_release_pr(env=env)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -235,9 +202,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Consumer Preview checkout recovery release",
-                    "Building and verifying Worker and retail preview assets, checking TypeScript, running the branded retail package and Worker route tests and the checkout recovery browser fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "consumer-checkout-recovery-source.tar"
+    progress.update("Testing the Staff offline queue release",
+                    "Building the Worker and retail preview assets, verifying the signed-in Staff asset paths in a local Worker, checking TypeScript and Staff identity boundaries, running the Staff browser fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "staff-offline-queue-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -250,19 +217,34 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Consumer Preview checkout recovery preflight passed",
-                    "Worker and retail preview assets, TypeScript, branded retail package and Worker route checks, checkout recovery browser fixtures, and the Wrangler deployment dry run passed. The protected Tests workflow remains required before merge.")
+    progress.update("Staff offline queue preflight passed",
+                    "The Worker and retail preview assets, signed-in Staff asset paths, TypeScript, Staff identity and browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
     existing_release_pr(env=env)
-    progress.update(f"Resuming PR #{RELEASE_PR} at the reviewed head",
-                    f"[{url}]({url})\n\nWaiting for the pinned Tests run `{REVIEWED_TEST_RUN}`.", url=url)
+    command(
+        ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+         "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
+        env=env, cwd=source,
+    )
+    url = existing_release_pr(env=env)
+    if url is None:
+        url = command(
+            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
+        ).splitlines()[-1]
+    review = json.loads(command(
+        ["gh", "pr", "view", url, "--repo", TARGET,
+         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
+    ))
+    if verify_release_pr(review) != url:
+        raise RuntimeError("The pull request URL changed during publication.")
+    progress.update("PR published; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
     merge_busy_since = None
-    retried_at = None
 
     def read_pr():
         return json.loads(command(
@@ -284,33 +266,16 @@ def publish(env, progress, work):
         if finished(pr):
             return
         use_saved_merge_identity(pr, url, env)
-        run = read_reviewed_tests(env)
-        if run["status"] == "completed":
-            attempt = run["run_attempt"]
-            if attempt == 1 and run["conclusion"] == "failure":
-                if retried_at is None:
-                    verify_base(env=env, cwd=source)
-                    existing_release_pr(env=env)
-                    verify_reviewed_failed_shard(env)
-                    command(["gh", "run", "rerun", str(REVIEWED_TEST_RUN), "--repo", TARGET,
-                             "--job", str(REVIEWED_FAILED_JOB)], env=env)
-                    retried_at = time.monotonic()
-                    progress.update(
-                        "Retrying the reviewed Staff browser shard in Tests attempt 2",
-                        f"[{url}]({url})\n\nThe Staff multi-tab browser test timed out in shard 3. The other three shards passed. "
-                        f"Tests run `{REVIEWED_TEST_RUN}` is retrying shard 3 of 4 and its dependent test gate "
-                        "in attempt 2 on the reviewed commit.", url=url,
-                    )
-                if time.monotonic() - retried_at < 60:
-                    time.sleep(5)
-                    continue
-            if attempt != 2 or run["conclusion"] != "success":
-                raise RuntimeError(f"Tests run {REVIEWED_TEST_RUN} attempt {attempt} concluded {run['conclusion']}. The PR remains open for review at {url}")
+        runs = json.loads(command(
+            ["gh", "api", f"repos/{TARGET}/actions/runs?head_sha={EXPECTED}&event=pull_request&per_page=100"], env=env,
+        ))["workflow_runs"]
+        tests = sorted((r for r in runs if r["name"] == "Tests"), key=lambda r: r["id"], reverse=True)
+        if tests and tests[0]["status"] == "completed":
+            if tests[0]["conclusion"] != "success":
+                run = tests[0]
+                raise RuntimeError(f"Tests concluded {run['conclusion']}; the PR has been left for review: {url}")
             try:
                 verify_base(env=env, cwd=source)
-                if merge_busy_since is None:
-                    progress.update(f"Protected Tests attempt {attempt} passed",
-                                    f"[{url}]({url})\n\nTests run `{REVIEWED_TEST_RUN}` attempt {attempt} passed the required test gate. Requesting the protected squash merge.", url=url)
                 command(
                     ["gh", "pr", "merge", url, "--repo", TARGET, "--squash", "--delete-branch",
                      "--match-head-commit", EXPECTED], env=env,

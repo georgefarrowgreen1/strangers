@@ -10,7 +10,7 @@ class Progress:
     def __init__(self):
         self.messages = []
 
-    def update(self, title, summary, **_details):
+    def update(self, title, summary):
         self.messages.append((title, summary))
 
 
@@ -95,96 +95,22 @@ class PayloadTests(unittest.TestCase):
 
 
     def test_existing_release_pr_must_match_the_reviewed_branch_and_head(self):
-        pr = {"url": publish.RELEASE_URL, "state": "OPEN",
+        pr = {"url": f"https://github.com/{publish.TARGET}/pull/123", "state": "OPEN",
               "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
               "isDraft": False, "isCrossRepository": False}
         with patch.object(publish, "command", return_value=json.dumps([pr])):
             self.assertEqual(publish.existing_release_pr(env={}), pr["url"])
         with patch.object(publish, "command", return_value="[]"):
-            with self.assertRaisesRegex(RuntimeError, "existing release pull request was not found"):
-                publish.existing_release_pr(env={})
+            self.assertIsNone(publish.existing_release_pr(env={}))
         with patch.object(publish, "command", return_value=json.dumps([pr, pr])):
             with self.assertRaisesRegex(RuntimeError, "Multiple pull requests"):
                 publish.existing_release_pr(env={})
-        for change in ({"url": f"https://github.com/{publish.TARGET}/pull/392"}, {"state": "CLOSED"},
+        for change in ({"url": f"https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
                        {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
                 with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
                     publish.verify_release_pr(pr | change)
-
-
-class ReviewedResumeTests(unittest.TestCase):
-    def test_only_the_pinned_pull_request_tests_run_is_accepted(self):
-        run = {"id": publish.REVIEWED_TEST_RUN, "name": "Tests", "event": "pull_request",
-               "path": ".github/workflows/test.yml", "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH,
-               "pull_requests": [{"number": publish.RELEASE_PR}], "run_attempt": 1}
-        for attempt in (1, 2):
-            accepted = run | {"run_attempt": attempt}
-            with patch.object(publish, "command", return_value=json.dumps(accepted)):
-                self.assertEqual(publish.read_reviewed_tests({}), accepted)
-        for changed in ({"id": 1}, {"head_sha": publish.BASE}, {"head_branch": "other"}, {"pull_requests": [{"number": 392}]},
-                        {"event": "push"}, {"path": "wrong.yml"}, {"run_attempt": 3}):
-            with self.subTest(changed=changed):
-                with patch.object(publish, "command", return_value=json.dumps(run | changed)):
-                    with self.assertRaisesRegex(RuntimeError, "did not match"):
-                        publish.read_reviewed_tests({})
-
-    def test_retry_requires_only_the_pinned_browser_job_and_its_failed_gate(self):
-        jobs = [{"name": name, "head_sha": publish.EXPECTED, "status": "completed",
-                 "conclusion": "success"} for name in [
-                     *(f"shard {number} of 4" for number in range(1, 5)), "test",
-                 ]]
-        failed = next(job for job in jobs if job["name"] == publish.REVIEWED_FAILED_SHARD)
-        failed.update(id=publish.REVIEWED_FAILED_JOB, conclusion="failure",
-                      steps=[{"name": "Site test in a browser", "conclusion": "failure"}])
-        jobs[-1]["conclusion"] = "failure"
-        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})):
-            publish.verify_reviewed_failed_shard({})
-        changes = (
-            ("shard 1 of 4", {"conclusion": "failure"}),
-            (publish.REVIEWED_FAILED_SHARD, {"id": 1}),
-            (publish.REVIEWED_FAILED_SHARD, {"steps": [{"name": "Typecheck and API tests", "conclusion": "failure"}]}),
-            ("test", {"status": "in_progress"}),
-        )
-        for name, change in changes:
-            with self.subTest(change=change):
-                changed = [job | change if job["name"] == name else job for job in jobs]
-                with patch.object(publish, "command", return_value=json.dumps({"jobs": changed})):
-                    with self.assertRaisesRegex(RuntimeError, "reviewed"):
-                        publish.verify_reviewed_failed_shard({})
-
-    def test_resume_requires_the_existing_release_branch(self):
-        with self.assertRaisesRegex(RuntimeError, "existing release branch was not found"):
-            publish.verify_destination("")
-
-    def test_failed_second_attempt_leaves_the_pr_open_after_one_targeted_retry(self):
-        pr = {"state": "OPEN", "headRefOid": publish.EXPECTED, "autoMergeRequest": None}
-        command_responses = {
-            ("gh", "pr", "list"): "[]",
-            ("gh", "pr", "view"): json.dumps(pr),
-            ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
-            ("git", "rev-parse", publish.EXPECTED + "^{tree}"): publish.EXPECTED_TREE,
-            ("git", "ls-remote", "--heads"): f"{publish.EXPECTED}\trefs/heads/{publish.BRANCH}",
-        }
-        attempt_one = {"status": "completed", "run_attempt": 1, "conclusion": "failure"}
-        attempt_two = attempt_one | {"run_attempt": 2}
-        with (
-            patch.object(publish, "command", side_effect=lambda args, **kwargs: command_responses.get(tuple(args[:3]), "")) as command,
-            patch.object(publish, "existing_release_pr", return_value=publish.RELEASE_URL),
-            patch.object(publish, "verify_base"),
-            patch.object(publish, "verify_reviewed_failed_shard") as verify_shard,
-            patch.object(publish, "read_reviewed_tests", side_effect=[attempt_one, attempt_one, attempt_two]),
-            patch.object(publish.time, "sleep"),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "attempt 2 concluded failure"):
-                publish.publish({}, Progress(), Path("/temporary/release"))
-        verify_shard.assert_called_once_with({})
-        gh_mutations = [call.args[0] for call in command.call_args_list
-                        if call.args[0][0] == "gh"
-                        and call.args[0][:3] not in (["gh", "pr", "list"], ["gh", "pr", "view"])]
-        self.assertEqual(gh_mutations, [["gh", "run", "rerun", str(publish.REVIEWED_TEST_RUN),
-                                        "--repo", publish.TARGET, "--job", str(publish.REVIEWED_FAILED_JOB)]])
 
 
 class MergeIdentityTests(unittest.TestCase):

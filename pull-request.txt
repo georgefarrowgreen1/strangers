@@ -1,10 +1,10 @@
 ## Summary
 
-- Keep reviewed contact and fulfilment details after reopening checkout and retrying an interrupted test order that requires a new review.
-- Verify the account again before restoring signed-in details and preserve a different shopper’s new draft while the catalogue refreshes.
+- Resume saved Staff Kitchen Diary edits when a reopened tab reconnects, including when an earlier sync request is still finishing.
+- Show when edits are waiting to sync, keep a newly opened draft visible, and only confirm a save when this tab knows the outcome.
 
 ## Verification
 
-- Build the Worker and retail preview assets, verify the packaged checkout module graph, check TypeScript, run the branded retail package and Worker route tests, and run Wrangler’s deployment dry run.
-- Exercise checkout recovery and order retry in local browser fixtures.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the checkout release marker and module graph, compares the raw and immutable recovery assets with the reviewed build, and checks the signed-out account and order routes with read-only requests.
+- Build the Worker and retail preview assets, verify the signed-in Staff page loads the reviewed immutable scripts, and run typecheck and Wrangler’s deployment dry run.
+- Exercise the Staff write journal, current-session checks, and signed-out boundaries using local fixtures.
+- The protected Tests workflow runs all four shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks Staff sign-in, signed-out Staff routes, and both versions of the reviewed scripts with GET requests.

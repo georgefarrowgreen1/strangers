@@ -1,119 +1,185 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
+const staff = 'https://staffstrangerscoffee.com';
+const trade = 'https://strangerscoffee.trade';
 const retail = 'https://preview.staffstrangerscoffee.com';
-const graph = 'f636a777fdef69fd18cb';
-const prefix = '/consumer-preview/assets/';
-const checkoutPage = '/checkout/';
-const entry = prefix + 'app.js';
-const recovery = prefix + 'checkout-page.js';
-const stylesheet = prefix + 'checkout.css';
-const immutable = path => `/_releases/${graph}${path}`;
-const reviewedAssets = [
-  { path: entry, raw: '788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505', pinned: '788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505', type: /javascript/ },
-  { path: recovery, raw: 'c4735ea2009f3e839208586374b165f06c8b123e483909f3fbd63a8d4310c8b0', pinned: 'c4735ea2009f3e839208586374b165f06c8b123e483909f3fbd63a8d4310c8b0', type: /javascript/ },
-  { path: stylesheet, raw: '1eade89b1a9fc6698d795a0637f49feff889eaa6e299bd4d7436546b80f7be56', pinned: '1eade89b1a9fc6698d795a0637f49feff889eaa6e299bd4d7436546b80f7be56', type: /text\/css/ },
+const otherStaffApps = ['https://admin.staffstrangerscoffee.com', 'https://rota.staffstrangerscoffee.com'];
+const graph = 'aac4621a6cd65b6d60a2';
+const signinRelease = `/_releases/${graph}/signin.js`;
+const assets = [
+  { path: '/claude-shim.js', id: 'edd3855418698cf8751e', hash: 'fea5b9d1c020662e4cb5a22234b57b8494e7356f559c6f1c0688da6478603b91' },
+  { path: '/diary/shell.js', id: '34c7618d4c5c903a1dc2', hash: '4adeca553b514126a3723ebe527ff748320095685c794c221b88f09152bf55ef' },
 ];
-const assets = reviewedAssets.flatMap(({ path, raw, pinned, type }) => [
-  { path, digest: raw, type },
-  { path: immutable(path), digest: pinned, type },
-]);
+const staffDataRoutes = ['/api/db/query', '/api/db/get', '/api/changes', '/api/live'];
+
+const releasePath = ({ path, id }) => `/_releases/${id}${path}`;
+const scriptPaths = html => [...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"[^>]*>/g)].map(match => match[1]);
 
 function verifyPins(revision) {
   assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the application SHA.');
-  assert.match(graph, /^[a-f0-9]{20}$/, 'Use the reviewed checkout asset graph.');
-  for (const { path, digest } of assets) assert.match(digest, /^[a-f0-9]{64}$/, `Reviewed digest for ${path}`);
-}
-
-function verifyAsset(path, bytes, digest) {
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, `Asset digest for ${path}`);
-  if (path === entry || path === immutable(entry)) {
-    assert.match(bytes.toString(), /\bimport\(\s*['"]\.\/checkout-page\.js['"]\s*\)/, `Checkout module import in ${path}`);
+  assert.match(graph, /^[a-f0-9]{20}$/, 'Use the reviewed asset graph.');
+  for (const { path, id, hash } of assets) {
+    assert.match(id, /^[a-f0-9]{20}$/, `Use the reviewed asset path for ${path}`);
+    assert.match(hash, /^[a-f0-9]{64}$/, `Use the reviewed asset digest for ${path}`);
   }
 }
 
-function verifyCheckoutHtml(html, url, assetPath) {
-  assert.match(html, /<h1\b[^>]*>Checkout<\/h1>/, url);
-  assert.ok(html.includes(`src="${assetPath(entry)}"`), `Checkout entry script on ${url}`);
-  assert.ok(html.includes(`href="${assetPath(stylesheet)}"`), `Checkout stylesheet on ${url}`);
+function verifyBytes(path, bytes, hash) {
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, `Asset digest for ${path}`);
+}
+
+function verifyReleaseMarker(html, revision, page) {
+  assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), `Release marker on ${page}`);
+}
+
+function verifyQueueStatusMount(html) {
+  const status = html.match(/<div\b[^>]*\sid="connStatus"[^>]*>/)?.[0] ?? '';
+  const banner = html.match(/<div\b[^>]*\sid="conn"[^>]*>/)?.[0] ?? '';
+  assert.match(status, /\srole="status"/, 'Staff home has a live queue status');
+  assert.match(banner, /\saria-hidden="true"/, 'The visual queue banner avoids duplicate announcements');
 }
 
 async function verifyAssetPackage(assetRoot, revision) {
   verifyPins(revision);
   const manifest = JSON.parse(await readFile(join(assetRoot, '_releases/manifest.json'), 'utf8'));
-  assert.equal(manifest.source, revision, 'Built asset manifest revision');
-  assert.equal(manifest.current, graph, 'Built checkout module graph');
-  for (const { path } of reviewedAssets) {
-    assert.ok(manifest.files.includes(path), `Missing built asset ${path}`);
-    assert.equal(manifest.byContent[path] ?? manifest.current, graph, `Built graph for ${path}`);
+  assert.equal(manifest.source, revision, 'Source revision in the built asset manifest');
+  assert.equal(manifest.current, graph, 'Built asset graph');
+  assert.ok(manifest.files.includes('/signin.js'), 'Missing built sign-in script');
+  assert.equal(manifest.byContent['/signin.js'] ?? manifest.current, graph, 'Versioned path for /signin.js');
+  const html = await readFile(join(assetRoot, 'index.html'), 'utf8');
+  verifyQueueStatusMount(html);
+  const scripts = scriptPaths(html);
+  for (const asset of assets) {
+    assert.ok(manifest.files.includes(asset.path), `Missing built asset ${asset.path}`);
+    assert.equal(manifest.byContent[asset.path] ?? manifest.current, asset.id, `Versioned path for ${asset.path}`);
+    assert.ok(scripts.includes(asset.path), `Staff home loads ${asset.path}`);
+    for (const path of [asset.path, releasePath(asset)]) {
+      verifyBytes(path, await readFile(join(assetRoot, path.slice(1))), asset.hash);
+    }
   }
-  const html = await readFile(join(assetRoot, 'consumer-preview/checkout/index.html'), 'utf8');
-  verifyCheckoutHtml(html, checkoutPage, path => path);
-  await Promise.all(assets.map(async ({ path, digest }) => {
-    verifyAsset(path, await readFile(join(assetRoot, path.slice(1))), digest);
-  }));
-  console.log('Verified the reviewed checkout page and assets in the built package for ' + revision);
+  console.log('Verified the Staff queue assets in the built package for ' + revision);
+}
+
+function makeGet(request) {
+  return (origin, path, headers) => request(new URL(path, origin), {
+    method: 'GET', redirect: 'manual', cache: 'no-store', headers, signal: AbortSignal.timeout(15000),
+  });
+}
+
+async function checkPage(get, origin, path, headers) {
+  const page = origin + path;
+  const response = await get(origin, path, headers);
+  try {
+    assert.equal(response.status, 200, page);
+    assert.match(response.headers.get('content-type') ?? '', /text\/html/, page);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store/, page);
+    if (!headers) assert.equal(response.headers.get('set-cookie'), null, page);
+    return await response.text();
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel();
+  }
+}
+
+async function checkAsset(get, origin, path, hash, cacheControl) {
+  const page = origin + path;
+  const response = await get(origin, path);
+  try {
+    assert.equal(response.status, 200, page);
+    assert.match(response.headers.get('content-type') ?? '', /javascript/, page);
+    assert.match(response.headers.get('cache-control') ?? '', cacheControl, page);
+    assert.equal(response.headers.get('set-cookie'), null, page);
+    verifyBytes(path, Buffer.from(await response.arrayBuffer()), hash);
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel();
+  }
+}
+
+async function checkBoundary(get, origin, path, status, { location = null, code = null } = {}) {
+  const page = origin + path;
+  const response = await get(origin, path);
+  try {
+    assert.equal(response.status, status, page);
+    if (location || code) assert.match(response.headers.get('cache-control') ?? '', /no-store/, page);
+    assert.equal(response.headers.get('location'), location, page);
+    assert.equal(response.headers.get('set-cookie'), null, page);
+    if (code) {
+      assert.match(response.headers.get('content-type') ?? '', /application\/json/, page);
+      const error = await response.json();
+      assert.equal(error.code, code, page);
+      assert.deepEqual(Object.keys(error).sort(), ['code', 'message'], page);
+    }
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel();
+  }
+}
+
+async function verifyStaffFixture(appRoot, revision) {
+  verifyPins(revision);
+  const { SETUP_CODE, startServer } = await import(pathToFileURL(resolve(appRoot, 'test/harness.mjs')).href);
+  const server = await startServer();
+  const get = makeGet(fetch);
+  const post = async (path, data, cookie) => {
+    const response = await fetch(new URL(path, server.base), {
+      method: 'POST', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+      body: JSON.stringify(data), signal: AbortSignal.timeout(15000),
+    });
+    const detail = await response.text();
+    assert.ok(response.ok, `Local fixture ${path} (${response.status}): ${detail}`);
+    return response.headers.getSetCookie().find(value => /^sfbb_session=[\w-]/.test(value))?.split(';')[0];
+  };
+  try {
+    const adminCookie = await post('/api/auth/setup', {
+      name: 'Queue Admin', username: 'queue-admin', password: 'fixture-admin-password', code: SETUP_CODE,
+    });
+    assert.ok(adminCookie, 'Local fixture issued an Admin session');
+    await post('/api/admin/users', {
+      name: 'Queue Staff', username: 'queue-staff', role: 'staff', password: 'fixture-temp-password',
+      email: 'queue-staff@example.test',
+    }, adminCookie);
+    const cookie = await post('/api/auth/change', {
+      username: 'queue-staff', password: 'fixture-temp-password', newPassword: 'fixture-staff-password',
+    });
+    assert.ok(cookie, 'Local fixture issued a Staff session');
+    await checkBoundary(get, server.base, '/', 302, { location: '/signin' });
+    const html = await checkPage(get, server.base, '/', { cookie });
+    verifyReleaseMarker(html, revision, 'the local signed-in Staff page');
+    verifyQueueStatusMount(html);
+    const scripts = scriptPaths(html);
+    for (const asset of assets) {
+      const path = releasePath(asset);
+      assert.deepEqual(scripts.filter(source => source.endsWith(asset.path)), [path], `Signed-in Staff loads ${path}`);
+      await checkAsset(get, server.base, path, asset.hash, /immutable/);
+    }
+  } finally {
+    await server.stop();
+  }
+  console.log('Verified the signed-in Staff page loads the reviewed immutable scripts in the local Worker.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch) {
   verifyPins(revision);
-  const marker = `<meta name="sc-release" content="${revision}">`;
+  const get = makeGet(request);
 
-  async function check(path, status, { type, cache, allow = null, body }) {
-    const url = new URL(path, retail);
-    const response = await request(url, {
-      method: 'GET', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000),
-    });
-    try {
-      assert.equal(response.status, status, url.href);
-      assert.match(response.headers.get('content-type') ?? '', type, url.href);
-      assert.match(response.headers.get('cache-control') ?? '', cache, url.href);
-      assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, url.href);
-      assert.equal(response.headers.get('allow'), allow, url.href);
-      assert.equal(response.headers.get('set-cookie'), null, url.href);
-      await body(response, url.href);
-    } finally {
-      if (!response.bodyUsed) await response.body?.cancel();
-    }
-  }
-
-  function page(path) {
-    return check(path, 200, {
-      type: /text\/html/, cache: /no-store/,
-      async body(response, url) {
-        assert.equal(response.headers.get('referrer-policy'), 'no-referrer', url);
-        const html = await response.text();
-        assert.ok(html.includes(marker), 'Release marker on ' + url);
-        assert.doesNotMatch(html, /<body[^>]*\bdata-retail-signed-in/, url);
-        verifyCheckoutHtml(html, url, immutable);
-      },
-    });
-  }
-
-  function boundary(path, status, error, allow) {
-    return check(path, status, {
-      type: /application\/json/, cache: /no-store/, allow,
-      async body(response, url) {
-        assert.equal((await response.json()).error, error, url);
-      },
-    });
+  async function checkSignin() {
+    const url = staff + '/signin';
+    const html = await checkPage(get, staff, '/signin');
+    verifyReleaseMarker(html, revision, url);
+    assert.ok(scriptPaths(html).includes(signinRelease), `Sign-in script graph on ${url}`);
   }
 
   for (let attempt = 0; ; attempt++) {
     try {
       await Promise.all([
-        page(checkoutPage),
-        page(checkoutPage + '?fulfilment=collection'),
-        ...assets.map(({ path, digest, type }) => check(path, 200, {
-          type, cache: path.startsWith('/_releases/') ? /immutable/ : /must-revalidate/,
-          async body(response) {
-            verifyAsset(path, Buffer.from(await response.arrayBuffer()), digest);
-          },
-        })),
+        checkSignin(),
+        ...assets.flatMap(asset => [
+          checkAsset(get, staff, asset.path, asset.hash, /must-revalidate/),
+          checkAsset(get, staff, releasePath(asset), asset.hash, /immutable/),
+        ]),
       ]);
       break;
     } catch (error) {
@@ -121,17 +187,25 @@ export async function verifyLiveRelease(revision, request = fetch) {
       await pause(5000);
     }
   }
-
   await Promise.all([
-    boundary('/api/account', 401, 'sign_in_required'),
-    boundary('/api/retail/orders', 405, 'method_not_allowed', 'POST'),
+    checkBoundary(get, staff, '/', 302, { location: '/signin' }),
+    checkBoundary(get, staff, '/index.html', 302, { location: '/signin?next=%2Findex.html' }),
+    ...staffDataRoutes.map(path => checkBoundary(get, staff, path, 401, { code: 'unauthenticated' })),
+    ...staffDataRoutes.map(path => checkBoundary(get, trade, path, 404, { code: 'not_found' })),
+    ...staffDataRoutes.map(path => checkBoundary(get, retail, path, 404)),
+    ...assets.flatMap(asset => [
+      ...[...otherStaffApps, trade, retail].map(origin => checkBoundary(get, origin, releasePath(asset), 404)),
+      checkBoundary(get, retail, asset.path, 404),
+    ]),
   ]);
-  console.log('Verified the live checkout page, raw and immutable recovery assets, and signed-out boundaries for ' + revision);
+  console.log('Verified Staff sign-in, raw and immutable queue assets, and signed-out boundaries for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === '--package') {
     await verifyAssetPackage(process.argv[3], process.argv[4]);
+  } else if (process.argv[2] === '--fixture') {
+    await verifyStaffFixture(process.argv[3], process.argv[4]);
   } else {
     await verifyLiveRelease(process.argv[2]);
   }
