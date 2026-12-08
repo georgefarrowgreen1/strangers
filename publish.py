@@ -14,17 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/verify-deploy-propagation-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-production-verification"
-EXPECTED = "853a634be7b9afce52e131f12338f11801682113"
-BASE = "9f620e465620b50a1f49417a584a4c7bf784fc78"
-EXPECTED_TREE = "723fd90f8f600a40673db618056bffc011cf9187"
-TITLE = "Verify production deploy propagation and retained assets"
+BRANCH = "release/admin-editor-seo-fixture-dec8"
+BUNDLE_REF = "refs/heads/audit/dec8-seo-fixture-cleanup"
+EXPECTED = "cbd2c73d57165b3fa3c96021ba5d0742a56e41fe"
+BASE = "ba081c1875e8f5c6f29b364d602d9cda6a075b3b"
+EXPECTED_TREE = "6c184e5e72cc1148b200b5ffcb3f471d35389bcf"
+TITLE = "Keep the SEO preview delay inside the browser fixture"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
-RECOVERY_PR = 405
-RECOVERY_SHA = "ba081c1875e8f5c6f29b364d602d9cda6a075b3b"
-RECOVERY_RUN = 48138284435
-RECOVERY_JOB = 147732604679
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -60,7 +56,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Wholesale buyer basket review against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the SEO fixture release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,7 +168,7 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
-def verify_deployed_release(sha, url, env):
+def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
     if not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url):
@@ -183,10 +179,6 @@ def verify_deployed_release(sha, url, env):
     commit = json.loads(command(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env))
     if commit["tree"]["sha"] != EXPECTED_TREE or [parent["sha"] for parent in commit["parents"]] != [BASE]:
         raise RuntimeError("The merged production commit does not match the reviewed tree and squash parent.")
-
-
-def verify_live_release(sha, url, progress, work, env):
-    verify_deployed_release(sha, url, env)
     progress.update("Checking the live release", f"Waiting for Cloudflare and checking production routes for `{sha}`.", url=url)
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
@@ -238,9 +230,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing production verification",
-                    "Building the Worker, replaying public routes against a local fixture, and checking the smoke regressions, packaged assets, TypeScript and Wrangler dry run.")
-    archive = work / "production-verification-source.tar"
+    progress.update("Testing the SEO fixture release",
+                    "Running the SEO and browser fixture lifecycle tests, building the Worker, and checking public routes, smoke regressions, packaged assets, TypeScript and the Wrangler dry run.")
+    archive = work / "seo-fixture-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -256,8 +248,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Production verification preflight passed",
-                    "Worker assets, public routes, TypeScript, smoke regressions, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("SEO fixture release preflight passed",
+                    "The SEO and fixture lifecycle tests, Worker assets, public routes, TypeScript, smoke regressions, and Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
@@ -334,80 +326,6 @@ def publish(env, progress, work):
     progress.update("PR ready; checks still running", f"[{url}]({url})\n\nThe PR remains open. The target repository's existing auto-merge workflow can squash it after its required checks pass.", conclusion="neutral", url=url)
 
 
-def read_recovery_run(env):
-    run = json.loads(command(["gh", "api", f"repos/{TARGET}/actions/runs/{RECOVERY_RUN}"], env=env))
-    if (run["id"] != RECOVERY_RUN or run["name"] != "Tests" or run["path"] != ".github/workflows/test.yml"
-            or run["event"] != "push" or run["head_branch"] != "main" or run["head_sha"] != RECOVERY_SHA
-            or (run.get("head_repository") or {}).get("full_name") != TARGET or run["run_attempt"] not in (1, 2)):
-        raise RuntimeError("The Tests run did not match the reviewed main commit and attempts.")
-    return run
-
-
-def verify_recovery_failure(env):
-    jobs = json.loads(command([
-        "gh", "api", f"repos/{TARGET}/actions/runs/{RECOVERY_RUN}/attempts/1/jobs",
-    ], env=env))["jobs"]
-    failed_shard = "shard 3 of 4"
-    expected = {f"shard {number} of 4": "success" for number in range(1, 5)}
-    expected.update({failed_shard: "failure", "test": "failure"})
-    if (len(jobs) != len(expected) or {job["name"]: job["conclusion"] for job in jobs} != expected
-            or any(job["head_sha"] != RECOVERY_SHA or job["status"] != "completed" for job in jobs)):
-        raise RuntimeError("Only the reviewed browser shard and its dependent test gate may have failed.")
-    shard = next(job for job in jobs if job["name"] == failed_shard)
-    gate = next(job for job in jobs if job["name"] == "test")
-    if (shard["id"] != RECOVERY_JOB
-            or [step["name"] for step in shard["steps"] if step["conclusion"] == "failure"] != ["Site test in a browser"]
-            or [step["name"] for step in gate["steps"] if step["conclusion"] == "failure"] != ["Every shard passed"]):
-        raise RuntimeError("The failed steps did not match the reviewed browser job and gate.")
-
-
-def recover_post_merge(env, progress, work):
-    url = f"https://github.com/{TARGET}/pull/{RECOVERY_PR}"
-    pr = json.loads(command([
-        "gh", "pr", "view", str(RECOVERY_PR), "--repo", TARGET, "--json",
-        "url,state,baseRefName,headRefName,headRefOid,mergeCommit,isCrossRepository,isDraft",
-    ], env=env))
-    if (pr["url"] != url or pr["state"] != "MERGED" or pr["baseRefName"] != "main"
-            or pr["headRefName"] != BRANCH or pr["headRefOid"] != EXPECTED or pr["isCrossRepository"]
-            or pr["isDraft"] or (pr.get("mergeCommit") or {}).get("oid") != RECOVERY_SHA):
-        raise RuntimeError("The merged PR did not match the reviewed recovery.")
-    verify_deployed_release(RECOVERY_SHA, url, env)
-
-    run = read_recovery_run(env)
-    if run["run_attempt"] == 1:
-        if run["status"] != "completed" or run["conclusion"] != "failure":
-            raise RuntimeError("The reviewed first Tests attempt did not complete with a failure.")
-        verify_recovery_failure(env)
-        main = command(["gh", "api", f"repos/{TARGET}/commits/main", "--jq", ".sha"], env=env)
-        if main != RECOVERY_SHA:
-            raise RuntimeError("Main advanced after the reviewed deployment.")
-        run = read_recovery_run(env)
-        if run["run_attempt"] == 1:
-            if run["status"] != "completed" or run["conclusion"] != "failure":
-                raise RuntimeError("The first Tests attempt changed before recovery.")
-            try:
-                command(["gh", "run", "rerun", str(RECOVERY_RUN), "--repo", TARGET, "--job", str(RECOVERY_JOB)], env=env)
-            except RuntimeError:
-                run = read_recovery_run(env)
-                if run["run_attempt"] != 2:
-                    raise
-            else:
-                progress.update("Retrying the reviewed post-merge browser shard",
-                                f"Tests run `{RECOVERY_RUN}` is retrying shard 3 and its dependent test gate.", url=url)
-
-    deadline = time.monotonic() + 30 * 60
-    while time.monotonic() < deadline:
-        if run["run_attempt"] == 2 and run["status"] == "completed":
-            if run["conclusion"] != "success":
-                raise RuntimeError(f"Post-merge Tests attempt 2 concluded {run['conclusion']}.")
-            progress.update("Post-merge Tests passed", f"Reviewed Tests run `{RECOVERY_RUN}` passed on attempt 2.", url=url)
-            verify_live_release(RECOVERY_SHA, url, progress, work, env)
-            return
-        time.sleep(10)
-        run = read_recovery_run(env)
-    raise RuntimeError("The reviewed Tests retry did not complete before the recovery deadline.")
-
-
 def main():
     progress = Progress()
     with tempfile.TemporaryDirectory(prefix="staff-rota-publisher-") as directory:
@@ -417,7 +335,7 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            recover_post_merge(env, progress, work)
+            publish(env, progress, work)
         except Exception as error:
             progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None

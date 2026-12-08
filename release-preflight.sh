@@ -17,4 +17,6 @@ node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_S
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/production-architecture.test.mjs test/production-guards.test.mjs
+npm install --no-save --no-audit --no-fund playwright@1.63.0
+node --test --test-concurrency=1 test/consumer-editor-seo.e2e.test.mjs test/editor-fixture-lifecycle.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

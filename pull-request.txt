@@ -1,11 +1,10 @@
 ## Summary
 
-- Check whether publicly served pages have propagated the verified Cloudflare deployment.
-- During rollout, check that an immediately prior page still serves its referenced assets.
-- Keep checking the public route and authorization boundaries.
+- Let the shared browser fixture deliver the delayed product SEO canvas response in the phone editor test.
+- Exercise product template inheritance and verify focus while the preview loads.
 
 ## Verification
 
-- Smoke tests for propagation, stale markers, public routes, and linked assets.
-- Local Worker routes, TypeScript, the full asset build, and Wrangler deployment dry run.
-- The unchanged current browser asset graph and the prior distinct graph remain available.
+- Consumer Editor SEO and browser fixture lifecycle tests.
+- Local Worker routes, smoke regressions, TypeScript, the asset build and Wrangler deployment dry run.
+- Public release marker and current and retained asset checks after deployment.
