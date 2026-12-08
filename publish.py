@@ -14,12 +14,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/wholesale-buyer-review-visit-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-wholesale-basket-review"
-EXPECTED = "8a70a7f8950af92ca58dbbea0f97b2bef37307d1"
-BASE = "3aa9e61e9291ca2c7618b32bb291c73697d632ec"
-EXPECTED_TREE = "a8b5568eafb5f0cb8769f38aefdcf9800033479a"
-TITLE = "Keep Wholesale basket review on the current visit"
+BRANCH = "release/verify-deploy-propagation-dec8"
+BUNDLE_REF = "refs/heads/audit/dec8-production-verification"
+EXPECTED = "853a634be7b9afce52e131f12338f11801682113"
+BASE = "9f620e465620b50a1f49417a584a4c7bf784fc78"
+EXPECTED_TREE = "723fd90f8f600a40673db618056bffc011cf9187"
+TITLE = "Verify production deploy propagation and retained assets"
+EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -182,7 +183,7 @@ def verify_live_release(sha, url, progress, work, env):
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
     blob = b"blob " + str(len(script)).encode() + b"\x00" + script
-    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != "37d9c24c99e9e2b4db5c8c8b5ac9ef1beeca3e5a":
+    if len(script) > 65536 or hashlib.sha1(blob).hexdigest() != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("The repository smoke script changed. Review it before checking this release.")
     path = work / "production-smoke.mjs"
     path.write_bytes(script)
@@ -191,15 +192,15 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking Wholesale on production",
-                    "Checking the Wholesale sign-in release marker, the reviewed current and retained buyer assets, and signed-out catalogue and order boundaries.", url=url)
+    progress.update("Checking the unchanged browser graph",
+                    "Checking the exact release marker and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Wholesale sign-in showed the merged release marker. The current and retained buyer assets matched the reviewed digests. Catalogue and orders required sign-in.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
-    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, BASE, EXPECTED_TREE)):
-        raise RuntimeError("The app commit, production base, and tree must be pinned before publication.")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
+        raise RuntimeError("The app commit, production base, tree and smoke blob must be pinned before publication.")
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
     merged = json.loads(command(
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
@@ -225,11 +226,14 @@ def publish(env, progress, work):
     if parents.split() != [EXPECTED, BASE]:
         raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
     verify_base(env=env, cwd=source)
+    smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
+    if smoke_blob != EXPECTED_SMOKE_BLOB:
+        raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Wholesale buyer basket review",
-                    "Building the Worker, checking the reviewed buyer assets and access boundaries, running the basket review regression and neighboring checkout suites, and running the Wrangler deployment dry run.")
-    archive = work / "wholesale-buyer-review-source.tar"
-    base_assets = work / "wholesale-base-assets.tar"
+    progress.update("Testing production verification",
+                    "Building the Worker, replaying public routes against a local fixture, and checking the smoke regressions, packaged assets, TypeScript and Wrangler dry run.")
+    archive = work / "production-verification-source.tar"
+    base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -244,8 +248,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Wholesale buyer basket review preflight passed",
-                    "Worker assets, access boundaries, TypeScript, the Wholesale basket suites, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("Production verification preflight passed",
+                    "Worker assets, public routes, TypeScript, smoke regressions, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)

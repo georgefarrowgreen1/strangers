@@ -152,7 +152,7 @@ class PayloadTests(unittest.TestCase):
                     publish.verify_live_release("a" * 40, url, Progress(), Path("/temporary/release"), {})
                 fetch.assert_not_called()
 
-    def check_fresh_publication(self, parent_line, failure):
+    def check_fresh_publication(self, parent_line, failure, smoke_blob=publish.EXPECTED_SMOKE_BLOB):
         url = f"https://github.com/{publish.TARGET}/pull/123"
         pr = {"url": url, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
               "headRefOid": publish.EXPECTED, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
@@ -162,6 +162,7 @@ class PayloadTests(unittest.TestCase):
             ("gh", "pr", "view"): json.dumps(pr),
             ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
             ("git", "rev-parse", publish.EXPECTED + "^{tree}"): publish.EXPECTED_TREE,
+            ("git", "rev-parse", publish.EXPECTED + ":scripts/production-smoke.mjs"): smoke_blob,
             ("git", "rev-list", "--parents"): parent_line,
         }
         with (patch.object(publish, "command", side_effect=lambda args, **kw: responses.get(tuple(args[:3]), "")) as mock,
@@ -183,6 +184,12 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(len(base_archive), 1)
         self.assertEqual(base_archive[0][-3], publish.BASE)
         self.assertTrue(any("target=/tmp/base-assets.tar,readonly" in arg for arg in preflight))
+
+    def test_unreviewed_source_smoke_blob_stops_before_publication(self):
+        commands = self.check_fresh_publication(
+            f"{publish.EXPECTED} {publish.BASE}", "smoke script blob verification failed", "d" * 40,
+        )
+        self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
     def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
         for parent_line in (f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):

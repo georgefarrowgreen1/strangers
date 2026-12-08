@@ -1,11 +1,11 @@
 ## Summary
 
-- Keep a delayed catalogue refresh attached to the basket review that started it.
-- Preserve a newer checkout and its draft when the buyer dismisses or revisits the basket while a previous refresh is pending.
-- Name coffees removed by the current refresh and require another review before the buyer can place the remaining order.
+- Check whether publicly served pages have propagated the verified Cloudflare deployment.
+- During rollout, check that an immediately prior page still serves its referenced assets.
+- Keep checking the public route and authorization boundaries.
 
 ## Verification
 
-- Authenticated buyer basket review regression on phone and desktop, with neighboring checkout suites.
-- Packaged buyer loader, current and retained assets, and authenticated and signed-out route boundaries using local fixtures.
-- TypeScript, browser asset build, and Wrangler deployment dry run.
+- Smoke tests for propagation, stale markers, public routes, and linked assets.
+- Local Worker routes, TypeScript, the full asset build, and Wrangler deployment dry run.
+- The unchanged current browser asset graph and the prior distinct graph remain available.
