@@ -1,10 +1,9 @@
 ## Summary
 
-- Resume saved Staff Kitchen Diary edits when a reopened tab reconnects, including when an earlier sync request is still finishing.
-- Show when edits are waiting to sync, keep a newly opened draft visible, and only confirm a save when this tab knows the outcome.
+- Fix the visual artifacts at the top and bottom of the screen when the Bag weight or Bean / grind dropdown opens in the Wholesale catalogue by removing the picker’s fullscreen backdrop.
 
 ## Verification
 
-- Build the Worker and retail preview assets, verify the signed-in Staff page loads the reviewed immutable scripts, and run typecheck and Wrangler’s deployment dry run.
-- Exercise the Staff write journal, current-session checks, and signed-out boundaries using local fixtures.
-- The protected Tests workflow runs all four shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks Staff sign-in, signed-out Staff routes, and both versions of the reviewed scripts with GET requests.
+- Build both asset packages and verify that a signed-in fixture buyer receives the reviewed immutable catalogue stylesheet.
+- Exercise both Anserma pickers after scrolling on phone and desktop. Check viewport position, menu selection and dismissal, focus, and the basket’s modal backdrop. Run the remaining catalogue browser fixtures and security-boundary checks, check TypeScript, and run Wrangler’s deployment dry run.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher uses GET requests to confirm the Staff and Trade sign-in revisions, the raw and immutable catalogue stylesheet, and signed-out access boundaries.

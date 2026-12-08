@@ -72,10 +72,8 @@ class AuthenticationTests(unittest.TestCase):
                 self.assertNotIn("private-deploy-token", json.dumps(request.call_args.args[2]))
 
     def test_destination_branch_cannot_be_overwritten(self):
-        for head in (publish.PRIOR, publish.EXPECTED):
-            self.assertEqual(publish.verify_destination(f"{head} refs/heads/{publish.BRANCH}"), head)
-        with self.assertRaisesRegex(RuntimeError, "destination branch response"):
-            publish.verify_destination("")
+        publish.verify_destination("")
+        publish.verify_destination(f"{publish.EXPECTED} refs/heads/{publish.BRANCH}")
         with self.assertRaisesRegex(RuntimeError, "other work"):
             publish.verify_destination("unrelated refs/heads/" + publish.BRANCH)
 
@@ -99,53 +97,56 @@ class PayloadTests(unittest.TestCase):
 
 
     def test_existing_release_pr_must_match_the_reviewed_branch_and_head(self):
-        pr = {"url": publish.RELEASE_URL, "state": "OPEN",
+        pr = {"url": f"https://github.com/{publish.TARGET}/pull/123", "state": "OPEN",
               "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
               "isDraft": False, "isCrossRepository": False}
-        old = pr | {"headRefOid": publish.PRIOR}
-        with patch.object(publish, "command", return_value=json.dumps(old)) as command:
-            self.assertEqual(publish.existing_release_pr(env={}, head=publish.PRIOR), pr["url"])
-            self.assertEqual(command.call_args.args[0][:4], ["gh", "pr", "view", "394"])
-        with (patch.object(publish, "command", side_effect=[json.dumps(old), json.dumps(pr)]),
-              patch.object(publish.time, "sleep") as sleep):
-            self.assertEqual(publish.existing_release_pr(env={}, head=publish.EXPECTED), pr["url"])
-            sleep.assert_called_once_with(2)
-        for change in ({"url": f"https://github.com/{publish.TARGET}/pull/393"}, {"state": "CLOSED"},
+        with patch.object(publish, "command", return_value=json.dumps([pr])):
+            self.assertEqual(publish.existing_release_pr(env={}), pr["url"])
+        with patch.object(publish, "command", return_value="[]"):
+            self.assertIsNone(publish.existing_release_pr(env={}))
+        with patch.object(publish, "command", return_value=json.dumps([pr, pr])):
+            with self.assertRaisesRegex(RuntimeError, "Multiple pull requests"):
+                publish.existing_release_pr(env={})
+        for change in ({"url": f"https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
                        {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
                 with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
-                    publish.verify_release_pr(pr | change, publish.EXPECTED)
+                    publish.verify_release_pr(pr | change)
 
-    def test_tests_run_must_belong_to_the_updated_head_and_same_pull_request(self):
-        new = {"id": 1, "name": "Tests", "event": "pull_request", "path": ".github/workflows/test.yml",
-               "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH, "pull_requests": [{"number": 394}]}
-        runs = [new, new | {"id": 2, "head_sha": publish.PRIOR}, new | {"id": 3, "pull_requests": []},
-                new | {"id": 4, "path": "another.yml"}, new | {"id": 5, "head_branch": "other"}]
+    def test_tests_run_must_belong_to_the_reviewed_source_and_workflow(self):
+        reviewed = {"id": 1, "name": "Tests", "event": "pull_request", "path": ".github/workflows/test.yml",
+                    "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH,
+                    "head_repository": {"full_name": publish.TARGET}, "pull_requests": []}
+        latest = reviewed | {"id": 2}
+        runs = [reviewed, latest, reviewed | {"id": 3, "head_sha": publish.BASE},
+                reviewed | {"id": 4, "path": "other.yml"}, reviewed | {"id": 5, "event": "push"},
+                reviewed | {"id": 6, "head_branch": "other"}, reviewed | {"id": 7, "head_repository": None},
+                reviewed | {"id": 8, "head_repository": {"full_name": "other/StrangersRepo"}}]
         with patch.object(publish, "command", return_value=json.dumps({"workflow_runs": runs})):
-            self.assertEqual(publish.release_tests({}), [new])
+            self.assertEqual(publish.release_tests({}), [latest, reviewed])
 
-    def test_existing_pr_gets_one_fast_forward_and_failed_tests_stop(self):
-        command_responses = {
+    def test_fresh_publication_opens_one_pr_and_stops_if_required_tests_fail(self):
+        url = f"https://github.com/{publish.TARGET}/pull/123"
+        pr = {"url": url, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
+              "headRefOid": publish.EXPECTED, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
+        responses = {
             ("gh", "pr", "list"): "[]",
-            ("gh", "pr", "view"): json.dumps({"state": "OPEN", "headRefOid": publish.EXPECTED, "autoMergeRequest": None}),
+            ("gh", "pr", "create"): url,
+            ("gh", "pr", "view"): json.dumps(pr),
             ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
             ("git", "rev-parse", publish.EXPECTED + "^{tree}"): publish.EXPECTED_TREE,
         }
-        for start in (publish.PRIOR, publish.EXPECTED):
-            with (self.subTest(start=start),
-                  patch.object(publish, "command", side_effect=lambda args, **kw: command_responses.get(tuple(args[:3]), "")) as command,
-                  patch.object(publish, "verify_base"),
-                  patch.object(publish, "verify_pending_update", return_value=start),
-                  patch.object(publish, "existing_release_pr", return_value=publish.RELEASE_URL),
-                  patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "failure"}])):
-                with self.assertRaisesRegex(RuntimeError, "Tests concluded failure"):
-                    publish.publish({}, Progress(), Path("/temporary/release"))
-                calls = [call.args[0] for call in command.call_args_list]
-                ref = f"refs/heads/{publish.BRANCH}"
-                pushes = [args[5:] for args in calls if args[0] == "git" and "push" in args]
-                self.assertEqual(pushes, [["push", "origin", f"{ref}:{ref}"]] if start == publish.PRIOR else [])
-                self.assertEqual([args[:3] for args in calls if args[0] == "gh"], [["gh", "pr", "list"], ["gh", "pr", "view"]])
+        with (patch.object(publish, "command", side_effect=lambda args, **kw: responses.get(tuple(args[:3]), "")) as mock,
+              patch.object(publish, "verify_base"),
+              patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "failure"}])):
+            with self.assertRaisesRegex(RuntimeError, "Tests concluded failure"):
+                publish.publish({}, Progress(), Path("/temporary/release"))
+        commands = [call.args[0] for call in mock.call_args_list]
+        self.assertEqual(sum(args[:3] == ["gh", "pr", "create"] for args in commands), 1)
+        self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
+        branch = f"refs/heads/{publish.BRANCH}"
+        self.assertEqual([args[-1] for args in commands if args[0] == "git" and "push" in args], [f"{branch}:{branch}"])
 
 
 class MergeIdentityTests(unittest.TestCase):
