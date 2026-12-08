@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/consumer-account-details-dec8"
 BUNDLE_REF = "refs/heads/fix/consumer-account-details-dec8"
-EXPECTED = "359388b30ffc335dec4ad42f86cdd5157928afa6"
+EXPECTED = "c65aff50af570b0159889cea52ea168cab546645"
 BASE = "6eba67bbbe227ea51525e46779b79cd203727835"
-EXPECTED_TREE = "c9efb6b706a4571c8377f3e493d4b3086305e556"
+EXPECTED_TREE = "bd392d415fce5f51d1ddd5fee07be00345526ca1"
 TITLE = "Preserve saved Retail account details across tabs"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
