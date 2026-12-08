@@ -1,5 +1,5 @@
 # Strangers protected publisher
 
-This release refreshes Wholesale My orders on reopening and prevents a late invoice-visibility response from interrupting a new buyer session. The publisher verifies the application commit, its tree, and its production parent, then runs an isolated preflight and opens a protected pull request in `strangerscoffee/StrangersRepo`. The required Tests workflow must succeed before squash merge.
+This release refreshes Wholesale My orders on reopening, protects a new buyer session from a late invoice-visibility response, and stabilizes the phone editor after SEO updates. The publisher verifies the two application commits and the production base, runs an isolated preflight, and updates protected PR #398 in `strangerscoffee/StrangersRepo`. The required Tests workflow must succeed on the revised head before squash merge.
 
-The preflight verifies the buyer and shared session scripts served by the local Wholesale Worker and runs the browser regression suites for history, invoice access, and session verification. Production checks verify the Cloudflare revision, public Wholesale sign-in release marker, SHA-256 digests of the raw and immutable scripts, and signed-out order boundaries.
+The preflight checks the reviewed buyer and editor assets and runs the browser regression suites for Wholesale history, invoice access, session verification, and Consumer SEO. Production checks verify the Cloudflare revision, public Wholesale sign-in release marker, SHA-256 digests of the raw and immutable assets, and signed-out boundaries.

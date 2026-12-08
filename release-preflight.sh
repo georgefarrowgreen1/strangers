@@ -14,5 +14,6 @@ node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_S
 npm run typecheck
 node --test --test-concurrency=1 \
   test/wholesale-customer-ui.e2e.test.mjs test/wholesale-invoice-pagination.e2e.test.mjs \
-  test/wholesale-session-security.e2e.test.mjs test/session-backoff.e2e.test.mjs
+  test/wholesale-session-security.e2e.test.mjs test/session-backoff.e2e.test.mjs \
+  test/consumer-editor-seo.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

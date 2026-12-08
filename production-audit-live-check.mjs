@@ -6,24 +6,30 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const trade = 'https://strangerscoffee.trade';
-const graph = '50a3f61c4bdfc4a77212';
+const admin = 'https://admin.staffstrangerscoffee.com';
+const graph = '2d96824f09344b337d83';
 const entry = '/wholesale/wholesale.js';
 const core = '/shared/core.js';
 const coreFingerprint = '2d0161dd967106d78217';
 const immutable = (path, fingerprint) => `/_releases/${fingerprint}${path}`;
-const reviewedScripts = [
+const editorCss = '/admin/consumer-editor.css';
+const editorCssFingerprint = 'c7fb333c2c3bc5c5881e';
+const reviewedAssets = [
   { path: entry, fingerprint: graph, rawDigest: 'fa7587eed439306ec927d624f797140a1bd17ad7a4523d5c465a2f2aaa86ebf1', immutableDigest: 'fa7587eed439306ec927d624f797140a1bd17ad7a4523d5c465a2f2aaa86ebf1' },
   { path: core, fingerprint: coreFingerprint, rawDigest: '41d6107248e5aefffc716e026b1cb0baea32f958352187479a42164bd6738139', immutableDigest: '41d6107248e5aefffc716e026b1cb0baea32f958352187479a42164bd6738139' },
+  { path: '/admin/consumer-editor.js', origin: admin, fingerprint: graph, rawDigest: '658a191248a867413ab080e50af26b726733391e42da04e6390b463a21b5b1db', immutableDigest: '658a191248a867413ab080e50af26b726733391e42da04e6390b463a21b5b1db' },
+  { path: editorCss, origin: admin, fingerprint: editorCssFingerprint, rawDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca', immutableDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca' },
 ];
-const assets = reviewedScripts.flatMap(({ path, fingerprint, rawDigest, immutableDigest }) => [
-  { path, digest: rawDigest, cache: /must-revalidate/ },
-  { path: immutable(path, fingerprint), digest: immutableDigest, cache: /immutable/ },
+const assets = reviewedAssets.flatMap(({ path, origin, fingerprint, rawDigest, immutableDigest }) => [
+  { origin, path, digest: rawDigest, cache: /must-revalidate/ },
+  { origin, path: immutable(path, fingerprint), digest: immutableDigest, cache: /immutable/ },
 ]);
 
 function verifyPins(revision) {
   assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the application SHA.');
-  assert.match(graph, /^[a-f0-9]{20}$/, 'Use the reviewed Wholesale browser asset graph.');
+  assert.match(graph, /^[a-f0-9]{20}$/, 'Use the reviewed browser asset graph.');
   assert.match(coreFingerprint, /^[a-f0-9]{20}$/, 'Use the reviewed shared session script fingerprint.');
+  assert.match(editorCssFingerprint, /^[a-f0-9]{20}$/, 'Use the reviewed editor stylesheet fingerprint.');
   for (const { path, digest } of assets) assert.match(digest, /^[a-f0-9]{64}$/, `Reviewed digest for ${path}`);
 }
 
@@ -44,8 +50,8 @@ async function verifyAssetPackage(assetRoot, revision) {
   verifyPins(revision);
   const manifest = JSON.parse(await readFile(join(assetRoot, '_releases/manifest.json'), 'utf8'));
   assert.equal(manifest.source, revision, 'Built asset manifest revision');
-  assert.equal(manifest.current, graph, 'Built Wholesale buyer module graph');
-  for (const { path, fingerprint } of reviewedScripts) {
+  assert.equal(manifest.current, graph, 'Built browser asset graph');
+  for (const { path, fingerprint } of reviewedAssets) {
     assert.ok(manifest.files.includes(path), `Missing built asset ${path}`);
     assert.equal(manifest.byContent[path] ?? manifest.current, fingerprint, `Built fingerprint for ${path}`);
   }
@@ -55,12 +61,12 @@ async function verifyAssetPackage(assetRoot, revision) {
   await Promise.all(assets.map(async ({ path, digest }) => {
     verifyBytes(path, await readFile(join(assetRoot, path.slice(1))), digest);
   }));
-  console.log('Verified the built Wholesale buyer and shared session scripts for ' + revision);
+  console.log('Verified the built Wholesale buyer, shared session, and Admin editor assets for ' + revision);
 }
 
 function makeGet(request) {
-  return async (path, status, { type, cache, location = null, headers, read } = {}) => {
-    const url = new URL(path, trade);
+  return async (path, status, { origin = trade, type, cache, location = null, headers, read } = {}) => {
+    const url = new URL(path, origin);
     const response = await request(url, {
       method: 'GET', redirect: 'manual', cache: 'no-store', headers, signal: AbortSignal.timeout(15000),
     });
@@ -92,9 +98,9 @@ function checkSignIn(get, revision) {
   });
 }
 
-function checkAsset(get, { path, digest, cache }) {
+function checkAsset(get, { origin, path, digest, cache }) {
   return get(path, 200, {
-    type: /javascript/, cache,
+    origin, type: path.endsWith('.css') ? /text\/css/ : /javascript/, cache,
     async read(response) {
       verifyBytes(path, Buffer.from(await response.arrayBuffer()), digest);
     },
@@ -102,22 +108,24 @@ function checkAsset(get, { path, digest, cache }) {
 }
 
 async function checkSignedOut(get) {
+  const checkAccess = (path, origin) => get(path, 401, {
+    origin, type: /application\/json/, cache: /no-store/,
+    async read(response, url) {
+      const body = await response.json();
+      assert.equal(body.code, 'unauthenticated', url);
+      assert.deepEqual(Object.keys(body).sort(), ['code', 'message'], url);
+    },
+  });
   await Promise.all([
     get('/wholesale/', 302, { location: '/signin', cache: /no-store/ }),
-    get('/api/wholesale/orders', 401, {
-      type: /application\/json/, cache: /no-store/,
-      async read(response, url) {
-        const body = await response.json();
-        assert.equal(body.code, 'unauthenticated', url);
-        assert.deepEqual(Object.keys(body).sort(), ['code', 'message'], url);
-      },
-    }),
+    checkAccess('/api/wholesale/orders', trade),
+    checkAccess('/api/admin/consumer/editor', admin),
   ]);
 }
 
 async function verifyBuyerFixture(appRoot, revision) {
   verifyPins(revision);
-  const { admin, startEditorFixture } = await import(pathToFileURL(resolve(appRoot, 'test/editor-integration-fixture.mjs')).href);
+  const { startEditorFixture } = await import(pathToFileURL(resolve(appRoot, 'test/editor-integration-fixture.mjs')).href);
   const fixture = await startEditorFixture();
   const get = makeGet((url, init) => fixture.runtime.dispatchFetch(url.href, init));
   async function post(origin, path, data, cookie) {
@@ -148,11 +156,20 @@ async function verifyBuyerFixture(appRoot, revision) {
         verifySessionScript(html, immutable(core, coreFingerprint), url);
       },
     });
-    await Promise.all([checkSignIn(get, revision), checkSignedOut(get), ...assets.map(asset => checkAsset(get, asset))]);
+    const editorPage = get('/', 200, {
+      origin: admin, type: /text\/html/, cache: /no-store/, headers: { cookie: fixture.cookie },
+      async read(response, url) {
+        const html = await response.text();
+        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
+        assert.ok(html.includes(`href="${immutable(editorCss, editorCssFingerprint)}"`), 'Admin editor stylesheet on ' + url);
+        assert.ok(html.includes(`src="${immutable('/admin/consumer.js', graph)}"`), 'Admin Consumer module on ' + url);
+      },
+    });
+    await Promise.all([editorPage, checkSignIn(get, revision), checkSignedOut(get), ...assets.map(asset => checkAsset(get, asset))]);
   } finally {
     await fixture.stop();
   }
-  console.log('Verified the local signed-in Wholesale buyer page and signed-out boundaries.');
+  console.log('Verified the local Wholesale buyer and Admin editor pages and signed-out boundaries.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch) {
@@ -168,7 +185,7 @@ export async function verifyLiveRelease(revision, request = fetch) {
     }
   }
   await checkSignedOut(get);
-  console.log('Verified the live Wholesale sign-in release marker, buyer and shared session script digests, and signed-out order boundaries for ' + revision);
+  console.log('Verified the live Wholesale sign-in release marker, buyer, shared session and editor asset digests, and signed-out boundaries for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
