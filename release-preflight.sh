@@ -17,7 +17,7 @@ node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_S
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/rota-leave-api.test.mjs
+  test/wholesale-catalogue.test.mjs test/wholesale-minimum.test.mjs
 node --test --test-concurrency=1 \
-  test/leave-team-off.e2e.test.mjs test/rota-mobile-leave.e2e.test.mjs test/rota-leave.e2e.test.mjs
+  test/wholesale-basket-collection.e2e.test.mjs test/wholesale-minimum.e2e.test.mjs test/wholesale-multi-site.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

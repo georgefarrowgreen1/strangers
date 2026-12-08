@@ -1,10 +1,11 @@
 ## Summary
 
-- Keep a delayed absence review from replacing the current request or reopening after the manager has moved on.
-- Verify request switching and sheet lifetime with the Rota browser fixtures.
+- Keep a delayed catalogue refresh attached to the basket review that started it.
+- Preserve a newer checkout and its draft when the buyer dismisses or revisits the basket while a previous refresh is pending.
+- Name coffees removed by the current refresh and require another review before the buyer can place the remaining order.
 
 ## Verification
 
-- Rota absence API and browser suites with local fixtures.
-- Packaged Rota loader, current and retained assets, and signed-out route boundaries.
-- TypeScript and Wrangler deployment dry run.
+- Authenticated buyer basket review regression on phone and desktop, with neighboring checkout suites.
+- Packaged buyer loader, current and retained assets, and authenticated and signed-out route boundaries using local fixtures.
+- TypeScript, browser asset build, and Wrangler deployment dry run.

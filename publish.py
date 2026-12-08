@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/staff-rota-absence-review-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-rota-absence-after-401"
-EXPECTED = "d90923affe6ff108bfbb9e3c668aea98fc62076a"
-BASE = "5fa0321c242377131d0738b0cc3371f4cc5a15e1"
-EXPECTED_TREE = "138da89038d290adfed44563290081697e4baa7d"
-TITLE = "Keep Staff Rota absence request review on the current request"
+BRANCH = "release/wholesale-buyer-review-visit-dec8"
+BUNDLE_REF = "refs/heads/audit/dec8-wholesale-basket-review"
+EXPECTED = "8a70a7f8950af92ca58dbbea0f97b2bef37307d1"
+BASE = "3aa9e61e9291ca2c7618b32bb291c73697d632ec"
+EXPECTED_TREE = "a8b5568eafb5f0cb8769f38aefdcf9800033479a"
+TITLE = "Keep Wholesale basket review on the current visit"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Staff Rota absence review against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Wholesale buyer basket review against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -191,10 +191,10 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking Staff Rota on production",
-                    "Checking the Staff sign-in release marker, the reviewed current and retained Rota assets, and the signed-out absence request boundary.", url=url)
+    progress.update("Checking Wholesale on production",
+                    "Checking the Wholesale sign-in release marker, the reviewed current and retained buyer assets, and signed-out catalogue and order boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in showed the merged release marker. The current and retained Rota assets matched the reviewed digests. Absence requests required sign-in.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Wholesale sign-in showed the merged release marker. The current and retained buyer assets matched the reviewed digests. Catalogue and orders required sign-in.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -226,10 +226,10 @@ def publish(env, progress, work):
         raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
     verify_base(env=env, cwd=source)
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Staff Rota absence review",
-                    "Building the Worker, checking the reviewed absence assets and signed-out boundaries, running the focused Rota API and browser suites, and running the Wrangler deployment dry run.")
-    archive = work / "staff-rota-absence-source.tar"
-    base_assets = work / "staff-rota-base-assets.tar"
+    progress.update("Testing the Wholesale buyer basket review",
+                    "Building the Worker, checking the reviewed buyer assets and access boundaries, running the basket review regression and neighboring checkout suites, and running the Wrangler deployment dry run.")
+    archive = work / "wholesale-buyer-review-source.tar"
+    base_assets = work / "wholesale-base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -244,8 +244,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Staff Rota absence review preflight passed",
-                    "Worker assets, access boundaries, TypeScript, the Rota suites, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("Wholesale buyer basket review preflight passed",
+                    "Worker assets, access boundaries, TypeScript, the Wholesale basket suites, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
