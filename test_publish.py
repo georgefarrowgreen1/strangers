@@ -198,6 +198,77 @@ class PayloadTests(unittest.TestCase):
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
 
+class PostMergeRecoveryTests(unittest.TestCase):
+    url = f"https://github.com/{publish.TARGET}/pull/{publish.RECOVERY_PR}"
+    work = Path("/temporary/release")
+    pr = {"url": url, "state": "MERGED", "baseRefName": "main", "headRefName": publish.BRANCH,
+          "headRefOid": publish.EXPECTED, "mergeCommit": {"oid": publish.RECOVERY_SHA},
+          "isCrossRepository": False, "isDraft": False}
+    first_attempt = {"id": publish.RECOVERY_RUN, "name": "Tests", "path": ".github/workflows/test.yml",
+           "event": "push", "head_branch": "main", "head_sha": publish.RECOVERY_SHA,
+           "head_repository": {"full_name": publish.TARGET},
+           "run_attempt": 1, "status": "completed", "conclusion": "failure"}
+
+    def test_run_identity_is_pinned(self):
+        for change in ({"id": 0}, {"path": "other.yml"}, {"event": "pull_request"}, {"head_branch": "other"},
+                       {"head_sha": publish.EXPECTED}, {"head_repository": None}, {"run_attempt": 3}):
+            with (self.subTest(change=change), patch.object(publish, "command", return_value=json.dumps(self.first_attempt | change)),
+                  self.assertRaisesRegex(RuntimeError, "did not match the reviewed main commit")):
+                publish.read_recovery_run({})
+
+    def test_only_reviewed_browser_shard_and_gate_may_have_failed(self):
+        jobs = [{"id": number, "name": f"shard {number} of 4", "status": "completed",
+                 "head_sha": publish.RECOVERY_SHA, "conclusion": "success", "steps": []}
+                for number in range(1, 5)]
+        jobs[2].update(id=publish.RECOVERY_JOB, conclusion="failure",
+                       steps=[{"name": "Site test in a browser", "conclusion": "failure"}])
+        jobs.append({"id": 5, "name": "test", "status": "completed", "head_sha": publish.RECOVERY_SHA,
+                     "conclusion": "failure", "steps": [{"name": "Every shard passed", "conclusion": "failure"}]})
+        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})):
+            publish.verify_recovery_failure({})
+        for index, change in ((0, {"conclusion": "failure"}), (2, {"id": 0}), (2, {"steps": []}), (4, {"steps": []})):
+            changed = [job | change if position == index else job for position, job in enumerate(jobs)]
+            with (self.subTest(index=index, change=change), patch.object(publish, "command", return_value=json.dumps({"jobs": changed})),
+                  self.assertRaises(RuntimeError)):
+                publish.verify_recovery_failure({})
+
+    def check_recovery(self, runs, rerun_count, *, deployed=None, pr=None, failure=None):
+        second = self.first_attempt | {"run_attempt": 2, "conclusion": "success"}
+        responses = [json.dumps(self.pr if pr is None else pr), publish.RECOVERY_SHA if deployed is None else deployed, ""]
+        progress = Progress()
+        with (patch.object(publish, "command", side_effect=responses) as command,
+              patch.object(publish, "verify_deployed_release"), patch.object(publish, "verify_live_release") as verify,
+              patch.object(publish, "verify_recovery_failure"), patch.object(publish, "read_recovery_run", side_effect=runs or [second]),
+              patch.object(publish.time, "sleep")):
+            if failure:
+                with self.assertRaisesRegex(RuntimeError, failure):
+                    publish.recover_post_merge({}, progress, self.work)
+                verify.assert_not_called()
+            else:
+                publish.recover_post_merge({}, progress, self.work)
+                verify.assert_called_once_with(publish.RECOVERY_SHA, self.url, progress, self.work, {})
+        commands = [call.args[0] for call in command.call_args_list]
+        rerun = ["gh", "run", "rerun", str(publish.RECOVERY_RUN), "--repo", publish.TARGET, "--job", str(publish.RECOVERY_JOB)]
+        self.assertEqual(commands.count(rerun), rerun_count)
+        self.assertFalse(any(args[1:3] in (["pr", "create"], ["pr", "merge"]) or "push" in args for args in commands))
+
+    def test_first_attempt_reruns_exact_job_then_verifies_live(self):
+        self.check_recovery([self.first_attempt, self.first_attempt, self.first_attempt | {"run_attempt": 2, "conclusion": "success"}], 1)
+
+    def test_second_attempt_queued_in_progress_or_success_reuses_existing_retry(self):
+        second = self.first_attempt | {"run_attempt": 2, "conclusion": "success"}
+        for status in ("queued", "in_progress"):
+            with self.subTest(status=status):
+                self.check_recovery([second | {"status": status, "conclusion": None}, second], 0)
+        self.check_recovery([second], 0)
+        self.check_recovery([self.first_attempt, second], 0)
+
+    def test_refuses_wrong_release_or_failed_second_attempt(self):
+        self.check_recovery(None, 0, pr=self.pr | {"state": "OPEN"}, failure="merged PR")
+        self.check_recovery([self.first_attempt], 0, deployed=publish.EXPECTED, failure="Main advanced")
+        self.check_recovery([self.first_attempt | {"run_attempt": 2}], 0, failure="attempt 2 concluded failure")
+
+
 class MergeIdentityTests(unittest.TestCase):
     def test_only_the_verified_open_head_has_native_auto_merge_disabled(self):
         with patch.object(publish, "command") as command:
