@@ -2,9 +2,11 @@
 
 - Preserve edits made to the new segment form while an earlier save is pending. Reconcile the saved list without losing keyboard focus and let staff retry a failed refresh in place.
 - Retrying a save whose result was interrupted reuses the original request, so it produces one saved segment and one audit record. A stale retry cannot recreate a deleted segment.
+- Keep keyboard focus on the open shift offer action when Rota finishes loading candidate suggestions. Hold the suggestions until a pointer press ends so a click on the offer completes and releasing outside still cancels it.
+- Make the QuickBooks v82 upgrade fixture reflect the canonical schema so it exercises the real migration without losing existing CRM and wholesale records.
 
 ## Verification
 
-- Build the Worker assets, verify the signed-in Admin page registers the reviewed CRM script and stylesheet in an isolated fixture, and check the signed-out Admin and Retail host boundaries.
-- Exercise segment creation and Customers navigation with synthetic test data. Run the CRM API, campaign, and migration tests, TypeScript, and the Wrangler deployment dry run.
-- Wait for the protected Tests workflow before squash merge. After Cloudflare deploys the merged tree, use GET requests to verify the staff sign-in release marker, the raw and immutable Admin CRM script and stylesheet digests, and the signed-out page and API boundaries.
+- Build the Worker assets, verify the signed-in Admin and Rota pages register the reviewed CRM and planner assets in an isolated fixture, and check signed-out page and API boundaries.
+- Exercise segment creation and Customers navigation with synthetic test data. Run the CRM API, campaign, Rota shift action, and QuickBooks and CRM migration tests, TypeScript, and the Wrangler deployment dry run.
+- Wait for the protected Tests workflow before squash merge. After Cloudflare deploys the merged tree, use GET requests to verify the staff sign-in release marker, the raw and immutable Admin CRM and Rota asset digests, and the signed-out page and API boundaries.

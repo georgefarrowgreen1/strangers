@@ -16,10 +16,16 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/admin-segment-form-dec8"
 BUNDLE_REF = "refs/heads/audit/dec8-1042"
-EXPECTED = "0d3a3c87017774deea839357112f8a34ac12fdaf"
+EXPECTED = "0994466c47bbfa7855970403432774fc0406be6d"
 BASE = "e9b02769974d8e1d72b5af0e55c5a142e4ae1222"
-EXPECTED_TREE = "5d508fc29364ab2af05ba0603d39c06ca56713d2"
-TITLE = "Preserve edits while saving a new customer segment"
+EXPECTED_TREE = "efca74a5bcdb50a723dc10fd7a7519509f5414cf"
+PREVIOUS = "0d3a3c87017774deea839357112f8a34ac12fdaf"
+RELEASE_PR = 397
+RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
+ORIGINAL_TITLE = "Preserve edits while saving a new customer segment"
+# SHA-256 of pull-request.txt in ad1f154, the publisher that opened PR #397.
+ORIGINAL_BODY_DIGEST = "09da8d5458bb0df14b52a2ca73b6467c84f8764a93ab999a1219a14de83cce1c"
+RELEASE_TITLE = "Preserve customer segment edits and Rota shift offer focus"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -42,14 +48,14 @@ def command(args, *, env, cwd=None):
 
 def verify_destination(existing):
     if not existing:
-        return
+        raise RuntimeError("The existing release branch was not found.")
     parts = existing.split()
     if len(parts) != 2 or parts[1] != f"refs/heads/{BRANCH}":
         raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
     head = parts[0]
-    if head == EXPECTED:
-        return
-    raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
+    if head not in {PREVIOUS, EXPECTED}:
+        raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
+    return head
 
 
 def verify_base(*, env, cwd):
@@ -58,23 +64,40 @@ def verify_base(*, env, cwd):
         raise RuntimeError("The production base changed. Rehearse the Admin customer segments release against the new main before publishing.")
 
 
-def verify_release_pr(pr):
-    url = pr["url"]
-    if (not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url)
+def verify_release_pr(pr, allowed_heads):
+    if (pr["url"] != RELEASE_URL
             or pr["state"] != "OPEN" or pr["baseRefName"] != "main"
-            or pr["isCrossRepository"] or pr["headRefName"] != BRANCH or pr["headRefOid"] != EXPECTED or pr["isDraft"]):
+            or pr["isCrossRepository"] or pr["headRefName"] != BRANCH
+            or pr["headRefOid"] not in allowed_heads or pr["isDraft"]):
         raise RuntimeError("The pull request did not match the reviewed release.")
-    return url
+    return pr["headRefOid"]
 
 
-def existing_release_pr(*, env):
+def existing_release_pr(*, env, allowed_heads):
     prs = json.loads(command(
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "open", "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
     ))
     if len(prs) > 1:
         raise RuntimeError("Multiple pull requests match the release branch.")
-    return verify_release_pr(prs[0]) if prs else None
+    if not prs:
+        raise RuntimeError("The existing release pull request was not found.")
+    return verify_release_pr(prs[0], allowed_heads)
+
+
+def update_release_metadata(env):
+    pr = json.loads(command(
+        ["gh", "pr", "view", RELEASE_URL, "--repo", TARGET,
+         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,title,body"], env=env,
+    ))
+    verify_release_pr(pr, {EXPECTED})
+    edits = []
+    if pr["title"] == ORIGINAL_TITLE:
+        edits.extend(["--title", RELEASE_TITLE])
+    if hashlib.sha256(pr["body"].encode("utf-8")).hexdigest() == ORIGINAL_BODY_DIGEST:
+        edits.extend(["--body-file", str(ROOT / "pull-request.txt")])
+    if edits:
+        command(["gh", "pr", "edit", RELEASE_URL, "--repo", TARGET, *edits], env=env)
 
 
 def release_tests(env):
@@ -85,7 +108,8 @@ def release_tests(env):
                    and run["path"] == ".github/workflows/test.yml"
                    and run["event"] == "pull_request" and run["head_sha"] == EXPECTED
                    and run["head_branch"] == BRANCH
-                   and (run.get("head_repository") or {}).get("full_name") == TARGET),
+                   and (run.get("head_repository") or {}).get("full_name") == TARGET
+                   and {pr["number"] for pr in run.get("pull_requests", [])} == {RELEASE_PR}),
                   key=lambda run: run["id"], reverse=True)
 
 
@@ -184,9 +208,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Admin customer segments release on production", "Checking the public staff sign-in release marker, the raw and immutable Admin CRM assets, and the signed-out Admin and Retail host boundaries.", url=url)
+    progress.update("Checking Admin customer segments and Rota on production", "Checking the public staff sign-in release marker, the raw and immutable Admin CRM and Rota assets, and the signed-out page, API, and host boundaries.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public staff sign-in showed the merged release marker. The raw and immutable Admin CRM assets matched the reviewed digests, and the Admin page and segment data stayed behind sign-in. The authenticated Admin loader was verified in the local fixture.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public staff sign-in showed the merged release marker. The raw and immutable Admin CRM and Rota assets matched the reviewed digests. Signed-out page and API boundaries held, and authenticated loaders were verified in the local fixture.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -195,11 +219,11 @@ def publish(env, progress, work):
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
     ))
-    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
+    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == RELEASE_URL), None)
     if already:
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
-    existing_release_pr(env=env)
+    existing_release_pr(env=env, allowed_heads={PREVIOUS, EXPECTED})
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -212,10 +236,11 @@ def publish(env, progress, work):
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
+    command(["git", "merge-base", "--is-ancestor", PREVIOUS, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Admin customer segments release",
-                    "Building the Worker assets, verifying the signed-in Admin CRM asset graph and signed-out boundaries with a local fixture, testing segment creation and Customers navigation, checking TypeScript, and running the Wrangler deployment dry run.")
+    progress.update("Testing the Admin customer segments and Rota release",
+                    "Building the Worker assets, verifying the signed-in Admin CRM and Rota asset graph and signed-out boundaries with a local fixture, testing segment creation, Customers navigation, Rota shift actions, and QuickBooks migrations, checking TypeScript, and running the Wrangler deployment dry run.")
     archive = work / "admin-customer-segments-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
@@ -229,30 +254,28 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Admin customer segments preflight passed",
-                    "The Worker assets, authenticated Admin CRM graph, signed-out boundaries, segment and Customers tests, TypeScript, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Admin customer segments and Rota preflight passed",
+                    "The Worker assets, authenticated Admin CRM and Rota graphs, signed-out boundaries, segment, Customers, Rota and migration tests, TypeScript, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
-    verify_destination(existing)
-    existing_release_pr(env=env)
-    command(
-        ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-         "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
-        env=env, cwd=source,
-    )
-    url = existing_release_pr(env=env)
-    if url is None:
-        url = command(
-            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
-        ).splitlines()[-1]
-    review = json.loads(command(
-        ["gh", "pr", "view", url, "--repo", TARGET,
-         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
-    ))
-    if verify_release_pr(review) != url:
-        raise RuntimeError("The pull request URL changed during publication.")
-    progress.update("PR published; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
+    head = verify_destination(existing)
+    existing_release_pr(env=env, allowed_heads={head})
+    if head == PREVIOUS:
+        command(
+            ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+             "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
+            env=env, cwd=source,
+        )
+    for attempt in range(6):
+        if existing_release_pr(env=env, allowed_heads={PREVIOUS, EXPECTED}) == EXPECTED:
+            break
+        if attempt == 5:
+            raise RuntimeError("The pull request did not report the revised head after updating its branch.")
+        time.sleep(2)
+    update_release_metadata(env)
+    url = RELEASE_URL
+    progress.update(f"PR #{RELEASE_PR} updated; waiting for Tests",
+                    f"[{url}]({url})\n\nWaiting for the Tests workflow on the revised head before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
