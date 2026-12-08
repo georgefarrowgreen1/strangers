@@ -1,10 +1,10 @@
 ## Summary
 
-- Keep the checklist you are editing visible in Staff Today when a teammate posts a new handover note, so the Add item draft, focus and selection are preserved.
-- Return the list to its normal newest-first preview when you finish editing. Close the editor if another staff member clears the checklist and reject item changes that arrive after it was cleared.
+- Keep each café’s unsaved hours in Admin Settings while you save or reload a different café.
+- Keep edits made during a reload, show the saved schedule in the customer preview, and check the draft’s version when saving.
 
 ## Verification
 
-- Build the Worker and retail preview assets, verify the packaged Today script, check TypeScript, run handover and role boundary API tests, and run Wrangler’s deployment dry run.
-- Use local phone and desktop browser fixtures with two Staff accounts to exercise a live note update while editing, save the draft to the original checklist, and verify that clearing a checklist closes its editor.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the Staff sign-in revision, the raw and immutable Today script, and signed-out data access with read-only requests.
+- Build the Worker and retail preview assets, verify the packaged Collection script and stylesheet, check TypeScript, test Admin asset access and role boundaries, and run Wrangler’s deployment dry run.
+- Exercise Café collection in the signed-in Admin Settings browser fixture and check pickup date selection and recovery in retail checkout.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks Staff sign-in and retail checkout revisions, the raw and immutable Admin Collection assets, the private Admin routes, and public pickup availability with read-only requests.
