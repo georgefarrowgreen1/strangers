@@ -1,3 +1,5 @@
 # Strangers protected publisher
 
-This publisher carries the consumer registration and password recovery focus update for 7 December 2026. The source bundle identifies the reviewed commit and its production base. The workflow builds and tests the storefront and Worker with local fixtures before opening a protected pull request in `strangerscoffee/StrangersRepo`. After merging, it checks the Cloudflare build, the consumer account, registration and recovery release markers, the changed raw and immutable account assets, and the signed-out route boundaries.
+This release preserves edits made in Admin Customers → Campaigns → Segments while a new segment is being saved and prevents a retry from creating a duplicate after an interrupted response. The publisher verifies the reviewed source commit and tree against the production base, runs an isolated preflight, then opens a protected pull request in `strangerscoffee/StrangersRepo`. The required Tests workflow must succeed before squash merge.
+
+The preflight checks the built CRM script and stylesheet and the graph served by a signed-in local Admin fixture. Production checks use GET requests to verify the Cloudflare revision, the public staff sign-in release marker, the raw and immutable CRM script and stylesheet URLs, and the signed-out page and API boundaries.

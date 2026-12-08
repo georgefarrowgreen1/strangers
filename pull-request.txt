@@ -1,9 +1,10 @@
 ## Summary
 
-- Keep the latest saved Retail address when a shopper saves a separate change from an older My account tab. Let the shopper review overlapping edits before replacing a newer value.
+- Preserve edits made to the new segment form while an earlier save is pending. Reconcile the saved list without losing keyboard focus and let staff retry a failed refresh in place.
+- Retrying a save whose result was interrupted reuses the original request, so it produces one saved segment and one audit record. A stale retry cannot recreate a deleted segment.
 
 ## Verification
 
-- Build both asset packages and verify the account module graph served from the signed-in Retail account page in a local Worker fixture.
-- Exercise the saved-details collision and neighbouring account flows with synthetic shoppers. Check Retail account access boundaries, TypeScript, and Wrangler's deployment dry run.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged source tree, the publisher uses GET requests to verify the Retail account release marker, the raw and immutable account assets, and the signed-out data boundaries.
+- Build the Worker assets, verify the signed-in Admin page registers the reviewed CRM script and stylesheet in an isolated fixture, and check the signed-out Admin and Retail host boundaries.
+- Exercise segment creation and Customers navigation with synthetic test data. Run the CRM API, campaign, and migration tests, TypeScript, and the Wrangler deployment dry run.
+- Wait for the protected Tests workflow before squash merge. After Cloudflare deploys the merged tree, use GET requests to verify the staff sign-in release marker, the raw and immutable Admin CRM script and stylesheet digests, and the signed-out page and API boundaries.
