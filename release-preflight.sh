@@ -13,6 +13,6 @@ npm run build:retail-preview
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA"
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/security-boundary.test.mjs
-node --test --test-concurrency=1 test/wholesale-catalogue-polish.e2e.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/branded-retail.test.mjs
+node --test --test-concurrency=1 --test-name-pattern='retail account' test/consumer-storefront.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

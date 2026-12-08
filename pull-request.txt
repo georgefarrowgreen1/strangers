@@ -1,9 +1,9 @@
 ## Summary
 
-- Fix the visual artifacts at the top and bottom of the screen when the Bag weight or Bean / grind dropdown opens in the Wholesale catalogue by removing the picker’s fullscreen backdrop.
+- Keep the latest saved Retail address when a shopper saves a separate change from an older My account tab. Let the shopper review overlapping edits before replacing a newer value.
 
 ## Verification
 
-- Build both asset packages and verify that a signed-in fixture buyer receives the reviewed immutable catalogue stylesheet.
-- Exercise both Anserma pickers after scrolling on phone and desktop. Check viewport position, menu selection and dismissal, focus, and the basket’s modal backdrop. Run the remaining catalogue browser fixtures and security-boundary checks, check TypeScript, and run Wrangler’s deployment dry run.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher uses GET requests to confirm the Staff and Trade sign-in revisions, the raw and immutable catalogue stylesheet, and signed-out access boundaries.
+- Build both asset packages and verify the account module graph served from the signed-in Retail account page in a local Worker fixture.
+- Exercise the saved-details collision and neighbouring account flows with synthetic shoppers. Check Retail account access boundaries, TypeScript, and Wrangler's deployment dry run.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged source tree, the publisher uses GET requests to verify the Retail account release marker, the raw and immutable account assets, and the signed-out data boundaries.
