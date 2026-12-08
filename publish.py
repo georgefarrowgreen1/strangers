@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/admin-segment-form-dec8"
 BUNDLE_REF = "refs/heads/audit/dec8-1042"
-EXPECTED = "a275184f544424a3ba9fb7c6ec2f2406eaafc8e1"
+EXPECTED = "0d3a3c87017774deea839357112f8a34ac12fdaf"
 BASE = "e9b02769974d8e1d72b5af0e55c5a142e4ae1222"
-EXPECTED_TREE = "d7ffb4688f2508ba8bad5e93f2ba080379eed8eb"
+EXPECTED_TREE = "5d508fc29364ab2af05ba0603d39c06ca56713d2"
 TITLE = "Preserve edits while saving a new customer segment"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
