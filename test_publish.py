@@ -95,61 +95,22 @@ class PayloadTests(unittest.TestCase):
 
 
     def test_existing_release_pr_must_match_the_reviewed_branch_and_head(self):
-        pr = {"url": publish.RELEASE_URL, "state": "OPEN",
+        pr = {"url": f"https://github.com/{publish.TARGET}/pull/123", "state": "OPEN",
               "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
               "isDraft": False, "isCrossRepository": False}
         with patch.object(publish, "command", return_value=json.dumps([pr])):
             self.assertEqual(publish.existing_release_pr(env={}), pr["url"])
         with patch.object(publish, "command", return_value="[]"):
-            with self.assertRaisesRegex(RuntimeError, "existing release pull request was not found"):
-                publish.existing_release_pr(env={})
+            self.assertIsNone(publish.existing_release_pr(env={}))
         with patch.object(publish, "command", return_value=json.dumps([pr, pr])):
             with self.assertRaisesRegex(RuntimeError, "Multiple pull requests"):
                 publish.existing_release_pr(env={})
-        for change in ({"url": f"https://github.com/{publish.TARGET}/pull/123"}, {"state": "CLOSED"},
+        for change in ({"url": f"https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
                        {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
                 with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
                     publish.verify_release_pr(pr | change)
-
-
-class ReviewedResumeTests(unittest.TestCase):
-    def test_only_the_pinned_pull_request_tests_run_is_accepted(self):
-        run = {"id": publish.REVIEWED_TEST_RUN, "name": "Tests", "event": "pull_request",
-               "path": ".github/workflows/test.yml", "head_sha": publish.EXPECTED,
-               "pull_requests": [{"number": publish.RELEASE_PR}], "run_attempt": 1}
-        with patch.object(publish, "command", return_value=json.dumps(run)):
-            self.assertEqual(publish.read_reviewed_tests({}), run)
-        for changed in ({"head_sha": publish.BASE}, {"pull_requests": [{"number": 382}]},
-                        {"event": "push"}, {"path": "wrong.yml"}, {"run_attempt": 3}):
-            with self.subTest(changed=changed):
-                with patch.object(publish, "command", return_value=json.dumps(run | changed)):
-                    with self.assertRaisesRegex(RuntimeError, "did not match"):
-                        publish.read_reviewed_tests({})
-
-    def test_retry_requires_only_the_pinned_browser_job_and_its_failed_gate(self):
-        jobs = [{"name": name, "head_sha": publish.EXPECTED, "status": "completed",
-                 "conclusion": "success"} for name in [
-                     *(f"shard {number} of 4" for number in range(1, 5)), "test",
-                 ]]
-        failed = next(job for job in jobs if job["name"] == publish.REVIEWED_FAILED_SHARD)
-        failed.update(id=publish.REVIEWED_FAILED_JOB, conclusion="failure",
-                      steps=[{"name": "Site test in a browser", "conclusion": "failure"}])
-        jobs[-1]["conclusion"] = "failure"
-        with patch.object(publish, "command", return_value=json.dumps({"jobs": jobs})):
-            publish.verify_reviewed_failed_shard({})
-        for index, change in ((0, {"conclusion": "failure"}), (1, {"id": 1}), (4, {"status": "in_progress"}),
-                              (1, {"steps": [{"name": "Typecheck and API tests", "conclusion": "failure"}]})):
-            with self.subTest(change=change):
-                changed = [job | change if position == index else job for position, job in enumerate(jobs)]
-                with patch.object(publish, "command", return_value=json.dumps({"jobs": changed})):
-                    with self.assertRaisesRegex(RuntimeError, "reviewed"):
-                        publish.verify_reviewed_failed_shard({})
-
-    def test_resume_requires_the_existing_release_branch(self):
-        with self.assertRaisesRegex(RuntimeError, "existing release branch was not found"):
-            publish.verify_destination("")
 
 
 class MergeIdentityTests(unittest.TestCase):

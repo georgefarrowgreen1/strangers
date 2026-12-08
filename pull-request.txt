@@ -1,10 +1,10 @@
 ## Summary
 
-- Keep the draft when Wholesale Bike courier settings change during an edit. Apply independent edits together and ask for a choice when the same setting changed in both versions. The courier number and its consent stay together.
-- Lock the editable fields while a save is pending so a late response cannot silently discard further edits.
+- Preserve unsaved Admin order edits when declining a wholesale standing request. Keep the selected order sheet open while the decline completes, and leave a newly opened sheet in place if the earlier request finishes after navigation.
+- If the order changes while Admin is editing, reload the latest version with the draft and review any overlapping changes before saving.
 
 ## Verification
 
-- Worker asset build, TypeScript check, Bike courier API tests, and Wrangler deployment dry run.
-- Admin Bike courier browser tests with local provider fixtures on desktop and phone.
-- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Bike courier script and stylesheet digests, and signed-out Admin and courier API boundaries.
+- Worker asset build, retail preview build, TypeScript check, standing request API tests, and Wrangler deployment dry run.
+- Local fixture browser tests cover approval, decline, draft and selection preservation during delayed responses, and reviewing overlapping changes after a stale response.
+- The protected Tests workflow runs all four application shards before squash merge. The publisher verifies the merged tree, Cloudflare build, Staff sign-in release marker, raw and immutable Admin wholesale script digests, and signed-out Admin order routes.
