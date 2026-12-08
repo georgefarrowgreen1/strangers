@@ -15,10 +15,10 @@ import urllib.error
 
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/wholesale-buyer-history-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-buyer-history-editor-1238"
-EXPECTED = "bbb839a8e291ef3a950bbb16c7bc9230c78912a2"
+BUNDLE_REF = "refs/heads/audit/dec8-buyer-history-editor-final-1238"
+EXPECTED = "2a0a6f4e69d5a5c0212a37cd065e2c14a074edd0"
 BASE = "531f1de5e3d136c9668896d0e637acb06c3bf26d"
-EXPECTED_TREE = "86c1bdc46536ad2513a17357b9d46a6ae10b1f5b"
+EXPECTED_TREE = "62bd59525319d7dd6c4300857be244a5fd5dea6f"
 PREVIOUS = "25a165eb6106393f469ccd5b0a71ca07924dc0e3"
 RELEASE_PR = 398
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
