@@ -1,11 +1,10 @@
 ## Summary
 
-- Let an admin review and confirm the next available number when an eligible unpaid and unsent Live invoice is held by another QuickBooks customer’s number.
-- Keep the website invoice and export IDs, amounts, and customer ownership. Record the original number and export in an immutable audit entry and show the original reference on the corrected customer invoice.
-- Revalidate the conflict, proposed number, and export eligibility on confirmation. Keep the original export retry available after the conflict is resolved.
+- Keep a delayed absence review from replacing the current request or reopening after the manager has moved on.
+- Verify request switching and sheet lifetime with the Rota browser fixtures.
 
 ## Verification
 
-- Exercise allocation, confirmation and retry with a simulated QuickBooks company. Cover exact amounts, customer ownership, durable IDs, the correction audit, and the original number on the customer invoice.
-- Check TypeScript, the Worker build, current and retained Admin and Wholesale assets, and the Wrangler deployment dry run. Wait for protected Tests before squash merge.
-- After deploy, verify the live release marker, the reviewed assets and the signed-out correction review with GET requests.
+- Rota absence API and browser suites with local fixtures.
+- Packaged Rota loader, current and retained assets, and signed-out route boundaries.
+- TypeScript and Wrangler deployment dry run.

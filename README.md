@@ -1,5 +1,5 @@
 # Strangers protected publisher
 
-This release lets an admin confirm the next available invoice number for an eligible Live QuickBooks conflict. The publisher verifies the reviewed application tree and its production parent, runs an isolated preflight, and opens a protected pull request in `strangerscoffee/StrangersRepo`. The required Tests workflow must pass before squash merge.
+This release keeps Rota absence reviews attached to the request the manager chose. The publisher verifies the reviewed application commit, source tree and production parent, runs an isolated preflight, and opens a protected pull request in `strangerscoffee/StrangersRepo`. The protected Tests run must pass on the reviewed head before squash merge.
 
-The preflight uses simulated QuickBooks data to check number allocation, invoice totals, customer ownership, and the original invoice reference. The production check uses GET requests for the release marker, reviewed current and retained assets, and the signed-out correction review route.
+The preflight checks the packaged Rota modules, the signed-in loader and signed-out boundaries using local fixtures. After the native Cloudflare Workers Build completes, the production check uses GET requests to verify the Staff release marker, current and retained Rota assets, and absence request access boundaries.

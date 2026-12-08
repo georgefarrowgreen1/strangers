@@ -5,94 +5,100 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const trade = 'https://strangerscoffee.trade';
 const admin = 'https://admin.staffstrangerscoffee.com';
-const graph = 'ec8ce33109e1d4c34823';
-const previousGraph = '2d96824f09344b337d83';
-const entry = '/wholesale/wholesale.js';
-const core = '/shared/core.js';
-const coreFingerprint = '2d0161dd967106d78217';
-const immutable = (path, fingerprint) => `/_releases/${fingerprint}${path}`;
-const editorScript = '/admin/consumer-editor.js';
-const editorCss = '/admin/consumer-editor.css';
-const editorCssFingerprint = 'c7fb333c2c3bc5c5881e';
-const correctionReview = '/api/admin/wholesale/quickbooks/exports/1/correct-number';
-const reviewedAssets = [
-  { path: entry, fingerprint: graph, rawDigest: '212671915ca67feb81164ca08e552ee98b47d93ea3a9018b33b6424dd12f3a62', immutableDigest: '212671915ca67feb81164ca08e552ee98b47d93ea3a9018b33b6424dd12f3a62' },
-  { path: core, fingerprint: coreFingerprint, rawDigest: '41d6107248e5aefffc716e026b1cb0baea32f958352187479a42164bd6738139', immutableDigest: '41d6107248e5aefffc716e026b1cb0baea32f958352187479a42164bd6738139' },
-  { path: '/admin/quickbooks.js', origin: admin, fingerprint: graph, rawDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809', immutableDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809' },
-  { path: '/admin/wholesale-invoices.js', origin: admin, fingerprint: graph, rawDigest: '8204179ac1688a896e58992173051cf6e8498d40bc86c7317570b4323636dd70', immutableDigest: '8204179ac1688a896e58992173051cf6e8498d40bc86c7317570b4323636dd70' },
-  { path: '/admin/wholesale.js', origin: admin, fingerprint: graph, rawDigest: '177c8c9722aa24de6e848e7c1d234740f04fac577653206b70066410d3846df1', immutableDigest: '177c8c9722aa24de6e848e7c1d234740f04fac577653206b70066410d3846df1' },
-  { path: editorScript, origin: admin, fingerprint: graph, rawDigest: '30965d272a50b5faef1e8ff466caad1ee29e1ce42f7dbaf922e9629975559b5a', immutableDigest: '30965d272a50b5faef1e8ff466caad1ee29e1ce42f7dbaf922e9629975559b5a' },
-  { path: editorCss, origin: admin, fingerprint: editorCssFingerprint, rawDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca', immutableDigest: '777b22443efb12a066b0e7e7638cf3f4f77e9fbaee0eee79ad52323da3b8a4ca' },
-];
+const staff = 'https://staffstrangerscoffee.com';
+const rota = 'https://rota.staffstrangerscoffee.com';
+const retail = 'https://preview.staffstrangerscoffee.com';
+const trade = 'https://strangerscoffee.trade';
+const absenceReview = '/api/rota/leave/requests/1';
+const graph = 'e6bbd5db8183496ef39e';
+const previousGraph = '546e3488fa0b19a8b83c';
+const rotaScript = {
+  path: '/rota/rota.js', release: graph, digest: '5988ea2c80bbdf08147f6b58f257e380395c3b959c69d229103235a199929e95', type: /javascript/,
+};
+const leaveScript = {
+  path: '/rota/leave.js', release: graph, digest: '6019d5fe9c4b6a02c384066fd004324242e5223ebe82be5e0a250a27b3dcad5d', type: /javascript/,
+};
+const leaveStylesheet = {
+  path: '/rota/leave.css', release: 'e23a163eac5ded3f7150', digest: '41e5e6dfe9472e0c3efc036bccc1e9952631bf29d047debd483d2e5738aa92b1', type: /text\/css/,
+};
+const assets = [rotaScript, leaveScript, leaveStylesheet];
 const retainedAssets = [
-  { path: immutable(entry, previousGraph), digest: 'fa7587eed439306ec927d624f797140a1bd17ad7a4523d5c465a2f2aaa86ebf1' },
-  { path: immutable(editorScript, previousGraph), origin: admin, digest: '658a191248a867413ab080e50af26b726733391e42da04e6390b463a21b5b1db' },
+  { ...rotaScript, release: previousGraph, digest: 'b6f247ac588693589436db475e93a65a6e72bd10ba5d3c5426abf78a3e338ac1' },
+  { ...leaveScript, release: previousGraph, digest: '74a9e06cd570074ff295f4f444f1e697a8bd03f86d238e1f2cf2abf37adc6a8e' },
 ];
-const assets = [
-  ...reviewedAssets.flatMap(({ path, origin, fingerprint, rawDigest, immutableDigest }) => [
-    { origin, path, digest: rawDigest, cache: /must-revalidate/ },
-    { origin, path: immutable(path, fingerprint), digest: immutableDigest, cache: /immutable/ },
-  ]),
-  ...retainedAssets.map(asset => ({ ...asset, cache: /immutable/ })),
-];
+const immutable = ({ path, release }) => `/_releases/${release}${path}`;
 
 function verifyPins(revision) {
-  assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the application SHA.');
-  for (const fingerprint of [graph, previousGraph, ...reviewedAssets.map(asset => asset.fingerprint)]) {
-    assert.match(fingerprint, /^[a-f0-9]{20}$/, 'Use the reviewed browser asset fingerprints.');
+  assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Use the reviewed application revision');
+  assert.match(graph, /^[a-f0-9]{20}$/, 'Use the reviewed Rota asset graph');
+  for (const { path, release, digest } of [...assets, ...retainedAssets]) {
+    assert.match(release, /^[a-f0-9]{20}$/, 'Reviewed asset release for ' + path);
+    assert.match(digest, /^[a-f0-9]{64}$/, 'Reviewed asset digest for ' + path);
   }
-  for (const { path, digest } of assets) assert.match(digest, /^[a-f0-9]{64}$/, `Reviewed digest for ${path}`);
 }
 
-function verifyBytes(path, bytes, digest) {
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, `Asset digest for ${path}`);
+function verifyBytes(path, bytes, asset) {
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.digest, 'Asset digest at ' + path);
 }
 
-function verifyBuyerModule(html, expected, page) {
-  const scripts = [...html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(scripts.filter(src => src.endsWith(entry)), [expected], `Wholesale buyer module on ${page}`);
+function verifyRevision(html, revision, page) {
+  assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + page);
 }
 
-function verifySessionScript(html, expected, page) {
-  assert.ok(html.includes(`<script src="${expected}"></script>`), 'Shared session script on ' + page);
+function verifyRotaRegistration(html, pathFor) {
+  assert.ok(html.includes(`<script src="${pathFor(rotaScript)}"></script>`), 'Rota entry script serves the reviewed asset');
+  const leave = html.match(/<template\b[^>]*\bid="rota-leave-assets"[^>]*>([\s\S]*?)<\/template>/)?.[1];
+  assert.ok(leave, 'Leave registered in the deferred Rota loader');
+  const scripts = [...leave.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/g)]
+    .map(([, src]) => src);
+  assert.deepEqual(scripts, [pathFor(leaveScript)], 'Rota leave script registered in the deferred module graph');
+  const styles = [...leave.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g)]
+    .map(([, href]) => href);
+  assert.deepEqual(styles, [pathFor(leaveStylesheet)], 'Rota leave stylesheet registered in the deferred loader');
 }
 
 async function verifyAssetPackage(assetRoot, revision) {
   verifyPins(revision);
   const manifest = JSON.parse(await readFile(join(assetRoot, '_releases/manifest.json'), 'utf8'));
   assert.equal(manifest.source, revision, 'Built asset manifest revision');
-  assert.equal(manifest.current, graph, 'Built browser asset graph');
-  assert.equal(manifest.previous, previousGraph, 'Previous browser asset graph');
-  assert.ok(manifest.retained.includes(previousGraph), 'Retained Admin and Wholesale browser asset graph');
-  for (const { path, fingerprint } of reviewedAssets) {
-    assert.ok(manifest.files.includes(path), `Missing built asset ${path}`);
-    assert.equal(manifest.byContent[path] ?? manifest.current, fingerprint, `Built fingerprint for ${path}`);
+  assert.equal(manifest.current, graph, 'Built Rota asset graph');
+  assert.equal(manifest.previous, previousGraph, 'Previous Rota asset graph');
+  assert.ok(manifest.retained.includes(previousGraph), 'Previous Rota graph is retained');
+  verifyRotaRegistration(await readFile(join(assetRoot, 'rota/index.html'), 'utf8'), ({ path }) => path);
+  for (const asset of assets) {
+    assert.ok(manifest.files.includes(asset.path), asset.path);
+    assert.equal(manifest.byContent[asset.path] ?? manifest.current, asset.release, 'Manifest release for ' + asset.path);
+    for (const path of [asset.path, immutable(asset)]) {
+      verifyBytes(path, await readFile(join(assetRoot, path.slice(1))), asset);
+    }
   }
-  const html = await readFile(join(assetRoot, 'wholesale/index.html'), 'utf8');
-  verifyBuyerModule(html, entry, '/wholesale/');
-  verifySessionScript(html, core, '/wholesale/');
-  await Promise.all(assets.map(async ({ path, digest }) => {
-    verifyBytes(path, await readFile(join(assetRoot, path.slice(1))), digest);
-  }));
-  console.log('Verified the built and retained Wholesale and Admin assets for ' + revision);
+  for (const asset of retainedAssets) {
+    const path = immutable(asset);
+    verifyBytes(path, await readFile(join(assetRoot, path.slice(1))), asset);
+  }
+  console.log('Verified the reviewed and retained Rota assets and loader registrations in the built package.');
 }
 
 function makeGet(request) {
-  return async (path, status, { origin = trade, type, cache, location = null, headers, read } = {}) => {
+  return async (origin, path, { status, type, cache, location, cookie, read } = {}) => {
     const url = new URL(path, origin);
     const response = await request(url, {
-      method: 'GET', redirect: 'manual', cache: 'no-store', headers, signal: AbortSignal.timeout(15000),
+      method: 'GET', redirect: 'manual', cache: 'no-store',
+      headers: cookie ? { cookie } : undefined, signal: AbortSignal.timeout(15000),
     });
     try {
       assert.equal(response.status, status, url.href);
       if (type) assert.match(response.headers.get('content-type') ?? '', type, url.href);
       if (cache) assert.match(response.headers.get('cache-control') ?? '', cache, url.href);
+      if (location) {
+        assert.ok(response.headers.get('location'), url.href);
+        assert.equal(new URL(response.headers.get('location'), url).href, new URL(location, url).href, url.href);
+      } else {
+        assert.equal(response.headers.get('location'), null, url.href);
+      }
       assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, url.href);
       assert.equal(response.headers.get('access-control-allow-origin'), null, url.href);
-      assert.equal(response.headers.get('location'), location, url.href);
-      assert.equal(response.headers.get('set-cookie'), null, url.href);
       await read?.(response, url.href);
     } finally {
       if (!response.bodyUsed) await response.body?.cancel();
@@ -100,95 +106,72 @@ function makeGet(request) {
   };
 }
 
-function checkSignIn(get, revision) {
-  return get('/signin', 200, {
-    type: /text\/html/, cache: /no-store/,
+function checkAsset(get, origin, asset, path, cache, cookie) {
+  return get(origin, path, {
+    status: 200, type: asset.type, cache, cookie,
     async read(response, url) {
-      assert.equal(response.headers.get('referrer-policy'), 'no-referrer', url);
-      const html = await response.text();
-      assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
-      assert.ok(html.includes(`<script src="${immutable('/wholesale/signin.js', graph)}" defer>`), 'Wholesale sign-in script on ' + url);
-      verifySessionScript(html, immutable(core, coreFingerprint), url);
+      verifyBytes(url, Buffer.from(await response.arrayBuffer()), asset);
     },
   });
 }
 
-function checkAsset(get, { origin, path, digest, cache }) {
-  return get(path, 200, {
-    origin, type: path.endsWith('.css') ? /text\/css/ : /javascript/, cache,
-    async read(response) {
-      verifyBytes(path, Buffer.from(await response.arrayBuffer()), digest);
-    },
-  });
+function verifyAssets(get, cookie) {
+  return Promise.all([rota, staff].flatMap(origin => [
+    ...assets.map(asset => checkAsset(get, origin, asset, asset.path, /must-revalidate/, cookie)),
+    ...[...assets, ...retainedAssets].map(asset => checkAsset(get, origin, asset, immutable(asset), /immutable/, cookie)),
+  ]));
 }
 
-async function checkSignedOut(get) {
-  const checkAccess = (path, origin) => get(path, 401, {
-    origin, type: /application\/json/, cache: /no-store/,
+function checkSignedOutApiBoundary(get, origin, path) {
+  return get(origin, path, {
+    status: 401, type: /application\/json/, cache: /no-store/,
     async read(response, url) {
       const body = await response.json();
       assert.equal(body.code, 'unauthenticated', url);
       assert.deepEqual(Object.keys(body).sort(), ['code', 'message'], url);
     },
   });
-  await Promise.all([
-    get('/wholesale/', 302, { location: '/signin', cache: /no-store/ }),
-    checkAccess('/api/wholesale/orders', trade),
-    checkAccess('/api/admin/consumer/editor', admin),
-    checkAccess(correctionReview, admin),
+}
+
+function verifySignedOutBoundaries(get) {
+  return Promise.all([
+    get(rota, '/', { status: 302, cache: /no-store/, location: '/signin' }),
+    get(staff, '/rota/', { status: 302, cache: /no-store/, location: '/signin?next=%2Frota%2F' }),
+    ...[rota, staff, admin].map(origin => checkSignedOutApiBoundary(get, origin, absenceReview)),
+    ...[retail, trade].map(origin => get(origin, absenceReview, { status: 404 })),
+    ...assets.flatMap(asset => [
+      get(retail, asset.path, { status: 404 }),
+      get(retail, immutable(asset), { status: 404 }),
+      get(admin, asset.path, { status: 302, cache: /no-store/, location: '/signin?next=' + encodeURIComponent(asset.path) }),
+      get(admin, immutable(asset), { status: 404 }),
+      get(trade, asset.path, { status: 302, cache: /no-store/, location: '/signin' }),
+      get(trade, immutable(asset), { status: 404 }),
+    ]),
   ]);
 }
 
-async function verifyBuyerFixture(appRoot, revision) {
+async function verifyFixture(appRoot, revision) {
   verifyPins(revision);
   const { startEditorFixture } = await import(pathToFileURL(resolve(appRoot, 'test/editor-integration-fixture.mjs')).href);
-  const fixture = await startEditorFixture();
+  const fixture = await startEditorFixture({
+    bindings: { ROTA_HOST: { type: 'text', value: new URL(rota).hostname } },
+  });
   const get = makeGet((url, init) => fixture.runtime.dispatchFetch(url.href, init));
-  async function post(origin, path, data, cookie) {
-    const response = await fixture.request(origin, path, 'POST', data, cookie);
-    const body = await response.json();
-    assert.ok(response.ok, `${path}: ${JSON.stringify(body)}`);
-    return { response, body };
-  }
   try {
-    const customer = await post(admin, '/api/admin/wholesale/customers', {
-      business: 'Local Buyer', contact: 'Fixture Buyer', email: 'buyer@example.test', address: '10 Coffee Street',
-      postcode: 'NR1 1AA', status: 'Active',
-    }, fixture.cookie);
-    const account = await post(admin, `/api/admin/wholesale/customers/${customer.body.customer.id}/account`, {
-      username: 'releasebuyer',
-    }, fixture.cookie);
-    const { response } = await post(trade, '/api/wholesale/auth/change-password', {
-      username: 'releasebuyer', password: account.body.temporaryPassword, newPassword: 'fixture-buyer-password',
-    });
-    const cookie = response.headers.getSetCookie().find(value => value.startsWith('sf_wholesale_session='))?.split(';')[0];
-    assert.ok(cookie, 'The local Worker issued the fixture buyer session.');
-    await get('/wholesale/', 200, {
-      type: /text\/html/, cache: /no-store/, headers: { cookie },
+    await get(rota, '/', {
+      status: 200, type: /text\/html/, cache: /no-store/, cookie: fixture.cookie,
       async read(response, url) {
         const html = await response.text();
-        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
-        verifyBuyerModule(html, immutable(entry, graph), url);
-        verifySessionScript(html, immutable(core, coreFingerprint), url);
+        verifyRevision(html, revision, url);
+        verifyRotaRegistration(html, immutable);
       },
     });
-    const editorPage = get('/', 200, {
-      origin: admin, type: /text\/html/, cache: /no-store/, headers: { cookie: fixture.cookie },
-      async read(response, url) {
-        const html = await response.text();
-        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
-        assert.ok(html.includes(`href="${immutable(editorCss, editorCssFingerprint)}"`), 'Admin editor stylesheet on ' + url);
-        assert.ok(html.includes(`src="${immutable('/admin/consumer.js', graph)}"`), 'Admin Consumer module on ' + url);
-        for (const path of ['/admin/wholesale.js', '/admin/wholesale-invoices.js', '/admin/quickbooks.js']) {
-          assert.ok(html.includes(`src="${immutable(path, graph)}"`), `Admin module ${path} on ${url}`);
-        }
-      },
-    });
-    await Promise.all([editorPage, checkSignIn(get, revision), checkSignedOut(get), ...assets.map(asset => checkAsset(get, asset))]);
+    await verifyAssets(get, fixture.cookie);
+    await verifySignedOutBoundaries(get);
   } finally {
     await fixture.stop();
   }
-  console.log('Verified the local Wholesale buyer and Admin editor pages and signed-out boundaries.');
+  console.log('Verified the authenticated local Rota page registers the reviewed immutable assets and the signed-out boundaries hold.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch) {
@@ -196,22 +179,30 @@ export async function verifyLiveRelease(revision, request = fetch) {
   const get = makeGet(request);
   for (let attempt = 0; ; attempt++) {
     try {
-      await Promise.all([checkSignIn(get, revision), ...assets.map(asset => checkAsset(get, asset))]);
+      await Promise.all([
+        get(staff, '/signin', {
+          status: 200, type: /text\/html/, cache: /no-store/,
+          async read(response, url) {
+            verifyRevision(await response.text(), revision, url);
+          },
+        }),
+        verifyAssets(get),
+      ]);
       break;
     } catch (error) {
       if (attempt >= 5) throw error;
       await pause(5000);
     }
   }
-  await checkSignedOut(get);
-  console.log('Verified the live Wholesale sign-in release marker, current and retained Admin and Wholesale assets, and signed-out correction boundary for ' + revision);
+  await verifySignedOutBoundaries(get);
+  console.log('Verified the public staff sign-in revision, the raw and immutable Rota leave assets, and signed-out page and API boundaries for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === '--package') {
     await verifyAssetPackage(process.argv[3], process.argv[4]);
   } else if (process.argv[2] === '--fixture') {
-    await verifyBuyerFixture(process.argv[3], process.argv[4]);
+    await verifyFixture(process.argv[3], process.argv[4]);
   } else {
     await verifyLiveRelease(process.argv[2]);
   }

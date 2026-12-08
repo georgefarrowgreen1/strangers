@@ -17,13 +17,7 @@ node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_S
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/quickbooks-migration.test.mjs test/quickbooks-number-conflict.test.mjs test/wholesale-invoice-pdf.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/quickbooks-export-api.test.mjs test/auto-invoicing.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  --test-name-pattern='verified foreign invoice' test/quickbooks-history-routing.test.mjs
-node --test --test-concurrency=1 --test-name-pattern='number conflict|number correction|next available' \
-  test/quickbooks.e2e.test.mjs test/auto-invoicing.e2e.test.mjs
+  test/rota-leave-api.test.mjs
 node --test --test-concurrency=1 \
-  test/consumer-editor-responsivelayout.e2e.test.mjs test/consumer-editor-seo.e2e.test.mjs
+  test/leave-team-off.e2e.test.mjs test/rota-mobile-leave.e2e.test.mjs test/rota-leave.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run
