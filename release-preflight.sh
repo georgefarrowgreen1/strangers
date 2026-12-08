@@ -20,6 +20,8 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/wholesale-invoices-api.test.mjs test/crm-account-billing.test.mjs test/quickbooks-webhook-security.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  test/wholesale-dispatch-queue.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   --test-name-pattern='^Staff and Admin order commits require the original session and current permission$' \
   test/request-lifetime.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
