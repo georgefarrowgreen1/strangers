@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/wholesale-buyer-account-conflict-dec8"
-BUNDLE_REF = "refs/heads/codex/wholesale-buyer-account-conflict-dec8"
-EXPECTED = "49f64f1707c14a3514fb2bb4d30d024fbde64d01"
-BASE = "09219e873a859277c08b3a39ee3518454e7fdfd7"
-EXPECTED_TREE = "235db5b58560454ba0cbc9de388f4a6906cd9032"
-TITLE = "Recover concurrent edits in Wholesale buyer accounts"
+BRANCH = "release/staff-handover-checklist-dec8"
+BUNDLE_REF = "refs/heads/codex/staff-handover-checklist-dec8"
+EXPECTED = "23d5821976754d4ec6b49ea3126466e93f85591a"
+BASE = "e034fc249fe4ec3a18e5cf294c34e55581115269"
+EXPECTED_TREE = "744c150cf9db132a697408763f49e84cb1acffba"
+TITLE = "Keep Staff handover checklist drafts visible during live updates"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
 
@@ -55,7 +55,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Rehearse the Wholesale buyer account release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Rehearse the Staff handover checklist release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -172,9 +172,9 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Wholesale buyer account release on production", "Checking the Staff and Trade sign-in release markers, the reviewed Wholesale JavaScript and CSS, and the signed-out account access boundaries.", url=url)
+    progress.update("Checking the Staff handover checklist release on production", "Checking the Staff sign-in release marker, the reviewed Today script, and signed-out data access.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff and Trade sign-in showed the merged release marker, the Wholesale JavaScript and CSS matched their reviewed raw and immutable hashes, and signed-out account routes retained their access checks.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Staff sign-in showed the merged release marker, the raw and immutable Today script matched the reviewed digest, and signed-out data routes retained their access checks.", conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -202,9 +202,9 @@ def publish(env, progress, work):
     command(["git", "merge-base", "--is-ancestor", BASE, EXPECTED], env=env, cwd=source)
     verify_base(env=env, cwd=source)
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Wholesale buyer account release",
-                    "Building and verifying Worker and retail preview assets, checking TypeScript, testing Wholesale account and role boundaries, running the buyer conflict browser fixtures, and checking the Wrangler deployment dry run.")
-    archive = work / "wholesale-buyer-account-source.tar"
+    progress.update("Testing the Staff handover checklist release",
+                    "Building and verifying Worker and retail preview assets, checking TypeScript, testing handover and role boundaries, running the checklist and composer browser fixtures, and checking the Wrangler deployment dry run.")
+    archive = work / "staff-handover-checklist-source.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
@@ -217,8 +217,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Wholesale buyer account preflight passed",
-                    "Worker and retail preview assets, TypeScript, Wholesale account and role boundaries, the buyer conflict browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
+    progress.update("Staff handover checklist preflight passed",
+                    "Worker and retail preview assets, TypeScript, handover and role boundaries, the checklist and composer browser fixtures, and the Wrangler deployment dry run passed. GitHub will now run all four application test shards.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)

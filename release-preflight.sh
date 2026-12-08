@@ -13,7 +13,6 @@ npm run build:retail-preview
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/wholesale-accounts.test.mjs test/wholesale-locations-api.test.mjs \
-  test/wholesale-domain.test.mjs test/security-boundary.test.mjs
-node --test --test-name-pattern='recover concurrent buyer account changes|reverting a phone edit supersedes a late account save' test/wholesale-locations.e2e.test.mjs
+  test/handover-api.test.mjs test/security-boundary.test.mjs
+node --test --test-concurrency=1 test/handover-checklist.e2e.test.mjs test/handover-compose.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

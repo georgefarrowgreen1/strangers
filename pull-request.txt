@@ -1,10 +1,10 @@
 ## Summary
 
-- Help Wholesale buyers recover when contact or delivery details change in another session while My account is open. Preserve their edits and other saved changes. When both sessions changed the same detail, let the buyer choose which value to save.
-- Use the existing account version and ordering identity checks on save.
+- Keep the checklist you are editing visible in Staff Today when a teammate posts a new handover note, so the Add item draft, focus and selection are preserved.
+- Return the list to its normal newest-first preview when you finish editing. Close the editor if another staff member clears the checklist and reject item changes that arrive after it was cleared.
 
 ## Verification
 
-- Build the Worker and retail preview assets, verify the Wholesale assets against the reviewed build, check TypeScript, run account and role-boundary API tests, and run Wrangler’s deployment dry run.
-- Use local browser fixtures at phone and desktop sizes to exercise two-session account conflicts, lost save replies and a late phone save.
-- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the Staff and Trade sign-in revisions, raw and immutable Wholesale JavaScript and CSS, and signed-out access using read-only requests.
+- Build the Worker and retail preview assets, verify the packaged Today script, check TypeScript, run handover and role boundary API tests, and run Wrangler’s deployment dry run.
+- Use local phone and desktop browser fixtures with two Staff accounts to exercise a live note update while editing, save the draft to the original checklist, and verify that clearing a checklist closes its editor.
+- The protected Tests workflow runs all four application shards before squash merge. After Cloudflare deploys the merged tree, the publisher checks the Staff sign-in revision, the raw and immutable Today script, and signed-out data access with read-only requests.
