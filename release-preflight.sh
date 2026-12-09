@@ -18,13 +18,7 @@ npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/production-architecture.test.mjs test/production-guards.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/wholesale-invoices-api.test.mjs test/crm-account-billing.test.mjs test/quickbooks-webhook-security.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/wholesale-dispatch-queue.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  --test-name-pattern='^Staff and Admin order commits require the original session and current permission$' \
-  test/request-lifetime.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  --test-name-pattern='^(Concurrent sends and exact retries recover one durable operation and one remote invoice|Manual export queueing requires the initiating Admin session until the job is saved)$' \
-  test/quickbooks-export-api.test.mjs
+  test/quickbooks-matches.test.mjs
+npm install --no-save --no-audit --no-fund playwright@1.63.0
+node --test --test-concurrency=1 test/quickbooks-matches.e2e.test.mjs
 node node_modules/wrangler/bin/wrangler.js deploy --dry-run

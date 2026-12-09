@@ -1,11 +1,12 @@
 ## Summary
 
-- Scope Wholesale invoice links and CRM branch information to the owning business.
-- Check the initiating Staff or Admin session and current permission when saving protected order and export changes. Preserve follow-up work after a successful save.
-- Tie QuickBooks webhook and accounting updates to the current connection, suppress duplicate work, and remove private provider details from diagnostics.
+- Start competing manual QuickBooks invoice matches with a blank order choice.
+- Choose the intended order before recording that it was already invoiced.
+- Preselect unique confident matches.
+- Conceal invoice totals in choices when Hide figures is active.
 
 ## Verification
 
-- Local invoice, CRM billing, order permission, and QuickBooks webhook and export fixtures.
-- Local Worker routes, smoke regressions, TypeScript, the asset build and Wrangler deployment dry run.
-- Public release marker and current and retained asset checks after deployment.
+- QuickBooks match API fixtures and phone and desktop browser checks for Hide figures.
+- Local Worker routes, production safeguards, TypeScript and Wrangler deployment dry run.
+- Public release marker and current and retained Admin invoice asset checks after deployment.
