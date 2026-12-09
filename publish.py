@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/quickbooks-invoice-matches-dec8"
-BUNDLE_REF = "refs/heads/audit/dec8-ambiguous-invoice-matches"
-EXPECTED = "f2d60eb579b4fb7fcaee7cf7d9125ee3bf0028e6"
-BASE = "1c2d6d9eee25077241fac03320a4901ffce3169f"
-EXPECTED_TREE = "3edcd14bc4753594dcbc6fcc2c468e65cb56a7c2"
-TITLE = "Require a choice for ambiguous QuickBooks invoice matches"
+BRANCH = "release/quickbooks-invoice-recovery-dec9"
+BUNDLE_REF = "refs/heads/feature/dec9-quickbooks-invoice-recovery-on-409"
+EXPECTED = "5afda15c003042635f531ba646cc95684efb027a"
+BASE = "fce1c2ff7c8cfd8ef496741ac62680b734e1be19"
+EXPECTED_TREE = "3c69414753b356902cc5106c0db188d7d5a1f452"
+TITLE = "Recover unconfirmed QuickBooks invoice postings"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -56,7 +56,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Verify the QuickBooks invoice match release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the QuickBooks invoice recovery release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -193,7 +193,7 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Admin invoice matching assets",
+    progress.update("Checking the Admin invoice recovery assets",
                     "Checking the exact release marker and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
@@ -231,9 +231,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the QuickBooks invoice match release",
-                    "Running the QuickBooks match API and browser tests, building the Worker, and checking public routes, smoke regressions, packaged assets, TypeScript and the Wrangler dry run.")
-    archive = work / "quickbooks-invoice-match-source.tar"
+    progress.update("Testing the QuickBooks invoice recovery release",
+                    "Running the QuickBooks export, automatic invoicing and recovery browser tests, building the Worker, and checking public routes, smoke regressions, packaged assets, TypeScript and the Wrangler dry run.")
+    archive = work / "quickbooks-invoice-recovery-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -249,8 +249,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("QuickBooks invoice match release preflight passed",
-                    "The QuickBooks match tests, Worker assets, public routes, TypeScript, smoke regressions, and Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("QuickBooks invoice recovery release preflight passed",
+                    "The QuickBooks invoice recovery tests, Worker assets, public routes, TypeScript, smoke regressions, and Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)

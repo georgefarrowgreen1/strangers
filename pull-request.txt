@@ -1,12 +1,11 @@
 ## Summary
 
-- Start competing manual QuickBooks invoice matches with a blank order choice.
-- Choose the intended order before recording that it was already invoiced.
-- Preselect unique confident matches.
-- Conceal invoice totals in choices when Hide figures is active.
+- Surface unconfirmed QuickBooks postings and recent resolutions under Admin → Wholesale → Invoicing → Today.
+- Check the original invoice in QuickBooks before deciding whether it was posted. Link a verified match while keeping customer email pending.
+- Require a fresh confirmation before retrying a verified rejection. Reuse the original invoice, payload and request ID.
 
 ## Verification
 
-- QuickBooks match API fixtures and phone and desktop browser checks for Hide figures.
+- QuickBooks export, automatic invoicing and browser fixture tests.
 - Local Worker routes, production safeguards, TypeScript and Wrangler deployment dry run.
-- Public release marker and current and retained Admin invoice asset checks after deployment.
+- Public release marker and current and retained Admin startup and invoice asset checks after deployment.
