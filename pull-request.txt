@@ -1,14 +1,12 @@
 ## Summary
 
-Strangers Coffee release `r2026-12-10`.
-
-- Add Prepare week to Staff Rota. Review accepted leave, closures, existing changes and eligible cover before adding suggested shifts to a private draft.
-- Save weekly and fortnightly routines from assigned shifts, review possible repeating patterns and pause or resume existing routines. Show contracted hours, London rest checks and recorded hours against the published plan.
-- Preserve existing shifts and published snapshots. Applying a draft requires the reviewed choices and an active Admin session. Staff see the updated rota after the separate publication step.
-- Add migrations 95 and 96 for routines, occurrence links and draft receipts after the existing bike courier migration 94.
+- Count simultaneous cover from actual presence at each site. The planner, preparation review and move preview use the same cover intervals, including partial approved absence.
+- Recheck employee eligibility when requesting or approving an open shift. The checks use current availability, site rules, approved time off and rest between shifts.
+- Preview the affected shifts before copying, clearing or publishing a week. Clear applies to eligible future shifts in an unpublished week. A change to the reviewed rota requires a fresh review before applying it.
+- Add migration 98 for recording which drafts have been cleared.
 
 ## Verification
 
-- Staff Rota preparation, staffing, migration and Chromium browser fixtures, plus QuickBooks and production regression checks.
-- Exact Worker assets, local signed-in and signed-out routes, TypeScript and Wrangler deployment dry run.
-- Protected Tests on the reviewed commit, followed by the Cloudflare build, live release marker and current and retained asset checks.
+- Staff Rota cover, pickup and week review fixtures, including concurrent changes, plus Chromium and production migration checks.
+- Exact Worker assets, signed-in and signed-out route checks, TypeScript and a Wrangler deployment dry run.
+- Protected Tests for the reviewed commit, followed by the Cloudflare build, live release marker and current and retained asset checks.
