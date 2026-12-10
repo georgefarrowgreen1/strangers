@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/rota-planning-payroll-dec10"
 BUNDLE_REF = "refs/heads/release/rota-planning-payroll-dec10"
-EXPECTED = "6f78dd6091760a45c59070d13695b95b77fce92b"
+EXPECTED = "b76b79003c7ffff88c7d329121ea03f23c0ed9c4"
 BASE = "5085282a4809c6197b59c61bf813196b6da424d2"
-EXPECTED_TREE = "39ec748699107c42020e1c4c83e0dde60c9fdd3e"
+EXPECTED_TREE = "8f888b62ae2660160bbae38d7b9bd69e510ae701"
 TITLE = "Plan Staff Rota weeks and sign off payroll"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
