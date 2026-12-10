@@ -16,10 +16,10 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/quickbooks-receipt-import-speed-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "309b0da92b22ae4d99099c559336eef27846b807"
+EXPECTED = "253ffcb50235446ae3cd52eb219271c59dd2c5ca"
 BASE = "242010e1f8d90d381f1ef3d68f1fe6444dc9e911"
 PREVIOUS = "afbafa67b7aa4261ec83e349d693e6c9a0bb46e9"
-EXPECTED_TREE = "5fa32b06ecde31a6fbe14a674c80997ee8fb673a"
+EXPECTED_TREE = "daf42be234cc68acc10217267fc85c4ef6f0de49"
 RELEASE_PR = 426
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
