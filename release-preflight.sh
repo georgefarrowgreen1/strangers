@@ -21,5 +21,9 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/quickbooks-export-api.test.mjs test/auto-invoicing.test.mjs \
   test/migration.test.mjs test/quickbooks-migration.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  test/rota-prepare.test.mjs test/rota-planning-signals.test.mjs test/rota-staffing.test.mjs \
+  test/rota.test.mjs test/bike-courier-hours.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
-node --test --test-concurrency=1 test/quickbooks.e2e.test.mjs
+node --test --test-concurrency=1 \
+  test/quickbooks.e2e.test.mjs test/rota-prepare.e2e.test.mjs test/rota-feature-loading.e2e.test.mjs

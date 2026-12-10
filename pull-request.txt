@@ -1,11 +1,14 @@
 ## Summary
 
-- Surface unconfirmed QuickBooks postings and recent resolutions under Admin → Wholesale → Invoicing → Today.
-- Check the original invoice in QuickBooks before deciding whether it was posted. Link a verified match while keeping customer email pending.
-- Require a fresh confirmation before retrying a verified rejection. Reuse the original invoice, payload and request ID.
+Strangers Coffee release `r2026-12-10`.
+
+- Add Prepare week to Staff Rota. Review accepted leave, closures, existing changes and eligible cover before adding suggested shifts to a private draft.
+- Save weekly and fortnightly routines from assigned shifts, review possible repeating patterns and pause or resume existing routines. Show contracted hours, London rest checks and recorded hours against the published plan.
+- Preserve existing shifts and published snapshots. Applying a draft requires the reviewed choices and an active Admin session. Staff see the updated rota after the separate publication step.
+- Add migrations 95 and 96 for routines, occurrence links and draft receipts after the existing bike courier migration 94.
 
 ## Verification
 
-- QuickBooks export, automatic invoicing and browser fixture tests.
-- Local Worker routes, production safeguards, TypeScript and Wrangler deployment dry run.
-- Public release marker and current and retained Admin startup and invoice asset checks after deployment.
+- Staff Rota preparation, staffing, migration and Chromium browser fixtures, plus QuickBooks and production regression checks.
+- Exact Worker assets, local signed-in and signed-out routes, TypeScript and Wrangler deployment dry run.
+- Protected Tests on the reviewed commit, followed by the Cloudflare build, live release marker and current and retained asset checks.
