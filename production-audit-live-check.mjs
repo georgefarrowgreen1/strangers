@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = 'd5fa3784d3ddc58df530';
+const current = '82c3759aefa85251105a';
 const retained = '3e3ad16ad5836cdcfe62';
 const trade = 'https://strangerscoffee.trade';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -18,6 +18,7 @@ const stylesheet = '/admin/wholesale-invoices.css';
 const receiptsFeature = '/admin/payment-hub-receipts.js';
 const payrollFeature = '/shared/payroll-review.js';
 const payrollStylesheet = '/admin/payroll-review.css';
+const dispatchFeature = '/shared/dispatch-queue.js';
 const receiptsRead = '/api/admin/wholesale/quickbooks/receipts';
 const rotaRoot = '/rota/rota.js';
 const rotaStyle = '/rota/rota.css';
@@ -82,11 +83,11 @@ const reviewed = [
     retainedLink: '8084e9a1a584e83c3e7f', retainedDigest: '709d78cddca1f85ec6be2d0a36bac9a6275f947186d9989fd9f42197e1523f43',
   },
   { origin: admin, path: '/admin/admin.js',
-    currentLink: '96c09586cdbf6a4fc8e5', currentDigest: '137ea09f6a8a5a1bb7621010974598a8d4669b3c7fa6fca82137881ef672221b',
+    currentLink: 'da190eb213c9690a2f8e', currentDigest: 'f638aecc09cc6c4d03dd4e612a95641b8963dd868cecd44e03d371e03f61114c',
     retainedLink: 'a172992c06ca6340bf4e', retainedDigest: '375544de89969cadf9305fff1c9eb056bfdf3fe4a64c2342f983f1aa5281facf',
   },
   { origin: admin, path: '/admin/wholesale.js',
-    currentDigest: 'b233674c9f7d5d4fc35aef56717f7d873d43aaad4645cc781d461dc3e57c58cb',
+    currentDigest: '95f12c7ac6a3e8aa36a2353852f7d945491e90c9afecc64464518f8c1e0963c4',
     retainedDigest: 'f4cb38036d57116110065f18c4f9c8034ffd9fb59a8e675a1cd374df2815852a',
   },
   { origin: admin, path: '/admin/wholesale-invoice-workspace.js',
@@ -107,6 +108,10 @@ const reviewed = [
   { origin: admin, path: '/shared/payroll-review.js',
     currentDigest: '8a34abd623c7eb825928b44bf612565d45953a7885a6733c50ce400a3b1b4032',
   },
+  { origin: admin, path: '/shared/dispatch-queue.js',
+    currentDigest: '67869ba64ef3d8856b38df16fc2a12ca341a16bd8948c3df331f34588654875d',
+    retainedDigest: 'b8f2d0ccabc75f5cbafaa7f19b59e451f46b84c9c50d3304bc82cc56678436d4',
+  },
   { origin: admin, path: '/admin/payroll-review.css',
     currentLink: 'ad29113404bd0a713b16', currentDigest: '5566adf11f7af4d116cad7c6997eb44464e7c3f393369fefb00c7fc03fea3634',
   },
@@ -115,7 +120,7 @@ const reviewed = [
     retainedDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '4fe93d198f4517133f9fac9878fdf030b0c5ed59641b42abfb223b3195bceb63',
+    currentDigest: 'e7ff7b68c79adb5eb9c4d142cb63dc2647352517f2cc892991e1a250efbce548',
     currentRawDigest: '977252bc21f9b2b8977acde49b4342de9fc842443d1a4d46acdf057b6e2ef9e5',
     retainedDigest: '052638a85fe7be6c57fc21d326efa2252fcd662bd3db5a714315aab474ce42e2',
     retainedRawDigest: '6c3e8ac128cec666daed4e89f838250a7355d4703f4194518449a3ea5f6d9b03',
@@ -335,8 +340,8 @@ async function verifyFixture(appRoot, revision) {
         const html = await response.text();
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
         assert.ok(html.includes(`<script type="application/x-sc-script" data-sc-module="SCAdminStarted" data-sc-required src="${pinnedAsset(startup)}"></script>`), 'Admin startup module URL on ' + url);
-        for (const path of [workspace, feature, receiptsFeature, payrollFeature]) {
-          assert.ok(html.includes(`src="${pinnedAsset(path)}"`), 'Payment Hub script URL for ' + path + ' on ' + url);
+        for (const path of [workspace, feature, receiptsFeature, payrollFeature, dispatchFeature]) {
+          assert.ok(html.includes(`src="${pinnedAsset(path)}"`), 'Admin script URL for ' + path + ' on ' + url);
         }
         for (const path of [stylesheet, payrollStylesheet]) {
           assert.ok(html.includes(`<link rel="stylesheet" href="${pinnedAsset(path)}">`), 'Payment Hub stylesheet URL for ' + path + ' on ' + url);

@@ -33,7 +33,9 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
   test/payment-hub.e2e.test.mjs test/admin-assets.e2e.test.mjs test/admin-hide-figures.e2e.test.mjs \
-  test/release-assets.e2e.test.mjs
+  test/wholesale-dispatch-queue.e2e.test.mjs test/release-assets.e2e.test.mjs
+node --test --test-concurrency=1 --test-name-pattern='Admin can open a held order' \
+  test/staff-orders-royal-mail.e2e.test.mjs
 ROTA_PREPARE_VERIFY_PACKAGED=1 ROTA_FORTNIGHT_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
   test/quickbooks.e2e.test.mjs test/rota-prepare.e2e.test.mjs test/rota-feature-loading.e2e.test.mjs \
   test/rota-prepare-published.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/rota-fortnight.e2e.test.mjs \
