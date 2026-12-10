@@ -19,8 +19,9 @@ npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/migration.test.mjs test/quickbooks-migration.test.mjs \
   test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
-  test/quickbooks-api.test.mjs test/quickbooks-webhook-security.test.mjs test/wholesale-invoices-api.test.mjs
+  test/quickbooks-api.test.mjs test/quickbooks-export-api.test.mjs \
+  test/quickbooks-webhook-security.test.mjs test/wholesale-invoices-api.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
-  test/payment-hub.e2e.test.mjs test/admin-assets.e2e.test.mjs \
+  test/payment-hub.e2e.test.mjs test/quickbooks.e2e.test.mjs test/admin-assets.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/release-assets.e2e.test.mjs

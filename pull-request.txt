@@ -1,9 +1,9 @@
 ## Summary
 
-- Classify receipts for verified Strangers shop customers as Internal shop. Keep the QuickBooks evidence visible and exclude those receipts from wholesale credit and new order allocations.
-- Show Receipt sync activity separately from the confirmed coverage and last successful check.
+- Compare receipt-to-invoice allocations with the amounts recorded when the order reservation was made. Keep earlier allocations from being counted toward a later reservation.
+- Scope Sandbox invoice links to their selected QuickBooks company.
 
 ## Verification
 
-- Payment Hub browser tests, receipt and reservation API tests, migration checks, typecheck and Wrangler deployment dry run.
-- Protected Tests on the reviewed commit before the squash merge. Public GET checks verify the Cloudflare revision, receipt access boundaries and current and retained Payment Hub assets.
+- QuickBooks receipt, reservation and invoice-link API tests, Payment Hub browser tests, migration checks, typecheck and Wrangler deployment dry run.
+- Protected Tests before squash merge and live checks for the merged Cloudflare revision, signed-out access and reviewed Payment Hub assets.

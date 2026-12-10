@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-internal-locations-dec10"
+BRANCH = "release/payment-hub-allocation-evidence-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "47d53bd447fe5fdf2e438172b33634a47487bdd8"
-BASE = "76b2a1bd3e80399830bf509bca7ae5484ccd9b2f"
-EXPECTED_TREE = "5bda0c0871b44ffea6ba3619735013bbbb3d4264"
-TITLE = "Separate internal shop receipts in Payment Hub"
+EXPECTED = "4671b9939602de70b426015b6615aed39f8d6a8d"
+BASE = "ae6f014bb79e46f20e83ff2608b1e53b20c09133"
+EXPECTED_TREE = "0197133cd9723e20d7efef15bafe3f79c3652067"
+TITLE = "Verify prior receipt allocations and scope Sandbox invoice links"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -244,8 +244,8 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub release",
-                    "Running receipt and reservation API tests, migration checks and Payment Hub browser tests. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
+    progress.update("Testing the Payment Hub allocation release",
+                    "Running allocation, reservation and QuickBooks invoice-link tests, migration checks and Payment Hub browser tests. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)

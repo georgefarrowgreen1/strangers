@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '2b1cf21045840ee728ce';
-const retained = '24968a20e06531639e4a';
+const current = 'd25258800fe6f202fc22';
+const retained = '2b1cf21045840ee728ce';
 const trade = 'https://strangerscoffee.trade';
 const admin = 'https://admin.staffstrangerscoffee.com';
 const rota = 'https://rota.staffstrangerscoffee.com';
@@ -16,33 +16,43 @@ const workspace = '/admin/wholesale-invoice-workspace.js';
 const feature = '/admin/wholesale-invoices.js';
 const stylesheet = '/admin/wholesale-invoices.css';
 const receiptsFeature = '/admin/payment-hub-receipts.js';
+const quickbooksFeature = '/admin/quickbooks.js';
 const receiptsRead = '/api/admin/wholesale/quickbooks/receipts';
-const receiptReads = [receiptsRead, receiptsRead + '?scope=internal'];
+const receiptReads = [
+  receiptsRead,
+  receiptsRead + '?scope=internal',
+  receiptsRead + '/0?env=sandbox&realmId=0',
+  '/api/admin/wholesale/quickbooks/exports/0/review?environment=sandbox&realmId=0&remoteId=0',
+];
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
   { origin: admin, path: '/admin/admin.js',
     currentLink: 'ad20bfb3c1dbc7d0a087', currentDigest: '197212dadc33b9af79838240863f819bd1a1f63685822b4b4151569c4cf89509',
-    retainedLink: '6869051feadeb95158ef', retainedDigest: '73cf1fbbd3760885667235825c042de40e6252f4fb6b5b2b9f515b62886a6678',
+    retainedLink: 'ad20bfb3c1dbc7d0a087', retainedDigest: '197212dadc33b9af79838240863f819bd1a1f63685822b4b4151569c4cf89509',
+  },
+  { origin: admin, path: '/admin/wholesale.js',
+    currentDigest: '6ff9f3a9b547c39e3f5c25885cf55b92fc097b1c99e8be5e02bb5b88f24c92c2',
+    retainedDigest: 'cd0c637ae93b9c06bd7900a9dcd362ded2617d381b7fcad2fec71255cade36d7',
   },
   { origin: admin, path: '/admin/wholesale-invoice-workspace.js',
     currentDigest: '8da6df54e22f2145661bd176b7d000c69389ca7c707affc0914fa8d32c48067c',
-    retainedDigest: '3c710a2ad191e643fc8dbf7541b2df9420f828e1a61ef2d029b239a89a6ffd2a',
+    retainedDigest: '8da6df54e22f2145661bd176b7d000c69389ca7c707affc0914fa8d32c48067c',
   },
   { origin: admin, path: '/admin/wholesale-invoices.js',
-    currentDigest: '2e516e49ddd00ed04cd6bff1c6bc2087f45f409e695d56d46da7f2008165b9c4',
-    retainedDigest: '8fd7d725898b6c8e54e9f9a3ea535cb7473373bef0c8af8a4785b5c1bdf91617',
+    currentDigest: '166b832677630e1e38f1e4ec03c60a342c34016d02e450550b8685ae6411a66a',
+    retainedDigest: '2e516e49ddd00ed04cd6bff1c6bc2087f45f409e695d56d46da7f2008165b9c4',
   },
   { origin: admin, path: '/admin/wholesale-invoices.css',
     currentLink: '205b33d070cc1b0a332b', currentDigest: '404ad7b80dc7f93cbb176214d08bde968e893ddf67d126c5bb30b685fc9c4a61',
-    retainedLink: '56482965dba727b0e55e', retainedDigest: 'ec7212a6a718213fd1ec9e969dc33de12aa7d9696fec2ee32d0531dc790fd6cd',
+    retainedLink: '205b33d070cc1b0a332b', retainedDigest: '404ad7b80dc7f93cbb176214d08bde968e893ddf67d126c5bb30b685fc9c4a61',
   },
   { origin: admin, path: '/admin/payment-hub-receipts.js',
-    currentDigest: '10b8e53dfe7aeaa95a771f5973495aa173bc79316a4d3dee0de7de914e175238',
-    retainedDigest: '5ab3e728475032c87f4323edbdcddef76c8500633a15ae49022d65a1875ec5c5',
+    currentDigest: 'f16eedd5bf468c6e18a4b6bc55c04e66321d945793bd59524e14e6a1f8161d95',
+    retainedDigest: '10b8e53dfe7aeaa95a771f5973495aa173bc79316a4d3dee0de7de914e175238',
   },
-  { origin: admin, path: '/admin/wholesale.js',
-    currentDigest: 'cd0c637ae93b9c06bd7900a9dcd362ded2617d381b7fcad2fec71255cade36d7',
-    retainedDigest: '19bf3741bb113dde0b5e6443256103529ee1a8034780c265d7a14610556d6503',
+  { origin: admin, path: '/admin/quickbooks.js',
+    currentDigest: '5a10d7a5788c8a4bc5ad2701ec1b021bff8b72af765f49d18948751c5c90d28d',
+    retainedDigest: '5e6a736990418e249cfa4e8e29bd4c5da6eaafa8888663e05a7a70362da2aef4',
   },
 ];
 const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
@@ -168,6 +178,7 @@ function verifyPublicAssets(revision, request, liveRetry) {
     ]),
     ...[rota, retail, trade].flatMap(origin => [
       get(pinnedAsset(receiptsFeature), origin, 404),
+      get(pinnedAsset(quickbooksFeature), origin, 404),
       get(pinnedAsset(workspace), origin, 404),
       get(pinnedAsset(stylesheet), origin, 404),
     ]),
@@ -197,7 +208,7 @@ async function verifyFixture(appRoot, revision) {
         const html = await response.text();
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
         assert.ok(html.includes(`<script type="application/x-sc-script" data-sc-module="SCAdminStarted" data-sc-required src="${pinnedAsset(startup)}"></script>`), 'Admin startup module URL on ' + url);
-        for (const path of [workspace, feature, receiptsFeature]) {
+        for (const path of [workspace, feature, receiptsFeature, quickbooksFeature]) {
           assert.ok(html.includes(`src="${pinnedAsset(path)}"`), 'Admin script URL for ' + path + ' on ' + url);
         }
         assert.ok(html.includes(`<link rel="stylesheet" href="${pinnedAsset(stylesheet)}">`), 'Payment Hub stylesheet URL on ' + url);
