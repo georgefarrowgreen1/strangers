@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "24795f887abc5cc6f04c2823957382dcd4ed9b72"
+EXPECTED = "bb7f187520d944ffec6531d32eee75dd8d6a9213"
 BASE = "2c01513cc6c0ff87505e131c9dec8bf1db19494e"
-EXPECTED_TREE = "142e71e90cfc101e3797bd3f2e55a4227f44dacc"
+EXPECTED_TREE = "3977625595013f8324c1b80ed35f44d49c3d0576"
 TITLE = "Add the Admin Payment Hub"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
