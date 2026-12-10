@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '3e3ad16ad5836cdcfe62';
-const retained = '21beeeeb88df2d161bd6';
+const current = 'd5fa3784d3ddc58df530';
+const retained = '3e3ad16ad5836cdcfe62';
 const trade = 'https://strangerscoffee.trade';
 const admin = 'https://admin.staffstrangerscoffee.com';
 const rota = 'https://rota.staffstrangerscoffee.com';
@@ -15,6 +15,10 @@ const startup = '/admin/admin.js';
 const workspace = '/admin/wholesale-invoice-workspace.js';
 const feature = '/admin/wholesale-invoices.js';
 const stylesheet = '/admin/wholesale-invoices.css';
+const receiptsFeature = '/admin/payment-hub-receipts.js';
+const payrollFeature = '/shared/payroll-review.js';
+const payrollStylesheet = '/admin/payroll-review.css';
+const receiptsRead = '/api/admin/wholesale/quickbooks/receipts';
 const rotaRoot = '/rota/rota.js';
 const rotaStyle = '/rota/rota.css';
 const planner = '/rota/planner.js';
@@ -45,20 +49,21 @@ const adminReads = [
 ];
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
-  { origin: rota, path: rotaRoot,
-    currentDigest: '1ba237df2462ba846af692f85320aa64d990b5d7fc9f0c469ad1a711829528ad',
-    retainedDigest: 'e16b8fb982667de996c57e42138eec71feb40955750d9b6b814f480ce2848c15',
+  { origin: rota, path: '/rota/rota.js',
+    currentDigest: '4345d0492c454f487de6c0aa70dc8d9618aad98b4139661c177e6c5ac6f18b18',
+    retainedDigest: '1ba237df2462ba846af692f85320aa64d990b5d7fc9f0c469ad1a711829528ad',
   },
-  { origin: rota, path: planner,
+  { origin: rota, path: '/rota/planner.js',
     currentDigest: '062007d442f42ae9673958b7252f76852910b6e62b3fb46c80e1aaf0d3b72247',
-    retainedDigest: '58a6002c6cc5140661b2517432d05593d793369128139290a8e066b0b1fa234a',
+    retainedDigest: '062007d442f42ae9673958b7252f76852910b6e62b3fb46c80e1aaf0d3b72247',
   },
   { origin: rota, path: '/rota/prepare-week.js',
     currentDigest: '43468556b96f7c5d87fc4ff84c0dc9e961433b566519cdcce9dd6681a2055b6c',
-    retainedDigest: '6dbbe46fd517cd54b58fe1d50126fe9746fefc1b059402bfe9909aef1d6d327f',
+    retainedDigest: '43468556b96f7c5d87fc4ff84c0dc9e961433b566519cdcce9dd6681a2055b6c',
   },
   { origin: rota, path: '/rota/fortnight.js',
     currentDigest: 'd304b818a56845f919c91b68e7e282f18d10a5c72452cda9ce139f069889bbf5',
+    retainedDigest: 'd304b818a56845f919c91b68e7e282f18d10a5c72452cda9ce139f069889bbf5',
   },
   { origin: rota, path: '/rota/move-impact.js',
     currentDigest: '1c26bc0ad2ad0d6c318698393c4944b43ecb861b6fd63344b3312a21c14742e1',
@@ -68,36 +73,88 @@ const reviewed = [
     currentDigest: '8d15eafaf13946366a6d1cd0e50ee07af94d11f4ce12aacc5ecf695b07fdab2d',
     retainedDigest: '8d15eafaf13946366a6d1cd0e50ee07af94d11f4ce12aacc5ecf695b07fdab2d',
   },
-  { origin: rota, path: plannerStyle,
+  { origin: rota, path: '/rota/planner.css',
     currentLink: '92a74bf1ffd5b6015bdf', currentDigest: '87dbb31ad6aeb7cb9dca98451e0c79308c904ed8305397717929e51e62af492c',
-    retainedLink: '967318866e884397988c', retainedDigest: 'c2a9095a4a4dafa12d16d1d2f44edbd3d0f57905d86440bfc0952ac723da2cd0',
+    retainedLink: '92a74bf1ffd5b6015bdf', retainedDigest: '87dbb31ad6aeb7cb9dca98451e0c79308c904ed8305397717929e51e62af492c',
   },
-  { origin: rota, path: rotaStyle,
+  { origin: rota, path: '/rota/rota.css',
     currentLink: '8084e9a1a584e83c3e7f', currentDigest: '709d78cddca1f85ec6be2d0a36bac9a6275f947186d9989fd9f42197e1523f43',
-    retainedLink: '4c4cd4d32f13fdcf9566', retainedDigest: '3e1cd336c459412f1a8b16bbad641517b37889d42e725440719c261bf3001c98',
+    retainedLink: '8084e9a1a584e83c3e7f', retainedDigest: '709d78cddca1f85ec6be2d0a36bac9a6275f947186d9989fd9f42197e1523f43',
   },
-  { origin: admin, path: startup,
-    currentLink: 'a172992c06ca6340bf4e', currentDigest: '375544de89969cadf9305fff1c9eb056bfdf3fe4a64c2342f983f1aa5281facf',
-    retainedLink: '32a9a8dc2d03594a74d6', retainedDigest: '8287b688bbda4a7da501f56cb126d1f84e98b53d1b494fa327a941eb32296ed3',
+  { origin: admin, path: '/admin/admin.js',
+    currentLink: '96c09586cdbf6a4fc8e5', currentDigest: '137ea09f6a8a5a1bb7621010974598a8d4669b3c7fa6fca82137881ef672221b',
+    retainedLink: 'a172992c06ca6340bf4e', retainedDigest: '375544de89969cadf9305fff1c9eb056bfdf3fe4a64c2342f983f1aa5281facf',
   },
-  { origin: admin, path: workspace,
-    currentDigest: '2d54c957ed655969c569abb19e83d57e43b28e8b04b3d50f546b936c785cb7de',
+  { origin: admin, path: '/admin/wholesale.js',
+    currentDigest: 'b233674c9f7d5d4fc35aef56717f7d873d43aaad4645cc781d461dc3e57c58cb',
+    retainedDigest: 'f4cb38036d57116110065f18c4f9c8034ffd9fb59a8e675a1cd374df2815852a',
+  },
+  { origin: admin, path: '/admin/wholesale-invoice-workspace.js',
+    currentDigest: '3c710a2ad191e643fc8dbf7541b2df9420f828e1a61ef2d029b239a89a6ffd2a',
     retainedDigest: '2d54c957ed655969c569abb19e83d57e43b28e8b04b3d50f546b936c785cb7de',
   },
-  { origin: admin, path: feature,
-    currentDigest: '4a7422b7b6adab7b2e1a583d3c713898ce6c7989058ea70621d4d063f91e6f80',
+  { origin: admin, path: '/admin/wholesale-invoices.js',
+    currentDigest: 'c2869cf9e7feeedcd8d616831b244ac1068943251421165dc7f8709ff308cbbe',
     retainedDigest: '4a7422b7b6adab7b2e1a583d3c713898ce6c7989058ea70621d4d063f91e6f80',
   },
-  { origin: admin, path: stylesheet,
-    currentLink: '068fd49bb17cf5512cd1', currentDigest: '062defa88f70675df10bad075a2dcd327fddfbea5ebc52fdc787b9cd8569af68',
+  { origin: admin, path: '/admin/wholesale-invoices.css',
+    currentLink: '56482965dba727b0e55e', currentDigest: 'ec7212a6a718213fd1ec9e969dc33de12aa7d9696fec2ee32d0531dc790fd6cd',
     retainedLink: '068fd49bb17cf5512cd1', retainedDigest: '062defa88f70675df10bad075a2dcd327fddfbea5ebc52fdc787b9cd8569af68',
   },
+  { origin: admin, path: '/admin/payment-hub-receipts.js',
+    currentDigest: 'bc2aaa56d6a7be7aa2cd2f1ac8c7e9793af12eca44c4052a789a62c74fafcacc',
+  },
+  { origin: admin, path: '/shared/payroll-review.js',
+    currentDigest: '8a34abd623c7eb825928b44bf612565d45953a7885a6733c50ce400a3b1b4032',
+  },
+  { origin: admin, path: '/admin/payroll-review.css',
+    currentLink: 'ad29113404bd0a713b16', currentDigest: '5566adf11f7af4d116cad7c6997eb44464e7c3f393369fefb00c7fc03fea3634',
+  },
+  { origin: admin, path: '/admin/quickbooks.js',
+    currentDigest: '5e6a736990418e249cfa4e8e29bd4c5da6eaafa8888663e05a7a70362da2aef4',
+    retainedDigest: '7ef880578c8d3f448f3552da9acf866dca0b48067a63cf2762082e73868b8809',
+  },
+  { origin: admin, path: '/admin/wholesale-insights.js',
+    currentDigest: '4fe93d198f4517133f9fac9878fdf030b0c5ed59641b42abfb223b3195bceb63',
+    currentRawDigest: '977252bc21f9b2b8977acde49b4342de9fc842443d1a4d46acdf057b6e2ef9e5',
+    retainedDigest: '052638a85fe7be6c57fc21d326efa2252fcd662bd3db5a714315aab474ce42e2',
+    retainedRawDigest: '6c3e8ac128cec666daed4e89f838250a7355d4703f4194518449a3ea5f6d9b03',
+  },
+  { origin: admin, path: '/admin/crm-account.js',
+    currentDigest: 'd9d1e7988489e8a0bcdd22809c6ed2a100347f920507c8d5a8625c732607f10f',
+    retainedDigest: 'd6934fc5a96d6a5187f67d64178604373585825414b2845271db1640da51fc7d',
+  },
+  { origin: admin, path: '/admin/crm-account-billing.js',
+    currentDigest: 'b4fb6b4d413ebcc6b201fcfe91c990abba958962e5f3c6d4bdda2dbbc36b07d5',
+    retainedDigest: '0edb32fc9736a37ca566a029b3b3692fc65822a467dd510041c5a1ab6c60654f',
+  },
+  { origin: admin, path: '/admin/crm-account-coffee.js',
+    currentDigest: '4b27df78827b9dfd8ecd8b6361252147cde03ecb312e04790696619151af37bf',
+    retainedDigest: 'eeb1b9e35d3ec8250f6cba204d59219a8d53eca81efbf3732132a0de65b9832b',
+  },
+  { origin: admin, path: '/admin/overview.js',
+    currentDigest: 'bcdab684df03cc0462998893e5ad28ab369384ae1ee69859ae5321331ee315be',
+    retainedDigest: 'ca262303d499911818b369e95162cd0b5d737f1760bb398b4a62197b5cda361c',
+  },
+  { origin: admin, path: '/admin/quickbooks-history.js',
+    currentDigest: '6801ec847775a3db5c48ea2032c9723919788bc4d4e78e79ad3df7afdbccce77',
+    retainedDigest: '510be57a5ecac1dac15a3e1119e3df051dc3b46cdd335147be7234c59660d3d3',
+  },
+  { origin: admin, path: '/admin/settings.js',
+    currentDigest: 'c92f24b2cb12589b0d29f49824b0eba88343406cc475f1fdcb483b052d6e536d',
+    retainedDigest: '8bc7eb4c3a3af91d1d7be7263bdbbd042f641ebb8e878bf79ccdc4114c77015b',
+  },
+  { origin: admin, path: '/admin/wholesale-tabs.js',
+    currentDigest: '01abdf42b1ae79abf8f2123df15e198860f0a3cbb069a11fbc1edc42a6babc81',
+    retainedDigest: 'fc28bd9e74179a9c5bc3234d0d0237495a6ff0cc933fc4d25b5f6616e3c96acb',
+  },
 ];
-const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest }) => {
+const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
+  currentRawDigest = currentDigest, retainedRawDigest = retainedDigest }) => {
   const currentPaths = [...new Set([current, currentLink])].map(id => version(id, path));
   const retainedPaths = retainedDigest ? [...new Set([retained, retainedLink])].map(id => version(id, path)) : [];
   return [
-    { origin, path, digest: currentDigest, previousDigest: retainedDigest, cache: /must-revalidate/ },
+    { origin, path, digest: currentRawDigest, previousDigest: retainedRawDigest, cache: /must-revalidate/ },
     ...currentPaths.map(path => ({ origin, path, digest: currentDigest, cache: /immutable/ })),
     ...retainedPaths.filter(path => !currentPaths.includes(path))
       .map(path => ({ origin, path, digest: retainedDigest, cache: /immutable/ })),
@@ -114,11 +171,13 @@ function verifyPins(revision) {
   assert.match(current, /^[a-f0-9]{20}$/, 'Reviewed browser asset graph');
   assert.match(retained, /^[a-f0-9]{20}$/, 'Reviewed previous browser asset graph');
   assert.notEqual(current, retained);
-  for (const { path, currentLink, retainedLink, currentDigest, retainedDigest } of reviewed) {
+  for (const { path, currentLink, retainedLink, currentDigest, retainedDigest, currentRawDigest, retainedRawDigest } of reviewed) {
     if (currentLink) assert.match(currentLink, /^[a-f0-9]{20}$/, 'Current fingerprint for ' + path);
     if (retainedLink) assert.match(retainedLink, /^[a-f0-9]{20}$/, 'Previous fingerprint for ' + path);
     assert.match(currentDigest, /^[a-f0-9]{64}$/, 'Current digest for ' + path);
     if (retainedDigest) assert.match(retainedDigest, /^[a-f0-9]{64}$/, 'Previous digest for ' + path);
+    if (currentRawDigest) assert.match(currentRawDigest, /^[a-f0-9]{64}$/, 'Current unversioned digest for ' + path);
+    if (retainedRawDigest) assert.match(retainedRawDigest, /^[a-f0-9]{64}$/, 'Previous unversioned digest for ' + path);
     if (currentLink && currentLink === retainedLink) assert.equal(currentDigest, retainedDigest, path);
   }
 }
@@ -141,7 +200,7 @@ async function verifyAssetPackage(assetRoot, revision) {
   await Promise.all(assets.map(async ({ path, digest }) => {
     assert.equal(sha256(await readFile(join(assetRoot, path.slice(1)))), digest, `Asset digest for ${path}`);
   }));
-  console.log('Verified the exact package and current and retained Staff Rota and Admin assets.');
+  console.log('Verified the exact package and current and retained Payment Hub, Staff Rota and Admin assets.');
 }
 
 function makeGet(request) {
@@ -209,6 +268,9 @@ function verifyPublicAssets(revision, request, liveRetry) {
     get('/', admin, 302, { location: '/signin', cache: /no-store/ }),
     get('/', rota, 302, { location: '/signin', cache: /no-store/ }),
     ...adminReads.map(path => get(path, admin, 401, requiresSignIn)),
+    get(receiptsRead, admin, 401, requiresSignIn),
+    get(receiptsRead, retail, 404),
+    get(receiptsRead, trade, 404),
     ...rotaReads.flatMap(path => [get(path, rota, 401, requiresSignIn), get(path, retail, 404)]),
     ...payrollReads.flatMap(path => [
       get(path, rota, 401, requiresSignIn), get(path, admin, 401, requiresSignIn),
@@ -216,6 +278,10 @@ function verifyPublicAssets(revision, request, liveRetry) {
     ]),
     get(pinnedAsset(startup), rota, 404),
     get(pinnedAsset(rotaRoot), admin, 404),
+    ...[rota, retail, trade].map(origin => get(pinnedAsset(receiptsFeature), origin, 404)),
+    ...[rota, retail, trade].map(origin => get(pinnedAsset(payrollStylesheet), origin, 404)),
+    ...[retail, trade].map(origin => get(pinnedAsset(payrollFeature), origin, 404)),
+    verifyPublicAsset(request, { ...assets.find(asset => asset.path === pinnedAsset(payrollFeature)), origin: rota }, liveRetry),
     get(pinnedAsset(startup), retail, 404),
     get(pinnedAsset(rotaRoot), trade, 404),
     ...assets.map(asset => verifyPublicAsset(request, asset, liveRetry)),
@@ -269,9 +335,12 @@ async function verifyFixture(appRoot, revision) {
         const html = await response.text();
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
         assert.ok(html.includes(`<script type="application/x-sc-script" data-sc-module="SCAdminStarted" data-sc-required src="${pinnedAsset(startup)}"></script>`), 'Admin startup module URL on ' + url);
-        assert.ok(html.includes(`<script type="application/x-sc-script" data-sc-module="WholesaleInvoiceWorkspace" data-sc-group="wh-invoices" src="${pinnedAsset(workspace)}"></script>`), 'Invoice workspace module URL on ' + url);
-        assert.ok(html.includes(`<script type="application/x-sc-script" data-sc-module="WholesaleInvoices" data-sc-needs="WholesaleQuickBooks WholesaleInvoiceWorkflows WholesaleInvoiceWorkspace" data-sc-group="wh-invoices" src="${pinnedAsset(feature)}"></script>`), 'Invoice feature module URL on ' + url);
-        assert.ok(html.includes(`<template data-sc-group="wh-invoices"><link rel="stylesheet" href="${pinnedAsset(stylesheet)}"></template>`), 'Invoice stylesheet URL on ' + url);
+        for (const path of [workspace, feature, receiptsFeature, payrollFeature]) {
+          assert.ok(html.includes(`src="${pinnedAsset(path)}"`), 'Payment Hub script URL for ' + path + ' on ' + url);
+        }
+        for (const path of [stylesheet, payrollStylesheet]) {
+          assert.ok(html.includes(`<link rel="stylesheet" href="${pinnedAsset(path)}">`), 'Payment Hub stylesheet URL for ' + path + ' on ' + url);
+        }
       },
     });
     await get('/', rota, 200, {
@@ -280,6 +349,7 @@ async function verifyFixture(appRoot, revision) {
         const html = await response.text();
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
         assert.ok(html.includes(`<script src="${pinnedAsset(rotaRoot)}"></script>`), 'Staff Rota startup URL on ' + url);
+        assert.ok(html.includes(`<script src="${pinnedAsset(payrollFeature)}"></script>`), 'Payroll review script URL on ' + url);
         assert.ok(html.includes(`<link rel="stylesheet" href="${pinnedAsset(rotaStyle)}">`), 'Staff Rota stylesheet URL on ' + url);
         const plannerAssets = `<script type="module" src="${pinnedAsset(planner)}"></script><link rel="stylesheet" href="${pinnedAsset(plannerStyle)}">`;
         assert.ok(html.includes(`<template id="rota-planner-assets">${plannerAssets}</template>`), 'Staff Rota planner assets on ' + url);
@@ -288,7 +358,7 @@ async function verifyFixture(appRoot, revision) {
   } finally {
     await fixture.stop();
   }
-  console.log('Verified payroll route and host boundaries and exact assets linked by the local Staff Rota and Admin pages.');
+  console.log('Verified Payment Hub and payroll host boundaries and exact assets linked by the local Staff Rota and Admin pages.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch) {
@@ -296,7 +366,7 @@ export async function verifyLiveRelease(revision, request = fetch) {
   await verifyPublicAssets(revision, request, {
     now: () => performance.now(), wait: pause, duration: 90_000, interval: 5_000,
   });
-  console.log('Verified the live release marker, signed-out access boundaries, and current and retained Staff Rota and Admin invoice assets for ' + revision);
+  console.log('Verified the live release marker, signed-out access boundaries, and current and retained Payment Hub, Staff Rota and Admin assets for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

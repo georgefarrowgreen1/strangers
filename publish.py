@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/rota-planning-payroll-dec10"
-BUNDLE_REF = "refs/heads/release/rota-planning-payroll-dec10"
-EXPECTED = "b76b79003c7ffff88c7d329121ea03f23c0ed9c4"
-BASE = "5085282a4809c6197b59c61bf813196b6da424d2"
-EXPECTED_TREE = "8f888b62ae2660160bbae38d7b9bd69e510ae701"
-TITLE = "Plan Staff Rota weeks and sign off payroll"
+BRANCH = "release/payment-hub-dec10"
+BUNDLE_REF = f"refs/heads/{BRANCH}"
+EXPECTED = "9fb17f03f59183fa0f7e9584e48de2c107afae58"
+BASE = "2c01513cc6c0ff87505e131c9dec8bf1db19494e"
+EXPECTED_TREE = "48168726f165366baa5f871987e4e66493889ba7"
+TITLE = "Add the Admin Payment Hub"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -56,7 +56,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Verify the Staff Rota release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the Payment Hub release against the new main before publishing.")
 
 
 def verify_release_pr(pr):
@@ -193,8 +193,8 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking the Staff Rota and Admin invoice assets",
-                    "Checking the exact release marker and the reviewed current and retained asset bytes.", url=url)
+    progress.update("Checking Payment Hub access and browser assets",
+                    "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
 
@@ -231,9 +231,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Staff Rota planning and payroll release",
-                    "Running Staff Rota preparation, recurring shift, two-week planning, payroll, browser and migration tests, QuickBooks regression tests, the Worker build, signed-out routes, TypeScript and the Wrangler deployment dry run.")
-    archive = work / "rota-planning-payroll-source.tar"
+    progress.update("Testing the Payment Hub release",
+                    "Running the Payment Hub API, migration and browser tests alongside Staff Rota and QuickBooks regressions. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
+    archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -249,8 +249,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Staff Rota planning and payroll release preflight passed",
-                    "Staff Rota and QuickBooks regression tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("Payment Hub release preflight passed",
+                    "Payment Hub, Staff Rota and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
@@ -329,7 +329,7 @@ def publish(env, progress, work):
 
 def main():
     progress = Progress()
-    with tempfile.TemporaryDirectory(prefix="staff-rota-publisher-") as directory:
+    with tempfile.TemporaryDirectory(prefix="payment-hub-publisher-") as directory:
         work = Path(directory)
         auth_dir = work / "github-auth"
         auth_dir.mkdir(mode=0o700)

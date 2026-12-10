@@ -1,13 +1,11 @@
 ## Summary
 
-- Prepare a draft from recurring shifts or a saved published rota. Review the proposed additions and choose where to replace a draft shift.
-- Edit or skip one recurring occurrence, or review a change from a chosen date onwards. Keep dated exceptions and recorded hours when preparing later drafts.
-- Plan two weeks from Week. See publication status, upcoming approved leave and the earliest cover gaps. Each gap opens its site and day at the affected interval.
-- Review weekly or monthly payroll, resolve items that need checking, and sign off the reviewed hours before downloading payroll and shift CSVs.
-- Add migrations 99 and 100 to preserve recurring exceptions, routine history and payroll sign-offs.
+- Add Payment Hub to Admin with Today, Invoices, Payments and Reconciliation. Route previous invoicing links and entry points to their Payment Hub views.
+- Bring invoice queues, QuickBooks receipt evidence, customer billing, sales reports and payroll review into the workspace. Preserve payment and billing access checks and the existing invoice and payroll documents.
+- Add company-scoped receipt, reservation and application records in additive migrations 101 and 102. Review each reservation or application against its saved evidence and the current QuickBooks state.
 
 ## Verification
 
-- Staff Rota preparation, recurring shift, two-week planning and payroll fixtures, plus Chromium and production migration checks.
-- Exact Worker assets, signed-in and signed-out route checks, TypeScript and a Wrangler deployment dry run.
-- Protected Tests for the reviewed commit, followed by the Cloudflare build, live release marker and current and retained asset checks.
+- Payment Hub API, migration and browser fixtures, along with the covered QuickBooks, wholesale invoicing, Staff Rota and payroll workflows.
+- TypeScript, Wrangler deployment dry run, packaged assets and signed-out route checks.
+- Protected Tests on the reviewed commit before squash merge. Public GET checks verify the Cloudflare revision, access boundaries and the current and retained asset bytes.
