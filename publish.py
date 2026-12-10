@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-allocation-evidence-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "2d90abd2cbdd4255e5ec8539b170ff88506f4198"
+EXPECTED = "d04e26f781b127408aaaff6998ceb36901ec6526"
 BASE = "ae6f014bb79e46f20e83ff2608b1e53b20c09133"
-EXPECTED_TREE = "b4c960d4466aacc69a2897afd9862e54a8814259"
+EXPECTED_TREE = "b5eaff51dbf30bbf6baf9229e514e5cef6b0d277"
 TITLE = "Verify prior receipt allocations and scope Sandbox invoice links"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
