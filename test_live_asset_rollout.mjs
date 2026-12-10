@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { verifyPublicAsset } from './production-audit-live-check.mjs';
+
+const previous = 'reviewed previous bytes';
+const current = 'reviewed current bytes';
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const unversioned = {
+  origin: 'https://rota.staffstrangerscoffee.com',
+  path: '/rota/staffing.js',
+  digest: digest(current),
+  previousDigest: digest(previous),
+  cache: /must-revalidate/,
+};
+
+function fixture(responses) {
+  const calls = [];
+  const waits = [];
+  let elapsed = 0;
+  const request = async (url, options) => {
+    assert.equal(options.method, 'GET');
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'manual');
+    const next = responses[Math.min(calls.length, responses.length - 1)];
+    calls.push(url.pathname);
+    const { body, status, headers } = typeof next === 'string' ? { body: next } : next;
+    return new Response(body, {
+      status,
+      headers: {
+        'content-type': 'text/javascript',
+        'cache-control': 'public, max-age=0, must-revalidate',
+        'x-robots-tag': 'noindex',
+        ...headers,
+      },
+    });
+  };
+  return {
+    request, calls, waits,
+    retry: {
+      now: () => elapsed, duration: 90_000, interval: 5_000,
+      async wait(delay) {
+        waits.push(delay);
+        elapsed += delay;
+      },
+    },
+  };
+}
+
+test('a live unversioned asset succeeds once its known prior bytes give way to the current digest', async () => {
+  const { request, retry, calls, waits } = fixture([previous, previous, current]);
+  await verifyPublicAsset(request, unversioned, retry);
+  assert.deepEqual(calls, Array(3).fill(unversioned.path));
+  assert.deepEqual(waits, [5_000, 5_000]);
+});
+
+test('the known prior digest fails at the end of the bounded rollout window', async () => {
+  const { request, retry, calls, waits } = fixture([previous]);
+  await assert.rejects(verifyPublicAsset(request, unversioned, retry), /Asset digest for \/rota\/staffing\.js/);
+  assert.equal(calls.length, 18);
+  assert.equal(waits.length, 17);
+  assert.ok(retry.now() < retry.duration);
+  assert.ok(retry.now() + retry.interval >= retry.duration);
+});
+
+test('a digest outside the reviewed pair fails on the first response with those bytes', async () => {
+  const { request, retry, calls, waits } = fixture([previous, 'unexpected bytes', current]);
+  await assert.rejects(verifyPublicAsset(request, unversioned, retry), /Asset digest/);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(waits, [5_000]);
+});
+
+test('fixture and immutable asset verification fail immediately on prior bytes', async () => {
+  const local = fixture([previous, current]);
+  await assert.rejects(verifyPublicAsset(local.request, unversioned), /Asset digest/);
+  assert.equal(local.calls.length, 1);
+
+  const immutable = fixture([{ body: previous, headers: { 'cache-control': 'public, immutable' } }, current]);
+  await assert.rejects(verifyPublicAsset(immutable.request, {
+    ...unversioned, path: '/_releases/reviewed/rota/staffing.js', cache: /immutable/,
+  }, immutable.retry), /Asset digest/);
+  assert.equal(immutable.calls.length, 1);
+  assert.deepEqual(immutable.waits, []);
+});
+
+test('a matching prior digest cannot make failed response checks retryable', async () => {
+  for (const next of [
+    { status: 401 },
+    { headers: { 'cache-control': 'private, no-store' } },
+    { headers: { 'set-cookie': 'example=1' } },
+    { headers: { 'access-control-allow-origin': '*' } },
+  ]) {
+    const { request, retry, calls, waits } = fixture([{ body: previous, ...next }, current]);
+    await assert.rejects(verifyPublicAsset(request, unversioned, retry));
+    assert.equal(calls.length, 1);
+    assert.deepEqual(waits, []);
+  }
+});

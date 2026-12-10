@@ -23,8 +23,12 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/migration.test.mjs test/quickbooks-migration.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/rota-prepare.test.mjs test/rota-planning-signals.test.mjs test/rota-staffing.test.mjs \
+  test/rota-prepare-published.test.mjs test/rota-occurrences.test.mjs test/rota-fortnight.test.mjs \
   test/rota.test.mjs test/rota-week-review.test.mjs test/rota-changes.test.mjs test/bike-courier-hours.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  --test-name-pattern='payroll|CSV exports' test/rota-leave-api.test.mjs test/production-audit.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
-ROTA_PREPARE_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
+ROTA_PREPARE_VERIFY_PACKAGED=1 ROTA_FORTNIGHT_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
   test/quickbooks.e2e.test.mjs test/rota-prepare.e2e.test.mjs test/rota-feature-loading.e2e.test.mjs \
-  test/rota-week-review.e2e.test.mjs test/rota.e2e.test.mjs test/rota-identity.e2e.test.mjs
+  test/rota-prepare-published.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/rota-fortnight.e2e.test.mjs \
+  test/rota-week-review.e2e.test.mjs test/rota.e2e.test.mjs test/rota-identity.e2e.test.mjs test/payroll-export.e2e.test.mjs

@@ -1,12 +1,13 @@
 ## Summary
 
-- Count simultaneous cover from actual presence at each site. The planner, preparation review and move preview use the same cover intervals, including partial approved absence.
-- Recheck employee eligibility when requesting or approving an open shift. The checks use current availability, site rules, approved time off and rest between shifts.
-- Preview the affected shifts before copying, clearing or publishing a week. Clear applies to eligible future shifts in an unpublished week. A change to the reviewed rota requires a fresh review before applying it.
-- Add migration 98 for recording which drafts have been cleared.
+- Prepare a draft from recurring shifts or a saved published rota. Review the proposed additions and choose where to replace a draft shift.
+- Edit or skip one recurring occurrence, or review a change from a chosen date onwards. Keep dated exceptions and recorded hours when preparing later drafts.
+- Plan two weeks from Week. See publication status, upcoming approved leave and the earliest cover gaps. Each gap opens its site and day at the affected interval.
+- Review weekly or monthly payroll, resolve items that need checking, and sign off the reviewed hours before downloading payroll and shift CSVs.
+- Add migrations 99 and 100 to preserve recurring exceptions, routine history and payroll sign-offs.
 
 ## Verification
 
-- Staff Rota cover, pickup and week review fixtures, including concurrent changes, plus Chromium and production migration checks.
+- Staff Rota preparation, recurring shift, two-week planning and payroll fixtures, plus Chromium and production migration checks.
 - Exact Worker assets, signed-in and signed-out route checks, TypeScript and a Wrangler deployment dry run.
 - Protected Tests for the reviewed commit, followed by the Cloudflare build, live release marker and current and retained asset checks.

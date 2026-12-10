@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/rota-controls-dec10"
-BUNDLE_REF = "refs/heads/release/rota-controls-dec10"
-EXPECTED = "5063331be9efc9eb94d3e09ecc442a464671457e"
-BASE = "8d3fcb1ff43177258e28fa8b4b993ec2389600fe"
-EXPECTED_TREE = "22c1b28675e29e2ef84ffa50b6a8335356a43b92"
-TITLE = "Make Staff Rota cover, pickups and week changes reliable"
+BRANCH = "release/rota-planning-payroll-dec10"
+BUNDLE_REF = "refs/heads/release/rota-planning-payroll-dec10"
+EXPECTED = "bf0f7c1bb2804fe2c3ab09086c757937bb848b5a"
+BASE = "5085282a4809c6197b59c61bf813196b6da424d2"
+EXPECTED_TREE = "23d608bf5f372e97728fad75407e0a61f3ae4401"
+TITLE = "Plan Staff Rota weeks and sign off payroll"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -231,9 +231,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Staff Rota controls release",
-                    "Running Staff Rota cover, pickup, week review, browser and migration tests, QuickBooks regression tests, the Worker build, signed-out routes, TypeScript and the Wrangler deployment dry run.")
-    archive = work / "rota-controls-source.tar"
+    progress.update("Testing the Staff Rota planning and payroll release",
+                    "Running Staff Rota preparation, recurring shift, two-week planning, payroll, browser and migration tests, QuickBooks regression tests, the Worker build, signed-out routes, TypeScript and the Wrangler deployment dry run.")
+    archive = work / "rota-planning-payroll-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -249,7 +249,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner)
-    progress.update("Staff Rota controls release preflight passed",
+    progress.update("Staff Rota planning and payroll release preflight passed",
                     "Staff Rota and QuickBooks regression tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
