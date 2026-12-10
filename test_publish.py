@@ -1,4 +1,6 @@
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import subprocess
 import unittest
@@ -63,6 +65,32 @@ class AuthenticationTests(unittest.TestCase):
                 publish.command(["gh", "api", "user"], env={"GH_TOKEN": token})
         self.assertNotIn(token, str(failure.exception))
         self.assertIn("[REDACTED]", str(failure.exception))
+
+    def test_preflight_reports_all_failed_tests_without_dumping_fixture_output(self):
+        token = "private-token-that-must-not-leak"
+        raw = f"""ℹ tests 12
+ℹ pass 10
+ℹ fail 2
+
+✖ failing tests:
+
+test at test/admin.e2e.test.mjs:17:1
+✖ first fixture (12ms)
+  assertion data fixture-details-must-not-leak
+test at test/rota.test.mjs:35:1
+✖ second fixture {token} (24ms)
+  assertion data fixture-details-must-not-leak
+"""
+        result = subprocess.CompletedProcess([], 1, stdout=raw, stderr="unexpected environment dump")
+        output = StringIO()
+        with patch.object(publish.subprocess, "run", return_value=result), redirect_stdout(output):
+            with self.assertRaisesRegex(RuntimeError, "docker run failed"):
+                publish.command(["docker", "run"], env={"GH_TOKEN": token}, preflight_tests=True)
+        self.assertEqual(output.getvalue().splitlines(), [
+            "Preflight test counts tests=12 pass=10 fail=2",
+            "Preflight failed test test/admin.e2e.test.mjs:17:1 first fixture (12ms)",
+            "Preflight failed test test/rota.test.mjs:35:1 second fixture [REDACTED] (24ms)",
+        ])
 
     def test_progress_redacts_repository_secret(self):
         with patch.dict(publish.os.environ, {"GITHUB_SHA": "source-sha", "GITHUB_REPOSITORY": "owner/publisher", "PUBLISH_CHECK_TOKEN": "progress-token", "STRANGERS_DEPLOY_TOKEN": "private-deploy-token"}):

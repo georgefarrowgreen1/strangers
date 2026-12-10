@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "b0233d88b0a6a209170d025545900ad5480b6471"
+EXPECTED = "763894352b87ab410df89500e4e9618ad390c264"
 BASE = "2c01513cc6c0ff87505e131c9dec8bf1db19494e"
-EXPECTED_TREE = "df120d2ad465182f152c17ae7ecb87e8fe51f6f2"
+EXPECTED_TREE = "4d3895459481114715bf7c29fb2a6643b55e5498"
 TITLE = "Add the Admin Payment Hub"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -33,9 +33,22 @@ def redact(value, env=None):
     return value
 
 
-def command(args, *, env, cwd=None):
+def report_preflight_tests(output):
+    counts = dict(re.findall(r"^ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)$", output, re.MULTILINE))
+    if counts:
+        print("Preflight test counts " + " ".join(f"{name}={count}" for name, count in counts.items()), flush=True)
+    failures = re.findall(
+        r"^test at ((?:test|integrations)/[\w./-]+:\d+:\d+)\n✖ ([^\r\n]+)$", output, re.MULTILINE,
+    )
+    for location, name in failures:
+        print(f"Preflight failed test {location} {name[:240]}", flush=True)
+
+
+def command(args, *, env, cwd=None, preflight_tests=False):
     result = subprocess.run(args, env=env, cwd=cwd, text=True, capture_output=True)
     if result.returncode:
+        if preflight_tests:
+            report_preflight_tests(redact(result.stdout, env))
         detail = redact(result.stderr + result.stdout, env)[-1600:]
         raise RuntimeError(f"{args[0]} {args[1]} failed: {detail}")
     return result.stdout.strip()
@@ -248,7 +261,7 @@ def publish(env, progress, work):
         "--mount", f"type=bind,source={release_check},target=/tmp/production-audit-live-check.mjs,readonly",
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
-    ], env=runner)
+    ], env=runner, preflight_tests=True)
     progress.update("Payment Hub release preflight passed",
                     "Payment Hub, Staff Rota and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
