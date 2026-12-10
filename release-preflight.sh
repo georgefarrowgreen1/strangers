@@ -23,5 +23,8 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-webhook-security.test.mjs test/wholesale-invoices-api.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
-  test/payment-hub.e2e.test.mjs test/quickbooks.e2e.test.mjs test/admin-assets.e2e.test.mjs \
-  test/admin-hide-figures.e2e.test.mjs test/release-assets.e2e.test.mjs
+  test/payment-hub.e2e.test.mjs test/payment-hub-work-queue.e2e.test.mjs \
+  test/payment-hub-presentation.e2e.test.mjs \
+  test/quickbooks.e2e.test.mjs test/admin-assets.e2e.test.mjs \
+  test/admin-hide-figures.e2e.test.mjs test/release-assets.e2e.test.mjs \
+  test/wholesale-accounts-emails-import.e2e.test.mjs

@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-allocation-evidence-dec10"
+BRANCH = "release/payment-hub-responsive-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "d04e26f781b127408aaaff6998ceb36901ec6526"
-BASE = "ae6f014bb79e46f20e83ff2608b1e53b20c09133"
-EXPECTED_TREE = "b5eaff51dbf30bbf6baf9229e514e5cef6b0d277"
-TITLE = "Verify prior receipt allocations and scope Sandbox invoice links"
+EXPECTED = "c0d24625dd998379438a1eaa68d8ab29b4fc17a2"
+BASE = "3890e3741e976def2cc9c2985b7b09c2cd4e6bb4"
+EXPECTED_TREE = "a28d820f1f8f0059d7d737ff436cb38481b68a50"
+TITLE = "Refine the desktop and mobile Payment Hub layout"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -244,8 +244,8 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub allocation release",
-                    "Running allocation, reservation and QuickBooks invoice-link tests, migration checks and Payment Hub browser tests. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
+    progress.update("Testing the Payment Hub interface release",
+                    "Running the Payment Hub desktop and mobile browser fixtures, plus the existing release checks for receipt and invoice behavior, assets, signed-out routes, TypeScript and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)

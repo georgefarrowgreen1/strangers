@@ -1,9 +1,9 @@
 ## Summary
 
-- Compare receipt-to-invoice allocations with the amounts recorded when the order reservation was made. Keep earlier allocations from being counted toward a later reservation.
-- Scope Sandbox invoice links to their selected QuickBooks company.
+- Refine Today, Invoices, Payments and Reconciliation across desktop and mobile. Surface matching work, preserve receipt selection and register context during searches, and clarify month-end filters.
+- Apply Hide figures to more amounts and identifying details in Reconciliation, and clarify the account email import entry point.
 
 ## Verification
 
-- QuickBooks receipt, reservation and invoice-link API tests, Payment Hub browser tests, migration checks, typecheck and Wrangler deployment dry run.
+- Desktop and mobile Payment Hub browser fixtures, account email import, existing receipt and invoice checks, typecheck and Wrangler deployment dry run.
 - Protected Tests before squash merge and live checks for the merged Cloudflare revision, signed-out access and reviewed Payment Hub assets.
