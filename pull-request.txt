@@ -1,11 +1,9 @@
 ## Summary
 
-- Add Payment Hub to Admin with Today, Invoices, Payments and Reconciliation. Route previous invoicing links and entry points to their Payment Hub views.
-- Bring invoice queues, QuickBooks receipt evidence, customer billing, sales reports and payroll review into the workspace. Preserve payment and billing access checks and the existing invoice and payroll documents.
-- Add company-scoped receipt, reservation and application records in additive migrations 101 and 102. Review each reservation or application against its saved evidence and the current QuickBooks state.
+- Classify receipts for verified Strangers shop customers as Internal shop. Keep the QuickBooks evidence visible and exclude those receipts from wholesale credit and new order allocations.
+- Show Receipt sync activity separately from the confirmed coverage and last successful check.
 
 ## Verification
 
-- Payment Hub API, migration and browser fixtures, along with the covered QuickBooks, wholesale invoicing, Staff Rota and payroll workflows.
-- TypeScript, Wrangler deployment dry run, packaged assets and signed-out route checks.
-- Protected Tests on the reviewed commit before squash merge. Public GET checks verify the Cloudflare revision, access boundaries and the current and retained asset bytes.
+- Payment Hub browser tests, receipt and reservation API tests, migration checks, typecheck and Wrangler deployment dry run.
+- Protected Tests on the reviewed commit before the squash merge. Public GET checks verify the Cloudflare revision, receipt access boundaries and current and retained Payment Hub assets.

@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-dec10"
+BRANCH = "release/payment-hub-internal-locations-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "763894352b87ab410df89500e4e9618ad390c264"
-BASE = "2c01513cc6c0ff87505e131c9dec8bf1db19494e"
-EXPECTED_TREE = "4d3895459481114715bf7c29fb2a6643b55e5498"
-TITLE = "Add the Admin Payment Hub"
+EXPECTED = "47d53bd447fe5fdf2e438172b33634a47487bdd8"
+BASE = "76b2a1bd3e80399830bf509bca7ae5484ccd9b2f"
+EXPECTED_TREE = "5bda0c0871b44ffea6ba3619735013bbbb3d4264"
+TITLE = "Separate internal shop receipts in Payment Hub"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -245,7 +245,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the Payment Hub release",
-                    "Running the Payment Hub API, migration and browser tests alongside Staff Rota and QuickBooks regressions. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
+                    "Running receipt and reservation API tests, migration checks and Payment Hub browser tests. Checking signed-out routes, TypeScript and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -263,7 +263,7 @@ def publish(env, progress, work):
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
     progress.update("Payment Hub release preflight passed",
-                    "Payment Hub, Staff Rota and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+                    "Payment Hub and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     verify_destination(existing)
