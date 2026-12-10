@@ -1,9 +1,9 @@
 ## Summary
 
-- Refine Today, Invoices, Payments and Reconciliation across desktop and mobile. Surface matching work, preserve receipt selection and register context during searches, and clarify month-end filters.
-- Apply Hide figures to more amounts and identifying details in Reconciliation, and clarify the account email import entry point.
+- Fetch recent QuickBooks payment receipts first and continue importing older receipts in the background.
+- Keep Payment Hub receipt browsing responsive with mobile pagination and sync progress.
 
 ## Verification
 
-- Desktop and mobile Payment Hub browser fixtures, account email import, existing receipt and invoice checks, typecheck and Wrangler deployment dry run.
-- Protected Tests before squash merge and live checks for the merged Cloudflare revision, signed-out access and reviewed Payment Hub assets.
+- QuickBooks receipt unit tests, Payment Hub browser fixtures, TypeScript and Wrangler deployment dry run.
+- Protected Tests before squash merge, followed by checks for the Cloudflare build, live release marker, signed-out access and current and retained Payment Hub assets.
