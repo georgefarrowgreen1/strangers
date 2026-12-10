@@ -1,9 +1,8 @@
 ## Summary
 
-- Fetch recent QuickBooks payment receipts first and continue importing older receipts in the background.
-- Keep Payment Hub receipt browsing responsive with mobile pagination and sync progress.
+- Keep Payment Hub billing account controls, details and actions usable on narrow screens.
+- Verify the responsive presentation with desktop and mobile browser fixtures.
 
-## Verification
+## Release checks
 
-- QuickBooks receipt unit tests, Payment Hub browser fixtures, TypeScript and Wrangler deployment dry run.
-- Protected Tests before squash merge, followed by checks for the Cloudflare build, live release marker, signed-out access and current and retained Payment Hub assets.
+The publisher runs a Worker deployment dry run, checks the staged and retained browser assets, verifies signed-out routes, and runs Payment Hub browser and API tests. The protected Tests workflow must pass before squash merge. Live checks verify the exact production revision and both browser asset graphs.
