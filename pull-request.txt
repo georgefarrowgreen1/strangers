@@ -8,4 +8,4 @@ Allow an administrator to review selected invoices against a single verified rec
 
 ## Release verification
 
-The publisher delivers commit `997a3a5e0bab73b0ccc31534e49c068533f27786` based directly on production revision `46a18de30a0fe539f3df80e29133a3afd4e3b146`. Verification covers the migration, receipt and invoice processing, desktop and phone navigation, privacy controls, TypeScript, Worker packaging, and the current and retained Admin assets. Production rollout follows the protected Tests check and squash merge. The final checks verify the deployed revision and browser asset digests.
+The publisher delivers commit `1cfb99a74daa1bb38cfa420528dbb4d3e3a18d0b` based directly on production revision `46a18de30a0fe539f3df80e29133a3afd4e3b146`. Verification covers the migration, receipt and invoice processing, desktop and phone navigation, privacy controls, TypeScript, Worker packaging, and the current and retained Admin assets. Production rollout follows the protected Tests check and squash merge. The final checks verify the deployed revision and browser asset digests.

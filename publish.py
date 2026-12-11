@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-workspace-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "997a3a5e0bab73b0ccc31534e49c068533f27786"
+EXPECTED = "1cfb99a74daa1bb38cfa420528dbb4d3e3a18d0b"
 BASE = "46a18de30a0fe539f3df80e29133a3afd4e3b146"
-EXPECTED_TREE = "1bea7912918d33596b7a508f853ef36eb71155d0"
+EXPECTED_TREE = "2a968f684804970669e5ecc847ac4c30e40c09ed"
 TITLE = "Redesign the Payment Hub and review receipt allocations"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
