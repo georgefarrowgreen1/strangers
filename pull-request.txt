@@ -7,6 +7,8 @@
 
 ## Verification
 
-The application and browser assets match the reviewed candidate 9f42170. The legacy Invoicing bookmark test now distinguishes the decision-queue request made at startup from the additional aggregate request when QuickBooks is disconnected. Five packaged browser regressions passed, and an independent reviewer verified the connected and disconnected routes. Its 41 packaged browser tests and 41 invoicing, account, receipt and reservation fixture tests passed. Typecheck and both builds passed. An independent reviewer checked delayed reads, failure recovery, masking and current payment eligibility using the packaged assets.
+The application and browser assets match the reviewed candidate 9f42170. The legacy Invoicing bookmark test now distinguishes the decision-queue request made at startup from the additional aggregate request when QuickBooks is disconnected. Five packaged browser regressions passed, and an independent reviewer verified the connected and disconnected routes. The candidate’s 41 packaged browser tests and 41 invoicing, account, receipt and reservation fixture tests passed. Typecheck and both builds passed. An independent reviewer checked delayed reads, failure recovery, masking and current payment eligibility using the packaged assets.
+
+The Rota browser fixture now overrides the initial week read once and verifies the returned board before testing. Its three scenarios passed three consecutive local runs.
 
 The publisher verifies the build against the preceding production release, checks the protected Tests workflow, squash merges the reviewed tree, and checks Cloudflare and the live assets.
