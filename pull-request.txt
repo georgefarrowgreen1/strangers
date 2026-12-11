@@ -1,9 +1,9 @@
 ## Summary
 
-- Give the Payment Hub Reconciliation heading, description and action clear positions on narrow screens.
-- Make the Unresolved differences note and review link readable on phones.
-- Make the Reporting and payroll tools easier to scan and tap on narrow screens.
+- Address the confirmed issues from the five rounds of Payment Hub review across invoices, receipts, reservations, reconciliation, reporting, payroll and account navigation.
+- Add fixture regressions for concurrent changes and establish the expected state when QuickBooks data needs another review.
+- Apply migration 106 through the existing Worker migration path. It releases remaining local holds on ineligible orders while preserving amounts already applied and applications that still need confirmation.
 
 ## Release checks
 
-The publisher runs a Worker deployment dry run, checks the staged and retained browser assets, verifies signed-out routes, and runs Payment Hub browser and API tests. The protected Tests workflow must pass before squash merge. Live checks verify the exact production revision and both browser asset graphs.
+The publisher verifies the exact reviewed commit, runs a Worker deployment dry run, and checks migration fixtures, changed tests and current and retained browser assets. The protected Tests workflow must pass before squash merge. After merge, the publisher verifies Cloudflare Workers Builds, the live release marker, access boundaries and both asset graphs.

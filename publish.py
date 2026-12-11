@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-reconciliation-layout-dec10"
+BRANCH = "release/payment-hub-audit-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "f60e39f2fb828a875cf385ed768a84d591d385e7"
-BASE = "dec3fd88cdbcdeb4fb8c89bb1a2bb16e0206ac9c"
-EXPECTED_TREE = "c5ca6ffe6e922eee40291df153c1c384ad65836d"
-TITLE = "Give Payment Hub reconciliation room on phones"
+EXPECTED = "c514d5b982cc47aa988b60ddebea026816793be9"
+BASE = "9b381cb2ea1ee13df39d23621a81ad952b5245af"
+EXPECTED_TREE = "bf4a40eff8b53438311ba01372c7285a8c713bf4"
+TITLE = "Fix issues found in the five-round Payment Hub audit"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -244,7 +244,7 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub reconciliation layout",
+    progress.update("Testing the Payment Hub audit fixes",
                     "Running desktop and mobile Payment Hub browser fixtures, receipt API checks, asset checks, signed-out route checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
@@ -262,7 +262,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
-    progress.update("Payment Hub reconciliation release preflight passed",
+    progress.update("Payment Hub audit release preflight passed",
                     "Payment Hub and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
