@@ -11,4 +11,6 @@ The application and browser assets match the reviewed candidate 9f42170. The leg
 
 The Rota browser fixture now overrides the initial week read once and verifies the returned board before testing. Its three scenarios passed three consecutive local runs.
 
+The QuickBooks recovery browser fixture checks which invoice has keyboard focus before and after a delayed Today refresh. It also checks that moving to Search during the refresh preserves that choice. An explicit retry still verifies the original invoice request and write count.
+
 The publisher verifies the build against the preceding production release, checks the protected Tests workflow, squash merges the reviewed tree, and checks Cloudflare and the live assets.

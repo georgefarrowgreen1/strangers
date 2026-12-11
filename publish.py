@@ -16,10 +16,10 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-receipt-refinements-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "adfc2712af449fff20b46388775dcda7588def75"
+EXPECTED = "a10ab495207c3469184fba1415ddf9b8b8334536"
 BASE = "bdf3bd01a28e4e1f759f8c573a2d3b3e76379e52"
 PREVIOUS = "940f102f6105bf7a4566135b399e4b22547cd8f6"
-EXPECTED_TREE = "e73d92c55c17a4d4e1717b721e1979b0b5b16668"
+EXPECTED_TREE = "87a42a0d1777206c2dad4966e0fce37375f8f51d"
 RELEASE_PR = 430
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
