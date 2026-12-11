@@ -155,6 +155,40 @@ class PayloadTests(unittest.TestCase):
             self.assertEqual(publish.release_tests({}, 123), [latest])
             self.assertEqual(publish.release_tests({}, 123, merged=True), [latest, reviewed])
 
+    def test_only_the_reviewed_failed_shard_attempt_can_be_retried(self):
+        failed = {"id": 48802879630, "run_attempt": 1, "status": "completed", "conclusion": "failure"}
+        next_attempt = failed | {"run_attempt": 2, "status": "queued", "conclusion": None}
+        job_outcomes = {"shard 1 of 4": "success", "shard 2 of 4": "failure", "shard 3 of 4": "success",
+                        "shard 4 of 4": "success", "test": "failure"}
+        jobs = [{"name": name, "conclusion": result, "status": "completed",
+                 "id": 150045352048 if name == "shard 2 of 4" else index}
+                for index, (name, result) in enumerate(job_outcomes.items())]
+        run_path = f"repos/{publish.TARGET}/actions/runs/48802879630"
+        with (patch.object(publish, "release_tests", side_effect=[[failed], [next_attempt]]) as tests,
+              patch.object(publish, "command", side_effect=[json.dumps({"jobs": jobs}), ""]) as command):
+            publish.retry_failed_test_shard({}, Progress())
+        self.assertEqual([call.args for call in tests.call_args_list], [({}, 430), ({}, 430)])
+        self.assertEqual([call.args[0] for call in command.call_args_list], [
+            ["gh", "api", run_path + "/attempts/1/jobs"],
+            ["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"],
+        ])
+
+        for position, fields in ((0, {"conclusion": "failure"}), (1, {"id": 999}), (4, {"status": "in_progress"})):
+            with self.subTest(unexpected_job=fields):
+                mismatched_jobs = jobs.copy()
+                mismatched_jobs[position] = jobs[position] | fields
+                with (patch.object(publish, "release_tests", return_value=[failed]),
+                      patch.object(publish, "command", return_value=json.dumps({"jobs": mismatched_jobs})) as command):
+                    with self.assertRaisesRegex(RuntimeError, "reviewed isolated runner failure"):
+                        publish.retry_failed_test_shard({}, Progress())
+                    command.assert_called_once()
+
+        for other in (failed | {"id": 999}, failed | {"run_attempt": 2}, failed | {"conclusion": "success"}):
+            with (self.subTest(other=other), patch.object(publish, "release_tests", return_value=[other]),
+                  patch.object(publish, "command") as command):
+                publish.retry_failed_test_shard({}, Progress())
+                command.assert_not_called()
+
     def test_merged_release_requires_the_exact_protected_tests_run(self):
         url = f"https://github.com/{publish.TARGET}/pull/123"
         for runs in ([], [{"status": "in_progress", "conclusion": None}],
