@@ -21,6 +21,7 @@ BASE = "9b381cb2ea1ee13df39d23621a81ad952b5245af"
 PREVIOUS = "f1d67f211bd59aa337cdac6bd319baf52d29fdd3"
 EXPECTED_TREE = "645a1352a7159f0ba28abe3adc1698bc5b34a541"
 RELEASE_PR = 429
+RETRY_TEST_RUN = 48691867085
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -101,6 +102,34 @@ def release_tests(env, pr_number, *, merged=False):
                    and ({pr["number"] for pr in run.get("pull_requests") or []} == {pr_number}
                         or (merged and not run.get("pull_requests")))),
                   key=lambda run: run["id"], reverse=True)
+
+
+def retry_failed_test_shard(env, progress):
+    runs = release_tests(env, RELEASE_PR)
+    if not runs:
+        return
+    run = runs[0]
+    if (run.get("id") != RETRY_TEST_RUN or run.get("run_attempt") != 1
+            or run["status"] != "completed" or run["conclusion"] != "failure"):
+        return
+    run_path = f"repos/{TARGET}/actions/runs/{RETRY_TEST_RUN}"
+    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
+    previous_results = {f"shard {index} of 4": "success" for index in (1, 2, 3)}
+    previous_results.update({"shard 4 of 4": "failure", "test": "failure"})
+    if len(jobs) != len(previous_results) or any(job["status"] != "completed" for job in jobs) or {
+            job["name"]: job["conclusion"] for job in jobs} != previous_results:
+        raise RuntimeError("The protected Tests results do not match the reviewed isolated runner failure.")
+
+    progress.update("Retrying failed protected jobs",
+                    "Retrying the isolated SQLite lock on the same reviewed commit. Required Tests still gate merge.",
+                    url=RELEASE_URL)
+    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
+    for _ in range(12):
+        current = release_tests(env, RELEASE_PR)
+        if current and current[0].get("id") == RETRY_TEST_RUN and current[0].get("run_attempt", 0) > 1:
+            return
+        time.sleep(5)
+    raise RuntimeError("GitHub accepted a retry but did not report its protected attempt.")
 
 
 class Progress:
@@ -286,6 +315,7 @@ def publish(env, progress, work):
     progress.update(f"PR #{RELEASE_PR} updated; waiting for Tests",
                     f"[{url}]({url})\n\nWaiting for protected Tests on the amended head before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
+    retry_failed_test_shard(env, progress)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
     merge_busy_since = None
