@@ -1,7 +1,8 @@
 ## Summary
 
-- Keep Payment Hub billing account controls, details and actions usable on narrow screens.
-- Verify the responsive presentation with desktop and mobile browser fixtures.
+- Give the Payment Hub Reconciliation heading, description and action clear positions on narrow screens.
+- Make the Unresolved differences note and review link readable on phones.
+- Make the Reporting and payroll tools easier to scan and tap on narrow screens.
 
 ## Release checks
 

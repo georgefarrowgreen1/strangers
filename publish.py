@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-billing-account-layout-dec10"
+BRANCH = "release/payment-hub-reconciliation-layout-dec10"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "3ca8a7c5754a1c5d0cafea8e7f2f2805093d0f4d"
-BASE = "13115dcf4d26567ca67c75344f6adc1652334318"
-EXPECTED_TREE = "a1d592bb69e5704c827eff7c879e2e0cd7741c1f"
-TITLE = "Fix the Payment Hub billing account layout on narrow screens"
+EXPECTED = "f60e39f2fb828a875cf385ed768a84d591d385e7"
+BASE = "dec3fd88cdbcdeb4fb8c89bb1a2bb16e0206ac9c"
+EXPECTED_TREE = "c5ca6ffe6e922eee40291df153c1c384ad65836d"
+TITLE = "Give Payment Hub reconciliation room on phones"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -244,7 +244,7 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub billing account layout",
+    progress.update("Testing the Payment Hub reconciliation layout",
                     "Running desktop and mobile Payment Hub browser fixtures, receipt API checks, asset checks, signed-out route checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
@@ -262,7 +262,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
-    progress.update("Payment Hub billing account release preflight passed",
+    progress.update("Payment Hub reconciliation release preflight passed",
                     "Payment Hub and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
