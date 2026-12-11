@@ -23,6 +23,8 @@ EXPECTED_TREE = "87a42a0d1777206c2dad4966e0fce37375f8f51d"
 RELEASE_PR = 430
 RETRY_TEST_RUN = 48802879630
 RETRY_TEST_SHARD_JOB = 150045352048
+MERGED_RETRY_SHA = "2733132958c21a103c07217d0b5fd60780c3c6fa"
+MERGED_RETRY_RUN = 48811843563
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -210,7 +212,7 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
-def verify_live_release(sha, url, progress, work, env):
+def verify_live_release(sha, url, progress, work, env, *, finalize=True):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
     if not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url):
@@ -237,18 +239,22 @@ def verify_live_release(sha, url, progress, work, env):
     progress.update("Checking Payment Hub access and browser assets",
                     "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success" if finalize else None, url=url)
+
+
+def merged_release(env):
+    merged = json.loads(command(
+        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+         "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
+    ))
+    return next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == RELEASE_URL), None)
 
 
 def publish(env, progress, work):
     if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, PREVIOUS, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
         raise RuntimeError("The app commits, production base, tree and smoke blob must be pinned before publication.")
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
-    merged = json.loads(command(
-        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
-         "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
-    ))
-    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == RELEASE_URL), None)
+    already = merged_release(env)
     if already:
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
@@ -370,6 +376,58 @@ def publish(env, progress, work):
     progress.update("PR ready; checks still running", f"[{url}]({url})\n\nThe PR remains open. The target repository's existing auto-merge workflow can squash it after its required checks pass.", conclusion="neutral", url=url)
 
 
+def retry_post_merge_tests(env, progress, work):
+    already = merged_release(env)
+    if not already or already["mergeCommit"]["oid"] != MERGED_RETRY_SHA:
+        raise RuntimeError("The reviewed Payment Hub release is not merged at the pinned revision.")
+    verify_live_release(MERGED_RETRY_SHA, RELEASE_URL, progress, work, env, finalize=False)
+    branch = json.loads(command(["gh", "api", f"repos/{TARGET}/branches/main"], env=env))
+    if branch["commit"]["sha"] != MERGED_RETRY_SHA:
+        raise RuntimeError("Main changed after the verified deployment; refusing to retry.")
+
+    run_path = f"repos/{TARGET}/actions/runs/{MERGED_RETRY_RUN}"
+    run_url = f"https://github.com/{TARGET}/actions/runs/{MERGED_RETRY_RUN}"
+
+    def read_run():
+        run = json.loads(command(["gh", "api", run_path], env=env))
+        if ((run["id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
+                MERGED_RETRY_RUN, "Tests", ".github/workflows/test.yml", "push", "main", MERGED_RETRY_SHA)
+                or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))):
+            raise RuntimeError("The post-merge Tests run did not match the reviewed revision.")
+        return run
+
+    run = read_run()
+    if (run["run_attempt"], run["status"], run["conclusion"]) != (1, "completed", "failure"):
+        raise RuntimeError("The reviewed first Tests attempt no longer needs a retry.")
+    expected_jobs = {
+        "shard 1 of 4": (150076988717, "success"),
+        "shard 2 of 4": (150076989125, "failure"),
+        "shard 3 of 4": (150076988799, "success"),
+        "shard 4 of 4": (150076988224, "success"),
+        "test": (150089919638, "failure"),
+    }
+    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
+    if (len(jobs) != len(expected_jobs) or any(job["status"] != "completed" for job in jobs)
+            or {job["name"]: (job["id"], job["conclusion"]) for job in jobs} != expected_jobs):
+        raise RuntimeError("The first attempt's jobs do not match the reviewed fixture failure.")
+    progress.update("Retrying failed post-merge Tests jobs",
+                    f"Retrying the reviewed Rota fixture shard and aggregate on `{MERGED_RETRY_SHA}`.", url=run_url)
+    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
+    deadline = time.monotonic() + 2220
+    while time.monotonic() < deadline:
+        run = read_run()
+        if run["run_attempt"] == 2 and run["status"] == "completed":
+            if run["conclusion"] != "success":
+                raise RuntimeError(f"The retried post-merge Tests concluded {run['conclusion']}: {run_url}")
+            progress.update("Post-merge Tests passed", f"The exact revision `{MERGED_RETRY_SHA}` passed.",
+                            conclusion="success", url=run_url)
+            return
+        if run["run_attempt"] > 2:
+            raise RuntimeError("An unexpected post-merge Tests attempt was started.")
+        time.sleep(10)
+    raise RuntimeError(f"The approved post-merge Tests retry is still running: {run_url}")
+
+
 def main():
     progress = Progress()
     with tempfile.TemporaryDirectory(prefix="payment-hub-publisher-") as directory:
@@ -379,7 +437,7 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            publish(env, progress, work)
+            retry_post_merge_tests(env, progress, work)
         except Exception as error:
             progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None

@@ -4,7 +4,7 @@ from io import StringIO
 from pathlib import Path
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import publish
 
 
@@ -284,6 +284,83 @@ class PayloadTests(unittest.TestCase):
         commands = self.check_existing_publication(f"{publish.EXPECTED} {publish.PREVIOUS}", "not the sole parent",
                                                    prior_parents=f"{publish.PREVIOUS} {'d' * 40}")
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+
+
+class PostMergeRetryTests(unittest.TestCase):
+    revision = "2733132958c21a103c07217d0b5fd60780c3c6fa"
+    run_path = "repos/strangerscoffee/StrangersRepo/actions/runs/48811843563"
+    reviewed_run = {"id": 48811843563, "name": "Tests", "path": ".github/workflows/test.yml", "event": "push",
+           "head_branch": "main", "head_sha": revision, "run_attempt": 1, "status": "completed",
+           "conclusion": "failure", "repository": {"full_name": publish.TARGET},
+           "head_repository": {"full_name": publish.TARGET}}
+    jobs = [{"id": job_id, "name": name, "status": "completed", "conclusion": result}
+            for job_id, name, result in [
+                (150076988717, "shard 1 of 4", "success"), (150076989125, "shard 2 of 4", "failure"),
+                (150076988799, "shard 3 of 4", "success"), (150076988224, "shard 4 of 4", "success"),
+                (150089919638, "test", "failure"),
+            ]]
+
+    def test_verified_live_revision_gets_one_failed_jobs_retry_and_waits_for_success(self):
+        merged = [{"url": publish.RELEASE_URL, "headRefOid": publish.EXPECTED,
+                   "mergeCommit": {"oid": self.revision}}]
+        queued = self.reviewed_run | {"run_attempt": 2, "status": "queued", "conclusion": None}
+        finish = queued | {"status": "completed", "conclusion": "success"}
+        responses = [merged, {"commit": {"sha": self.revision}}, self.reviewed_run, {"jobs": self.jobs}, {}, queued, finish]
+        progress, work = Mock(), Path("/temporary/release")
+        with (patch.object(publish, "verify_live_release") as live,
+              patch.object(publish.time, "sleep") as sleep,
+              patch.object(publish, "command", side_effect=list(map(json.dumps, responses))) as command):
+            publish.retry_post_merge_tests({}, progress, work)
+        live.assert_called_once_with(self.revision, publish.RELEASE_URL, progress, work, {}, finalize=False)
+        sleep.assert_called_once_with(10)
+        self.assertEqual([call.args[0] for call in command.call_args_list], [
+            ["gh", "pr", "list", "--repo", publish.TARGET, "--head", publish.BRANCH, "--base", "main",
+             "--state", "merged", "--json", "url,headRefOid,mergeCommit"],
+            ["gh", "api", f"repos/{publish.TARGET}/branches/main"],
+            ["gh", "api", self.run_path], ["gh", "api", self.run_path + "/attempts/1/jobs"],
+            ["gh", "api", "--method", "POST", self.run_path + "/rerun-failed-jobs"],
+            ["gh", "api", self.run_path], ["gh", "api", self.run_path],
+        ])
+        self.assertEqual(progress.update.call_args.kwargs["conclusion"], "success")
+
+    def test_unmerged_or_unverified_production_cannot_retry(self):
+        for merged in (None, {"mergeCommit": {"oid": publish.EXPECTED}}):
+            with (self.subTest(merged=merged), patch.object(publish, "merged_release", return_value=merged),
+                  patch.object(publish, "verify_live_release") as live, patch.object(publish, "command") as command):
+                with self.assertRaisesRegex(RuntimeError, "not merged at the pinned revision"):
+                    publish.retry_post_merge_tests({}, Progress(), Path("/temporary/release"))
+                live.assert_not_called()
+                command.assert_not_called()
+        with (patch.object(publish, "merged_release", return_value={"mergeCommit": {"oid": self.revision}}),
+              patch.object(publish, "verify_live_release", side_effect=RuntimeError("live verification failed")),
+              patch.object(publish, "command") as command):
+            with self.assertRaisesRegex(RuntimeError, "live verification failed"):
+                publish.retry_post_merge_tests({}, Progress(), Path("/temporary/release"))
+            command.assert_not_called()
+
+    def test_changed_main_run_or_job_results_stop_before_retry(self):
+        main = {"commit": {"sha": self.revision}}
+        cases = [([{"commit": {"sha": publish.BASE}}], "Main changed")]
+        cases += [([main, self.reviewed_run | changes], "did not match the reviewed revision") for changes in (
+            {"id": 1}, {"event": "pull_request"}, {"head_branch": publish.BRANCH}, {"head_sha": publish.EXPECTED},
+            {"path": ".github/workflows/deploy.yml"}, {"repository": {"full_name": "other/repo"}},
+            {"head_repository": {"full_name": "other/repo"}},
+        )]
+        cases += [([main, self.reviewed_run | changes], "no longer needs a retry") for changes in (
+            {"run_attempt": 2}, {"status": "in_progress"}, {"conclusion": "success"},
+        )]
+        cases += [([main, self.reviewed_run, {"jobs": jobs}], "jobs do not match") for jobs in (
+            self.jobs[:-1], [self.jobs[0] | {"conclusion": "failure"}, *self.jobs[1:]],
+            [self.jobs[0], self.jobs[1] | {"id": 1}, *self.jobs[2:]],
+        )]
+        for responses, error in cases:
+            with (self.subTest(responses=responses),
+                  patch.object(publish, "merged_release", return_value={"mergeCommit": {"oid": self.revision}}),
+                  patch.object(publish, "verify_live_release"),
+                  patch.object(publish, "command", side_effect=list(map(json.dumps, responses))) as command):
+                with self.assertRaisesRegex(RuntimeError, error):
+                    publish.retry_post_merge_tests({}, Progress(), Path("/temporary/release"))
+                self.assertFalse(any("--method" in call.args[0] for call in command.call_args_list))
 
 
 class MergeIdentityTests(unittest.TestCase):
