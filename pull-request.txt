@@ -1,9 +1,12 @@
-## Summary
+## Changes
 
-- Address the confirmed issues from the five rounds of Payment Hub review across invoices, receipts, reservations, reconciliation, reporting, payroll and account navigation.
-- Add fixture regressions for concurrent changes and establish the expected state when QuickBooks data needs another review.
-- Apply migration 106 through the existing Worker migration path. It releases remaining local holds on ineligible orders while preserving amounts already applied and applications that still need confirmation.
+- Split receipts waiting for updated QuickBooks evidence from receipts that need a person to make a decision. Keep the total in review and the available credit checks consistent.
+- Retire the previous record’s actions when a receipt or invoice starts loading. Show the receipt amount available to reserve and distinguish a confirmed zero from an unknown balance.
+- Show full-history sync progress separately from the recent scan. Put linked allocations near the top of a phone receipt and keep the return control reachable.
+- Preserve invoice selection and keyboard focus when appending older invoices. Keep billing accounts searchable when their details are slow or unavailable, and mask account details while figures are hidden.
 
-## Release checks
+## Verification
 
-The publisher verifies the exact reviewed commit, runs a Worker deployment dry run, and checks migration fixtures, changed tests and current and retained browser assets. The protected Tests workflow must pass before squash merge. After merge, the publisher verifies Cloudflare Workers Builds, the live release marker, access boundaries and both asset graphs.
+The release tree matches the reviewed candidate 9f42170. Its 41 packaged browser tests and 41 invoicing, account, receipt and reservation fixture tests passed. Typecheck and both builds passed. An independent reviewer checked delayed reads, failure recovery, masking and current payment eligibility using the packaged assets.
+
+The publisher verifies the build against the preceding production release, checks the protected Tests workflow, squash merges the reviewed tree, and checks Cloudflare and the live assets.
