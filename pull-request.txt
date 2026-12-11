@@ -1,9 +1,11 @@
-## Changes
+## Payment Hub
 
-- Automatically associate applied and unapplied QuickBooks receipts with a unique eligible wholesale business by full business name or alias. Show the account in the Admin receipt register and detail, including existing receipts after the next read.
-- Verify ownership before using unapplied credit. When staff confirm a name match, recheck the receipt, customer and directory evidence before saving the link.
-- Leave conflicting or stale matches in review. Keep the internal shop workflow distinct and retain verified links when present.
+Bring Today, Payments, Invoices and Reconcile into a shared desktop and mobile layout. Show the receipt register and actionable work first, with compact QuickBooks status and access to detailed evidence. Keep account tools, statements, batches, reports and payroll in the Hub.
 
-## Verification
+Use shared sizes and spacing for navigation, actions, filters, search, forms, rows, money values, empty states, status labels and notices. Keep Back at the top of detail screens. Let long names and large figures expand their rows while keeping actions within reach.
 
-The publisher bundles `b450db0e9be77e1867407bf1346a12238794bc24` directly on production main `2733132958c21a103c07217d0b5fd60780c3c6fa`. Release checks rebuild the Worker assets against that base, verify Admin and signed-out host boundaries, and exercise the receipt, credit, invoice and browser fixtures. The required Tests workflow must pass on the exact PR head before squash merge. Live checks verify the merged revision and the exact current and prior browser asset bytes.
+Allow an administrator to review selected invoices against a single verified receipt. Show the remaining unapplied amount before submission and check the outcome against QuickBooks. Keep ambiguous ownership, uncertain submissions and incomplete receipt evidence visible for follow-up. Preserve separate company and environment approvals.
+
+## Release verification
+
+The publisher delivers commit `997a3a5e0bab73b0ccc31534e49c068533f27786` based directly on production revision `46a18de30a0fe539f3df80e29133a3afd4e3b146`. Verification covers the migration, receipt and invoice processing, desktop and phone navigation, privacy controls, TypeScript, Worker packaging, and the current and retained Admin assets. Production rollout follows the protected Tests check and squash merge. The final checks verify the deployed revision and browser asset digests.

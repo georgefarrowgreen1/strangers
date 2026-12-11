@@ -25,7 +25,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/wholesale-invoices-api.test.mjs test/wholesale-tabs.test.mjs test/crm-account-billing.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
-  test/payment-hub.e2e.test.mjs test/payment-hub-work-queue.e2e.test.mjs \
+  test/payment-hub.e2e.test.mjs test/payment-hub-allocation.e2e.test.mjs test/payment-hub-work-queue.e2e.test.mjs \
   test/payment-hub-presentation.e2e.test.mjs test/payment-hub-billing-accounts.e2e.test.mjs \
   test/payment-hub-receipt-review.e2e.test.mjs test/payment-hub-refinements.e2e.test.mjs test/wholesale-invoices.e2e.test.mjs \
   test/rota-prepare.e2e.test.mjs \
