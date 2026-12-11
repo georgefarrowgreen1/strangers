@@ -280,6 +280,29 @@ class PayloadTests(unittest.TestCase):
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
 
+class PostMergeRetryTests(unittest.TestCase):
+    def test_retry_waits_for_same_revision_and_never_publishes(self):
+        revision = "bdf3bd01a28e4e1f759f8c573a2d3b3e76379e52"
+        run = {"id": 48698272982, "name": "Tests", "path": ".github/workflows/test.yml", "event": "push",
+               "head_branch": "main", "head_sha": revision, "run_attempt": 1, "status": "completed",
+               "conclusion": "failure"}
+        outcomes = {"shard 1 of 4": "success", "shard 2 of 4": "success", "shard 3 of 4": "success",
+                    "shard 4 of 4": "failure", "test": "failure"}
+        jobs = [{"name": name, "conclusion": result, "status": "completed"} for name, result in outcomes.items()]
+        finish = run | {"run_attempt": 2, "conclusion": "success"}
+        responses = [{"commit": {"sha": revision}}, run, {"jobs": jobs}, {}, finish]
+        with patch.object(publish, "command", side_effect=list(map(json.dumps, responses))) as command:
+            publish.retry_post_merge_tests({}, Progress())
+        writes = [call.args[0] for call in command.call_args_list if "--method" in call.args[0]]
+        self.assertEqual(writes, [["gh", "api", "--method", "POST",
+                                   f"repos/{publish.TARGET}/actions/runs/48698272982/rerun-failed-jobs"]])
+
+        with patch.object(publish, "command", return_value=json.dumps({"commit": {"sha": "another"}})) as command:
+            with self.assertRaisesRegex(RuntimeError, "Main changed"):
+                publish.retry_post_merge_tests({}, Progress())
+            command.assert_called_once()
+
+
 class MergeIdentityTests(unittest.TestCase):
     def test_only_the_verified_open_head_has_native_auto_merge_disabled(self):
         with patch.object(publish, "command") as command:

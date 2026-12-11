@@ -368,6 +368,49 @@ def publish(env, progress, work):
     progress.update("PR ready; checks still running", f"[{url}]({url})\n\nThe PR remains open. The target repository's existing auto-merge workflow can squash it after its required checks pass.", conclusion="neutral", url=url)
 
 
+def retry_post_merge_tests(env, progress):
+    revision = "bdf3bd01a28e4e1f759f8c573a2d3b3e76379e52"
+    run_id = 48698272982
+    run_path = f"repos/{TARGET}/actions/runs/{run_id}"
+    run_url = f"https://github.com/{TARGET}/actions/runs/{run_id}"
+    branch = json.loads(command(["gh", "api", f"repos/{TARGET}/branches/main"], env=env))
+    if branch["commit"]["sha"] != revision:
+        raise RuntimeError("Main changed after the verified deployment; refusing to retry.")
+
+    def read_run():
+        run = json.loads(command(["gh", "api", run_path], env=env))
+        if (run["id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
+                run_id, "Tests", ".github/workflows/test.yml", "push", "main", revision):
+            raise RuntimeError("The post-merge Tests run did not match the reviewed revision.")
+        return run
+
+    run = read_run()
+    if (run["run_attempt"], run["status"], run["conclusion"]) != (1, "completed", "failure"):
+        raise RuntimeError("The reviewed first Tests attempt no longer needs a retry.")
+    outcomes = {f"shard {index} of 4": "success" for index in (1, 2, 3)}
+    outcomes.update({"shard 4 of 4": "failure", "test": "failure"})
+    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
+    if len(jobs) != len(outcomes) or any(job["status"] != "completed" for job in jobs) or {
+            job["name"]: job["conclusion"] for job in jobs} != outcomes:
+        raise RuntimeError("The first attempt had failures outside the reviewed fixture shard.")
+    progress.update("Retrying failed post-merge Tests jobs",
+                    f"Retrying the reviewed fixture shard and aggregate on `{revision}`.", url=run_url)
+    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
+    deadline = time.monotonic() + 2220
+    while time.monotonic() < deadline:
+        run = read_run()
+        if run["run_attempt"] == 2 and run["status"] == "completed":
+            if run["conclusion"] != "success":
+                raise RuntimeError(f"The retried post-merge Tests concluded {run['conclusion']}: {run_url}")
+            progress.update("Post-merge Tests passed", f"The exact revision `{revision}` passed.",
+                            conclusion="success", url=run_url)
+            return
+        if run["run_attempt"] > 2:
+            raise RuntimeError("An unexpected post-merge Tests attempt was started.")
+        time.sleep(10)
+    raise RuntimeError(f"The approved post-merge Tests retry is still running: {run_url}")
+
+
 def main():
     progress = Progress()
     with tempfile.TemporaryDirectory(prefix="payment-hub-publisher-") as directory:
@@ -377,7 +420,7 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            publish(env, progress, work)
+            retry_post_merge_tests(env, progress)
         except Exception as error:
             progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None
