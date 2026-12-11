@@ -14,18 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-receipt-refinements-dec11"
+BRANCH = "release/payment-hub-receipt-customer-matching-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "a10ab495207c3469184fba1415ddf9b8b8334536"
-BASE = "bdf3bd01a28e4e1f759f8c573a2d3b3e76379e52"
-PREVIOUS = "940f102f6105bf7a4566135b399e4b22547cd8f6"
-EXPECTED_TREE = "87a42a0d1777206c2dad4966e0fce37375f8f51d"
-RELEASE_PR = 430
-RETRY_TEST_RUN = 48802879630
-RETRY_TEST_SHARD_JOB = 150045352048
-MERGED_RETRY_SHA = "2733132958c21a103c07217d0b5fd60780c3c6fa"
-MERGED_RETRY_RUN = 48811843563
-RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
+EXPECTED = "b450db0e9be77e1867407bf1346a12238794bc24"
+BASE = "2733132958c21a103c07217d0b5fd60780c3c6fa"
+EXPECTED_TREE = "760f5f56fcbac609b675c9e42a26e0d16f915b68"
+TITLE = "Match Payment Hub receipts to wholesale businesses"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 ROOT = Path(__file__).resolve().parent
@@ -61,13 +55,15 @@ def command(args, *, env, cwd=None, preflight_tests=False):
 
 
 def verify_destination(existing):
+    if not existing:
+        return
     parts = existing.split()
-    if len(parts) != 2 or parts[1] != BUNDLE_REF:
-        raise RuntimeError("The existing release branch was not found; refusing to publish.")
+    if len(parts) != 2 or parts[1] != f"refs/heads/{BRANCH}":
+        raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
     head = parts[0]
-    if head not in {PREVIOUS, EXPECTED}:
-        raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
-    return head
+    if head == EXPECTED:
+        return
+    raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
 
 
 def verify_base(*, env, cwd):
@@ -76,20 +72,23 @@ def verify_base(*, env, cwd):
         raise RuntimeError("The production base changed. Verify the Payment Hub release against the new main before publishing.")
 
 
-def verify_release_pr(pr, allowed_heads):
-    if (pr["url"] != RELEASE_URL or pr["state"] != "OPEN" or pr["baseRefName"] != "main"
-            or pr["isCrossRepository"] or pr["headRefName"] != BRANCH
-            or pr["headRefOid"] not in allowed_heads or pr["isDraft"]):
+def verify_release_pr(pr):
+    url = pr["url"]
+    if (not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url)
+            or pr["state"] != "OPEN" or pr["baseRefName"] != "main"
+            or pr["isCrossRepository"] or pr["headRefName"] != BRANCH or pr["headRefOid"] != EXPECTED or pr["isDraft"]):
         raise RuntimeError("The pull request did not match the reviewed release.")
-    return pr["headRefOid"]
+    return url
 
 
-def existing_release_pr(allowed_heads, *, env):
-    pr = json.loads(command(
-        ["gh", "pr", "view", RELEASE_URL, "--repo", TARGET,
-         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
+def existing_release_pr(*, env):
+    prs = json.loads(command(
+        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+         "--state", "open", "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
     ))
-    return verify_release_pr(pr, allowed_heads)
+    if len(prs) > 1:
+        raise RuntimeError("Multiple pull requests match the release branch.")
+    return verify_release_pr(prs[0]) if prs else None
 
 
 def release_tests(env, pr_number, *, merged=False):
@@ -105,35 +104,6 @@ def release_tests(env, pr_number, *, merged=False):
                    and ({pr["number"] for pr in run.get("pull_requests") or []} == {pr_number}
                         or (merged and not run.get("pull_requests")))),
                   key=lambda run: run["id"], reverse=True)
-
-
-def retry_failed_test_shard(env, progress):
-    runs = release_tests(env, RELEASE_PR)
-    if not runs:
-        return
-    run = runs[0]
-    if (run.get("id") != RETRY_TEST_RUN or run.get("run_attempt") != 1
-            or run["status"] != "completed" or run["conclusion"] != "failure"):
-        return
-    run_path = f"repos/{TARGET}/actions/runs/{RETRY_TEST_RUN}"
-    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
-    expected_results = {f"shard {index} of 4": "success" for index in (1, 3, 4)}
-    expected_results.update({"shard 2 of 4": "failure", "test": "failure"})
-    if (len(jobs) != len(expected_results) or any(job["status"] != "completed" for job in jobs)
-            or {job["name"]: job["conclusion"] for job in jobs} != expected_results
-            or not any(job["name"] == "shard 2 of 4" and job.get("id") == RETRY_TEST_SHARD_JOB for job in jobs)):
-        raise RuntimeError("The protected Tests results do not match the reviewed isolated runner failure.")
-
-    progress.update("Retrying failed protected jobs",
-                    "Retrying the isolated SQLite lock on the same reviewed commit. Required Tests still gate merge.",
-                    url=RELEASE_URL)
-    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
-    for _ in range(12):
-        current = release_tests(env, RELEASE_PR)
-        if current and current[0].get("id") == RETRY_TEST_RUN and current[0].get("run_attempt") == 2:
-            return
-        time.sleep(5)
-    raise RuntimeError("GitHub accepted a retry but did not report its protected attempt.")
 
 
 class Progress:
@@ -212,7 +182,7 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
-def verify_live_release(sha, url, progress, work, env, *, finalize=True):
+def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
     if not re.fullmatch(rf"https://github\.com/{re.escape(TARGET)}/pull/[1-9][0-9]*", url):
@@ -239,27 +209,22 @@ def verify_live_release(sha, url, progress, work, env, *, finalize=True):
     progress.update("Checking Payment Hub access and browser assets",
                     "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success" if finalize else None, url=url)
+    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
 
 
-def merged_release(env):
+def publish(env, progress, work):
+    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
+        raise RuntimeError("The app commit, production base, tree and smoke blob must be pinned before publication.")
+    progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
     merged = json.loads(command(
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", "merged", "--json", "url,headRefOid,mergeCommit"], env=env,
     ))
-    return next((pr for pr in merged if pr["headRefOid"] == EXPECTED and pr["url"] == RELEASE_URL), None)
-
-
-def publish(env, progress, work):
-    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, PREVIOUS, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
-        raise RuntimeError("The app commits, production base, tree and smoke blob must be pinned before publication.")
-    progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
-    already = merged_release(env)
+    already = next((pr for pr in merged if pr["headRefOid"] == EXPECTED), None)
     if already:
         verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
-    allowed_heads = {PREVIOUS, EXPECTED}
-    existing_release_pr(allowed_heads, env=env)
+    existing_release_pr(env=env)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -272,18 +237,15 @@ def publish(env, progress, work):
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
     parents = command(["git", "rev-list", "--parents", "-n", "1", EXPECTED], env=env, cwd=source)
-    if parents.split() != [EXPECTED, PREVIOUS]:
-        raise RuntimeError("The reviewed PR head is not the sole parent of the source commit; no branch was pushed.")
-    prior_parents = command(["git", "rev-list", "--parents", "-n", "1", PREVIOUS], env=env, cwd=source)
-    if prior_parents.split() != [PREVIOUS, BASE]:
-        raise RuntimeError("The production base is not the sole parent of the reviewed PR head; no branch was pushed.")
+    if parents.split() != [EXPECTED, BASE]:
+        raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
     verify_base(env=env, cwd=source)
     smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub release and corrected browser fixtures",
-                    "Running desktop and mobile Payment Hub browser fixtures, QuickBooks and production guard tests, asset checks, signed-out route checks, TypeScript, and the Wrangler deployment dry run.")
+    progress.update("Testing Payment Hub receipt matching",
+                    "Running desktop and mobile Payment Hub browser fixtures, receipt API checks, asset checks, signed-out route checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -300,30 +262,32 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
-    progress.update("Payment Hub release preflight passed",
+    progress.update("Payment Hub receipt matching preflight passed",
                     "Payment Hub and QuickBooks tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
-    head = verify_destination(existing)
-    existing_release_pr({head}, env=env)
-    if head == PREVIOUS:
-        command(
-            ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-             "push", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
-            env=env, cwd=source,
-        )
-    for attempt in range(6):
-        if existing_release_pr(allowed_heads, env=env) == EXPECTED:
-            break
-        if attempt == 5:
-            raise RuntimeError("The pull request did not report the amended head after updating its branch.")
-        time.sleep(2)
-    url = RELEASE_URL
-    pr_number = RELEASE_PR
-    progress.update(f"PR #{RELEASE_PR} updated; waiting for Tests",
-                    f"[{url}]({url})\n\nWaiting for protected Tests on the amended head before squash merge.", url=url)
+    verify_destination(existing)
+    existing_release_pr(env=env)
+    command(
+        ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+         "push", "origin", f"refs/heads/{BRANCH}:refs/heads/{BRANCH}"],
+        env=env, cwd=source,
+    )
+    url = existing_release_pr(env=env)
+    if url is None:
+        url = command(
+            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
+        ).splitlines()[-1]
+    review = json.loads(command(
+        ["gh", "pr", "view", url, "--repo", TARGET,
+         "--json", "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository"], env=env,
+    ))
+    if verify_release_pr(review) != url:
+        raise RuntimeError("The pull request URL changed during publication.")
+    pr_number = int(url.rsplit("/", 1)[1])
+    progress.update("PR published; waiting for Tests", f"[{url}]({url})\n\nWaiting for the existing Tests workflow before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
-    retry_failed_test_shard(env, progress)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
     merge_busy_since = None
@@ -376,58 +340,6 @@ def publish(env, progress, work):
     progress.update("PR ready; checks still running", f"[{url}]({url})\n\nThe PR remains open. The target repository's existing auto-merge workflow can squash it after its required checks pass.", conclusion="neutral", url=url)
 
 
-def retry_post_merge_tests(env, progress, work):
-    already = merged_release(env)
-    if not already or already["mergeCommit"]["oid"] != MERGED_RETRY_SHA:
-        raise RuntimeError("The reviewed Payment Hub release is not merged at the pinned revision.")
-    verify_live_release(MERGED_RETRY_SHA, RELEASE_URL, progress, work, env, finalize=False)
-    branch = json.loads(command(["gh", "api", f"repos/{TARGET}/branches/main"], env=env))
-    if branch["commit"]["sha"] != MERGED_RETRY_SHA:
-        raise RuntimeError("Main changed after the verified deployment; refusing to retry.")
-
-    run_path = f"repos/{TARGET}/actions/runs/{MERGED_RETRY_RUN}"
-    run_url = f"https://github.com/{TARGET}/actions/runs/{MERGED_RETRY_RUN}"
-
-    def read_run():
-        run = json.loads(command(["gh", "api", run_path], env=env))
-        if ((run["id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
-                MERGED_RETRY_RUN, "Tests", ".github/workflows/test.yml", "push", "main", MERGED_RETRY_SHA)
-                or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))):
-            raise RuntimeError("The post-merge Tests run did not match the reviewed revision.")
-        return run
-
-    run = read_run()
-    if (run["run_attempt"], run["status"], run["conclusion"]) != (1, "completed", "failure"):
-        raise RuntimeError("The reviewed first Tests attempt no longer needs a retry.")
-    expected_jobs = {
-        "shard 1 of 4": (150076988717, "success"),
-        "shard 2 of 4": (150076989125, "failure"),
-        "shard 3 of 4": (150076988799, "success"),
-        "shard 4 of 4": (150076988224, "success"),
-        "test": (150089919638, "failure"),
-    }
-    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
-    if (len(jobs) != len(expected_jobs) or any(job["status"] != "completed" for job in jobs)
-            or {job["name"]: (job["id"], job["conclusion"]) for job in jobs} != expected_jobs):
-        raise RuntimeError("The first attempt's jobs do not match the reviewed fixture failure.")
-    progress.update("Retrying failed post-merge Tests jobs",
-                    f"Retrying the reviewed Rota fixture shard and aggregate on `{MERGED_RETRY_SHA}`.", url=run_url)
-    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
-    deadline = time.monotonic() + 2220
-    while time.monotonic() < deadline:
-        run = read_run()
-        if run["run_attempt"] == 2 and run["status"] == "completed":
-            if run["conclusion"] != "success":
-                raise RuntimeError(f"The retried post-merge Tests concluded {run['conclusion']}: {run_url}")
-            progress.update("Post-merge Tests passed", f"The exact revision `{MERGED_RETRY_SHA}` passed.",
-                            conclusion="success", url=run_url)
-            return
-        if run["run_attempt"] > 2:
-            raise RuntimeError("An unexpected post-merge Tests attempt was started.")
-        time.sleep(10)
-    raise RuntimeError(f"The approved post-merge Tests retry is still running: {run_url}")
-
-
 def main():
     progress = Progress()
     with tempfile.TemporaryDirectory(prefix="payment-hub-publisher-") as directory:
@@ -437,7 +349,7 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            retry_post_merge_tests(env, progress, work)
+            publish(env, progress, work)
         except Exception as error:
             progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None

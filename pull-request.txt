@@ -1,16 +1,9 @@
 ## Changes
 
-- Split receipts waiting for updated QuickBooks evidence from receipts that need a person to make a decision. Keep the total in review and the available credit checks consistent.
-- Retire the previous record’s actions when a receipt or invoice starts loading. Show the receipt amount available to reserve and distinguish a confirmed zero from an unknown balance.
-- Show full-history sync progress separately from the recent scan. Put linked allocations near the top of a phone receipt and keep the return control reachable.
-- Preserve invoice selection and keyboard focus when appending older invoices. Keep billing accounts searchable when their details are slow or unavailable, and mask account details while figures are hidden.
+- Automatically associate applied and unapplied QuickBooks receipts with a unique eligible wholesale business by full business name or alias. Show the account in the Admin receipt register and detail, including existing receipts after the next read.
+- Verify ownership before using unapplied credit. When staff confirm a name match, recheck the receipt, customer and directory evidence before saving the link.
+- Leave conflicting or stale matches in review. Keep the internal shop workflow distinct and retain verified links when present.
 
 ## Verification
 
-The application and browser assets match the reviewed candidate 9f42170. The legacy Invoicing bookmark test now distinguishes the decision-queue request made at startup from the additional aggregate request when QuickBooks is disconnected. Five packaged browser regressions passed, and an independent reviewer verified the connected and disconnected routes. The candidate’s 41 packaged browser tests and 41 invoicing, account, receipt and reservation fixture tests passed. Typecheck and both builds passed. An independent reviewer checked delayed reads, failure recovery, masking and current payment eligibility using the packaged assets.
-
-The Rota browser fixture now overrides the initial week read once and verifies the returned board before testing. Its three scenarios passed three consecutive local runs.
-
-The QuickBooks recovery browser fixture checks which invoice has keyboard focus before and after a delayed Today refresh. It also checks that moving to Search during the refresh preserves that choice. An explicit retry still verifies the original invoice request and write count.
-
-The publisher verifies the build against the preceding production release, checks the protected Tests workflow, squash merges the reviewed tree, and checks Cloudflare and the live assets.
+The publisher bundles `b450db0e9be77e1867407bf1346a12238794bc24` directly on production main `2733132958c21a103c07217d0b5fd60780c3c6fa`. Release checks rebuild the Worker assets against that base, verify Admin and signed-out host boundaries, and exercise the receipt, credit, invoice and browser fixtures. The required Tests workflow must pass on the exact PR head before squash merge. Live checks verify the merged revision and the exact current and prior browser asset bytes.
