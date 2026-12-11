@@ -17,7 +17,7 @@ node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_S
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/production-smoke.test.mjs test/migration.test.mjs test/request-lifetime.test.mjs test/quickbooks-migration.test.mjs \
+  test/production-smoke.test.mjs test/production-guards.test.mjs test/migration.test.mjs test/request-lifetime.test.mjs test/quickbooks-migration.test.mjs \
   test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
   test/quickbooks-number-conflict.test.mjs test/quickbooks-api.test.mjs test/quickbooks-app-settings.test.mjs test/quickbooks-export-api.test.mjs \
   test/quickbooks-webhook-security.test.mjs test/quickbooks-audit-fixes.test.mjs \
