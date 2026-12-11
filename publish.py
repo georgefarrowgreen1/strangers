@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-receipt-refinements-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "601ca85f300d56a4a7c4552ce0fef226cc871bb5"
+EXPECTED = "940f102f6105bf7a4566135b399e4b22547cd8f6"
 BASE = "bdf3bd01a28e4e1f759f8c573a2d3b3e76379e52"
-EXPECTED_TREE = "141031136f657f2daca1e489138d4679dcc9d08c"
+EXPECTED_TREE = "87b6f07dcfe752b53e946dca3669a9ec0911710c"
 TITLE = "Refine Payment Hub receipt review on desktop and mobile"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
