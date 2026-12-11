@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/payment-hub-audit-dec11"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "c514d5b982cc47aa988b60ddebea026816793be9"
+EXPECTED = "f1d67f211bd59aa337cdac6bd319baf52d29fdd3"
 BASE = "9b381cb2ea1ee13df39d23621a81ad952b5245af"
-EXPECTED_TREE = "bf4a40eff8b53438311ba01372c7285a8c713bf4"
+EXPECTED_TREE = "b383bb093cb537529ceb025767ea74e215c46680"
 TITLE = "Fix issues found in the five-round Payment Hub audit"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
