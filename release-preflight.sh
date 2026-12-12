@@ -23,12 +23,12 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-payment-import.test.mjs test/wholesale-payment-link-search.test.mjs \
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
-  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs
+  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 node --test --test-concurrency=2 \
-  test/admin-activity-layout.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
+  test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
   test/consumer-editor-responsive.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs

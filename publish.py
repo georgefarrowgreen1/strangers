@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-search-plus-dec12"
+BRANCH = "release/admin-about-version-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "00d7ec04c8f613b716ad90c3ef935dd2f87087c8"
-BASE = "20ca41e16eddc385c5a8037bb01f42366e2c7562"
-EXPECTED_TREE = "20306186aa7ebb24c95f6a172065404d751cf8ee"
-TITLE = "Improve Admin search for names, references and amounts"
+EXPECTED = "72479eaf638c8c972cb487c03e8efde80246d1ff"
+BASE = "1c1c3f601b25e393eac8ccec33e829ab2e3d08c3"
+EXPECTED_TREE = "91d87d35a1af75498001c8182eff4a8bc7a5b95d"
+TITLE = "Show the loaded Admin version under About Strangers"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
@@ -71,7 +71,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Verify the Admin search release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the About Strangers release against the new main before publishing.")
 
 
 def verify_release_pr(pr, *, state="OPEN", url=None):
@@ -220,7 +220,7 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking Admin search access and workspace browser assets",
+    progress.update("Checking Admin Settings and workspace assets",
                     "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
     progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
@@ -254,9 +254,9 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Admin search release",
-                    "Running Admin search and Staff workspace browser fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
-    archive = work / "admin-search-source.tar"
+    progress.update("Testing the About Strangers release",
+                    "Running Admin Settings, search and Staff workspace browser fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
+    archive = work / "admin-about-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
@@ -272,8 +272,8 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
-    progress.update("Admin search release preflight passed",
-                    "Admin search and Staff workspace tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+    progress.update("About Strangers release preflight passed",
+                    "Admin Settings, search and Staff workspace tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     head = verify_destination(existing)
@@ -348,7 +348,7 @@ def publish(env, progress, work):
 
 def main():
     progress = Progress()
-    with tempfile.TemporaryDirectory(prefix="admin-search-publisher-") as directory:
+    with tempfile.TemporaryDirectory(prefix="admin-about-publisher-") as directory:
         work = Path(directory)
         auth_dir = work / "github-auth"
         auth_dir.mkdir(mode=0o700)
