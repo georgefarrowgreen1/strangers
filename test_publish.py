@@ -192,7 +192,7 @@ class PayloadTests(unittest.TestCase):
                     publish.verify_live_release("a" * 40, url, Progress(), Path("/temporary/release"), {})
                 fetch.assert_not_called()
 
-    def check_publication(self, failure, *, parent_line=None, previous_parent_line=None, smoke_blob=None,
+    def check_publication(self, failure, *, parents=None, smoke_blob=None,
                           tree=None, branch_head=None, missing_branch=False, observed_head=None,
                           stays_on_previous=False, merged=False):
         head = branch_head or publish.PREVIOUS
@@ -213,9 +213,14 @@ class PayloadTests(unittest.TestCase):
                                             "mergeCommit": {"oid": "f" * 40}})
                 return json.dumps(pr)
             if prefix == ("git", "rev-list", "--parents"):
-                if args[-1] == publish.EXPECTED:
-                    return parent_line or f"{publish.EXPECTED} {publish.PREVIOUS}"
-                return previous_parent_line or f"{publish.PREVIOUS} {publish.BASE}"
+                expected_parents = {
+                    publish.EXPECTED: [publish.PREVIOUS, publish.BASE],
+                    publish.PREVIOUS: [publish.INITIAL_HEAD],
+                    publish.INITIAL_HEAD: [publish.INITIAL_BASE],
+                    publish.BASE: [publish.INITIAL_BASE],
+                }
+                commit = args[-1]
+                return " ".join([commit, *((parents or {}).get(commit, expected_parents[commit]))])
             if args[0] == "git" and "push" in args and not stays_on_previous:
                 pr["headRefOid"] = publish.EXPECTED
             return responses.get(prefix, "")
@@ -280,15 +285,18 @@ class PayloadTests(unittest.TestCase):
         commands = self.check_publication("tree verification failed", tree="d" * 40)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
-    def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
-        for parent_line in (f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):
-            with self.subTest(parent_line=parent_line):
-                commands = self.check_publication("not the sole parent", parent_line=parent_line)
+    def test_unreviewed_parent_order_or_off_branch_source_never_reaches_preflight_or_push(self):
+        for parents in ([publish.BASE, publish.PREVIOUS], [publish.PREVIOUS],
+                        [publish.PREVIOUS, publish.BASE, "d" * 40]):
+            with self.subTest(parents=parents):
+                commands = self.check_publication("did not match in order", parents={publish.EXPECTED: parents})
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
-    def test_unreviewed_parent_of_previous_head_stops_before_publication(self):
-        commands = self.check_publication("not the sole parent", previous_parent_line=f"{publish.PREVIOUS} {'d' * 40}")
-        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+    def test_unreviewed_parent_of_an_earlier_head_stops_before_publication(self):
+        for commit in (publish.PREVIOUS, publish.INITIAL_HEAD, publish.BASE):
+            with self.subTest(commit=commit):
+                commands = self.check_publication("did not match in order", parents={commit: ["d" * 40]})
+                self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
 
 class MergeIdentityTests(unittest.TestCase):

@@ -16,10 +16,12 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/admin-search-and-workspaces-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "9c9f5d90f40f31488260bdf6634aad759ead691f"
-EXPECTED = "c42e2cc4b62da74fc437313ec6a13479352c7dbe"
-BASE = "10358cff06427ed82db6a7b9cb60d0efb356c531"
-EXPECTED_TREE = "2fdf7419aac017c413595f2e514e053142591020"
+INITIAL_HEAD = "9c9f5d90f40f31488260bdf6634aad759ead691f"
+PREVIOUS = "c42e2cc4b62da74fc437313ec6a13479352c7dbe"
+EXPECTED = "00dbfb0e575f9e46f1dc804a280ea13ff2a9abc5"
+INITIAL_BASE = "10358cff06427ed82db6a7b9cb60d0efb356c531"
+BASE = "9a6a9396a2f83d49e8a6cbdbea997b8c1970bdff"
+EXPECTED_TREE = "0bff41748fb20db7a04c606bb61a4eab4fd588d3"
 RELEASE_PR = 436
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
@@ -212,7 +214,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, BASE)
+    ancestry = (EXPECTED, PREVIOUS, INITIAL_HEAD, BASE, INITIAL_BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -236,10 +238,16 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    for commit, parent in zip(ancestry, ancestry[1:]):
+    expected_parents = {
+        EXPECTED: [PREVIOUS, BASE],
+        PREVIOUS: [INITIAL_HEAD],
+        INITIAL_HEAD: [INITIAL_BASE],
+        BASE: [INITIAL_BASE],
+    }
+    for commit, expected in expected_parents.items():
         parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
-        if parents.split() != [commit, parent]:
-            raise RuntimeError(f"{parent} is not the sole parent of {commit}; no branch was pushed.")
+        if parents.split() != [commit, *expected]:
+            raise RuntimeError(f"The reviewed parents of {commit} did not match in order; no branch was pushed.")
     verify_base(env=env, cwd=source)
     smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
     if smoke_blob != EXPECTED_SMOKE_BLOB:
