@@ -1,9 +1,9 @@
-## Verified deployment versions
+## Admin search
 
-Record the reporting requirement for ChatGPT, Claude and other AI assistants in the deployment instructions. Every successful deployment report includes the verified live version and build from the protected publisher.
+Find wholesale accounts, branches and orders by a complete phone number in domestic or international UK format. The results identify why they matched, prioritise exact references and use the contact recorded on an order. Existing CRM permissions, hidden figures and site filters still apply.
 
-## Rollout and verification
+Open the right rota week with a complete written date such as `rota 14 Dec 2026`. Invalid calendar dates and incomplete dates are rejected.
 
-Reviewed commit `14b8d33cf9e00923e2acabb24ea607b63b1b44fa` is based directly on production revision `8aa984f7d61826e8c6782be47a02a6040ccc2ac7`.
+## Verification
 
-This release changes deployment instructions. The publisher checks that the public tree matches the production base, then verifies the existing route and asset checks. Protected Tests must pass on the reviewed head before squash merge. The publisher posts the version and build after Cloudflare serves the merged release and all production checks pass.
+The reviewed commit `5354c499424c7bbf2450492317c007c71b1f0336` is based on `b684cba76817d3122e997c0a9707f6d500158eac`. Local verification covered 12 function checks, 24 packaged browser checks including mobile and desktop, typecheck, the full retained asset build and the retail preview build. No migrations or new dependencies.
