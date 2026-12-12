@@ -1,17 +1,12 @@
 ## Admin search
 
-- Use Search Admin from the header or sidebar, or press Ctrl+K or Command+K. Search pages, wholesale businesses and orders, shop orders, parcels, invoices, payments, and staff records from one dialog.
-- Filter results by type, see why records matched, and open their existing workspaces. Preview records beside the list on desktop and in a full-screen view on phones. Back returns to the search and selection.
-- Report unavailable result types while preserving the results that loaded. Respect the Admin device's Hide figures setting.
-
-## Staff and Admin workspaces
-
-- Apply common typography, spacing, buttons, navigation, and light and dark palettes across Admin, Kitchen Diary, Staff Wholesale, Rota, and sign-in.
-- Improve responsive Admin navigation, People panes, settings, the Activity view, and wholesale and dispatch workflows.
-- Preserve work in progress and keyboard focus across Staff workspace transitions.
+- Match multi-word names and pasted references.
+- Find exact GBP amounts when figures are visible.
+- Improve access to search and its shortcuts on mobile and desktop.
+- Add search read indexes in migration 110.
 
 ## Rollout and verification
 
-Reviewed follow-up `49b2df39f97d1998c97202fc7f7569798a8207ac` fast-forwards PR #436 from `00dbfb0e575f9e46f1dc804a280ea13ff2a9abc5`. The production squash is based on `9a6a9396a2f83d49e8a6cbdbea997b8c1970bdff`.
+Reviewed commit `00d7ec04c8f613b716ad90c3ef935dd2f87087c8` is based directly on production revision `20ca41e16eddc385c5a8037bb01f42366e2c7562`.
 
 The publisher preflight checks the packaged assets, signed-out boundaries, search and workspace behavior, and the existing protected workflows. Protected Tests must pass on the reviewed head before squash merge. Production verification checks public routes and asset digests after Cloudflare builds the merged revision.
