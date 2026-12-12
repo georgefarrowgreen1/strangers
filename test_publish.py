@@ -104,8 +104,9 @@ test at test/rota.test.mjs:35:1
             publish.verify_destination("")
         for head in (publish.PREVIOUS, publish.EXPECTED):
             self.assertEqual(publish.verify_destination(f"{head} {publish.BUNDLE_REF}"), head)
-        with self.assertRaisesRegex(RuntimeError, "other work"):
-            publish.verify_destination("unrelated " + publish.BUNDLE_REF)
+        for head in (publish.INITIAL_HEAD, "unrelated"):
+            with self.subTest(head=head), self.assertRaisesRegex(RuntimeError, "other work"):
+                publish.verify_destination(f"{head} {publish.BUNDLE_REF}")
 
 
 
@@ -181,7 +182,7 @@ class PayloadTests(unittest.TestCase):
                 fetch.assert_not_called()
 
     def check_existing_publication(self, parent_line, failure, smoke_blob=publish.EXPECTED_SMOKE_BLOB,
-                                   prior_parents=None, head=None, update_after_push=True):
+                                   prior_parents=None, initial_parents=None, head=None, update_after_push=True):
         pr = {"url": publish.RELEASE_URL, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
               "headRefOid": head or publish.PREVIOUS, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
         responses = {
@@ -198,7 +199,11 @@ class PayloadTests(unittest.TestCase):
             if prefix == ("git", "rev-list", "--parents"):
                 if args[-1] == publish.EXPECTED:
                     return parent_line
-                return prior_parents or f"{publish.PREVIOUS} {publish.BASE}"
+                if args[-1] == publish.PREVIOUS:
+                    return prior_parents or f"{publish.PREVIOUS} {publish.INITIAL_HEAD}"
+                if args[-1] == publish.INITIAL_HEAD:
+                    return initial_parents or f"{publish.INITIAL_HEAD} {publish.BASE}"
+                self.fail(f"Unexpected ancestry request for {args[-1]}")
             if prefix == ("git", "ls-remote", "--heads"):
                 return f'{pr["headRefOid"]} {publish.BUNDLE_REF}'
             if args[0] == "git" and "push" in args and update_after_push:
@@ -249,6 +254,11 @@ class PayloadTests(unittest.TestCase):
     def test_unreviewed_parent_of_prior_head_stops_before_publication(self):
         commands = self.check_existing_publication(f"{publish.EXPECTED} {publish.PREVIOUS}", "not the sole parent",
                                                    prior_parents=f"{publish.PREVIOUS} {'d' * 40}")
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+
+    def test_unreviewed_parent_of_initial_head_stops_before_publication(self):
+        commands = self.check_existing_publication(f"{publish.EXPECTED} {publish.PREVIOUS}", "not the sole parent",
+                                                   initial_parents=f"{publish.INITIAL_HEAD} {'d' * 40}")
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
 

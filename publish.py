@@ -16,10 +16,11 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/staff-admin-uniformity-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "32660266270108739830beaca143391617b55cd8"
-EXPECTED = "1dcff717e01c350f24ee700f225d52ae8c568e79"
+INITIAL_HEAD = "32660266270108739830beaca143391617b55cd8"
+PREVIOUS = "1dcff717e01c350f24ee700f225d52ae8c568e79"
+EXPECTED = "0dbb96b2033ff2b7856b22f6c36f922a6c454ec2"
 BASE = "8d8aec9e3d425c1f1e604c45d829bec859ef0433"
-EXPECTED_TREE = "3fac558725a70afe7d7316e1d861ffb0fccb21ba"
+EXPECTED_TREE = "566a2ea1a66a05d37ef9d045eeecac838aa06016"
 RELEASE_PR = 433
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
@@ -209,7 +210,8 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, PREVIOUS, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
+    ancestry = (EXPECTED, PREVIOUS, INITIAL_HEAD, BASE)
+    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
         raise RuntimeError("The app commits, production base, tree and smoke blob must be pinned before publication.")
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
     merged = json.loads(command(
@@ -233,18 +235,16 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    parents = command(["git", "rev-list", "--parents", "-n", "1", EXPECTED], env=env, cwd=source)
-    if parents.split() != [EXPECTED, PREVIOUS]:
-        raise RuntimeError("The reviewed PR head is not the sole parent of the source commit; no branch was pushed.")
-    prior_parents = command(["git", "rev-list", "--parents", "-n", "1", PREVIOUS], env=env, cwd=source)
-    if prior_parents.split() != [PREVIOUS, BASE]:
-        raise RuntimeError("The production base is not the sole parent of the reviewed PR head; no branch was pushed.")
+    for commit, parent in zip(ancestry, ancestry[1:]):
+        parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
+        if parents.split() != [commit, parent]:
+            raise RuntimeError(f"{parent} is not the sole parent of {commit}; no branch was pushed.")
     verify_base(env=env, cwd=source)
     smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing Staff and Admin controls and the corrected iPhone filter layout",
+    progress.update("Testing Staff and Admin controls, iPhone filters and Wholesale dispatch",
                     "Running focused Staff and Admin browser fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "staff-admin-source.tar"
     base_assets = work / "base-assets.tar"
