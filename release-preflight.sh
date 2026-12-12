@@ -17,8 +17,15 @@ node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_S
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
-  test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs
+  test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
+  test/migration.test.mjs test/quickbooks-migration.test.mjs test/quickbooks-payment-register.test.mjs \
+  test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
+  test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
+  test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
+  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
+node --test --test-concurrency=1 \
+  test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 node --test --test-concurrency=2 \
   test/admin-activity-layout.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
   test/consumer-editor-responsive.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \

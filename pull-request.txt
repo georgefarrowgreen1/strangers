@@ -1,14 +1,14 @@
-## Staff and Admin workspace
+## Payment Hub
 
-Use consistent sizing, corners and spacing for standard actions across Admin, Kitchen Diary, Rota and Staff Orders. At phone widths, keep the dispatch stages, search controls, Hours totals and editor actions usable.
+- Reuse eligible receipt register pages and totals within the active company and connection. Fetch the next page on intent and keep payment actions on live evidence.
+- Prioritise urgent QuickBooks payment updates while reserving processing time for older pages. Respect provider retry timing and the query budget.
+- Group eligible ownership decisions for a QuickBooks customer. Show trading names and reviewed aliases, and stop confirmation when other receipts contain conflicting invoice evidence.
+- Present advisory allocation suggestions, billing balances and account activity alongside reconciliation checks. Keep Live, Sandbox and internal funds separate. Allocation decisions still require staff review.
 
-- Return keyboard focus to the visible Account button after a resize. After refreshing Activity or dispatch, focus the inspected record or its search field.
-- Keep Kitchen Diary drafts with their dates and shops, and preserve newer edits when an earlier save finishes. Keep Sickness decisions in progress when returning from review.
-- Open the relevant Consumer collection schedule and focus the invalid hours field before saving. Preserve packing focus and prevent late wholesale password-reset results from replacing another customer editor.
-- Keep an interrupted Royal Mail check recoverable from the queue.
+## Rollout and verification
 
-## Verification
+Reviewed source commit `24ff9929b3514c6ac94e96e15abb408bd0f2302c` is based directly on production revision `13ef3108d84e03d5e62432bf14879c37228048d5`.
 
-Reviewed source commit `32660266270108739830beaca143391617b55cd8` is based directly on production revision `8d8aec9e3d425c1f1e604c45d829bec859ef0433`. Changes are limited to browser assets and their tests.
+Migrations 108 and 109 add the register projection and financial health checks. The projection activates on the first eligible register read from the new Worker. Use a full cutover and follow the projection pause instructions in `README-deploy.md` before returning traffic to a Worker that predates it.
 
-The review captured 97 Staff and Admin entry points at four viewport widths. TypeScript, the packaged Worker build, retail preview build, focused function tests and browser regressions passed locally. The publisher preflight checks the packaged assets, signed-out boundaries and focused browser interactions. Protected Tests must pass on the reviewed head before squash merge. Production verification checks the Cloudflare build, merged release marker and live assets.
+The publisher preflight exercises the current and retained package, signed-out route boundaries, database migrations, receipt safeguards and desktop and phone flows with synthetic fixture records. The protected Tests workflow must pass on the reviewed head before squash merge. Production verification uses public reads after Cloudflare builds the merged revision.
