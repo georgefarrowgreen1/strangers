@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '94e5a539a74ce66c1af0';
+const current = 'c8624e91751bba4684dc';
 const retained = '5d0f25611bf6586a88f7';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -72,10 +72,10 @@ const reviewed = [
     retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '3a81e217fa40b1f780c800138f5dcf46a89ac44c22403b80f882f46bad92a7a1',
+    currentDigest: '956c2ece1379959e9b4ad1feaf426ff71f76114a87b18a0d310e7d4235606e6c',
     retainedDigest: '255697e480dc3e2cb8cab4419bd9e98c118ffc7e13c05194b8c2787f1406ff42',
-    currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
+    currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
     currentLink: '7b2ddc100fb00622ee24', currentDigest: '1618bef7e632d21a547aecf5d7168a015d8446e7c3c55814fc16cd279d9dec73',
@@ -134,11 +134,11 @@ const reviewed = [
     retainedLink: '1cabc8c9e4be5bd9fb6b', retainedDigest: 'ab4790c391a8d4794343b15184fe9fd2f491593f6241003fb3cd02cc4480c0d5',
   },
   { origin: admin, path: '/admin/workspace-team.css',
-    currentLink: '0f391b64368ffeeb23f7', currentDigest: '9c8871aaac4e647e6424ccc7e7513174d3bd071c61aae98f87ad559d1503acae',
+    currentLink: 'c23747a8a848eebd5902', currentDigest: '520955e1012199865c8dab9f93ecd61f732cd8e6db05cdbf27830e31e42acd72',
     retainedLink: 'aea9b452b5cb2658721c', retainedDigest: 'd3442ef9f887ce70749e446338675e7f8e8869bc8a855b8ce0ffdf7ec6c3ccb7',
   },
   { origin: admin, path: '/shared/workspace-theme.css',
-    currentLink: 'f460ea36ab0aa49efda1', currentDigest: 'c5e0a0531c60bc7a082c1b6f36cfd578139d43bdd8f454d3f4751525f717b927',
+    currentLink: '701ec8118e46fa8da5c4', currentDigest: '39efc37e9166e9f28fb64fd5a4562f51f723d38fcf25b74889ee6af5657aee98',
     retainedLink: 'dbed75639abffdddb670', retainedDigest: '00e74e609318b9212e8ba5cb79f132e328c2be42930acde417bc405534dd593c',
   },
   { origin: staff, path: '/diary/core.js',
@@ -374,6 +374,9 @@ async function verifyFixture(appRoot, revision) {
           assert.ok(html.includes(`src="${pinnedAsset(path)}"`), 'Admin script URL for ' + path + ' on ' + url);
         }
         assert.ok(html.includes(`<link rel="stylesheet" href="${pinnedAsset(stylesheet)}">`), 'Payment Hub stylesheet URL on ' + url);
+        for (const asset of ['/admin/workspace-team.css', '/shared/workspace-theme.css']) {
+          assert.ok(html.includes(`href="${pinnedAsset(asset)}"`), 'Admin stylesheet URL for ' + asset + ' on ' + url);
+        }
         assert.ok(html.includes(`href="${pinnedAsset('/admin/payroll-review.css')}"`), "Admin asset URL for /admin/payroll-review.css on " + url);
         assert.ok(html.includes(`src="${pinnedAsset('/shared/payroll-review.js')}"`), "Admin asset URL for /shared/payroll-review.js on " + url);
         assert.ok(html.includes(`src="${pinnedAsset('/admin/wholesale-tabs.js')}"`), "Admin asset URL for /admin/wholesale-tabs.js on " + url);
