@@ -14,12 +14,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/payment-hub-register-dec12"
+BRANCH = "release/payment-customer-links-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "24ff9929b3514c6ac94e96e15abb408bd0f2302c"
-BASE = "13ef3108d84e03d5e62432bf14879c37228048d5"
-EXPECTED_TREE = "46cfc300ddc87dab58c61ce9b1892d9e16ce292c"
-TITLE = "Improve the Payment Hub register, matching and reconciliation"
+EXPECTED = "4010f64beae456d5b395271693b3bf8793d09c6b"
+BASE = "4fadcd3d13c1297e871cfdde49132aaf9c077860"
+EXPECTED_TREE = "f36c8112d1038049acfaf9089d897392c57b6c24"
+TITLE = "Speed up receipt review and verify customer links across trading names"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
@@ -254,7 +254,7 @@ def publish(env, progress, work):
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the Payment Hub register and reconciliation",
+    progress.update("Testing receipt review and customer links",
                     "Running Payment Hub and QuickBooks fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "payment-hub-source.tar"
     base_assets = work / "base-assets.tar"

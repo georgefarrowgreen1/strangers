@@ -1,14 +1,12 @@
 ## Payment Hub
 
-- Reuse eligible receipt register pages and totals within the active company and connection. Fetch the next page on intent and keep payment actions on live evidence.
-- Prioritise urgent QuickBooks payment updates while reserving processing time for older pages. Respect provider retry timing and the query budget.
-- Group eligible ownership decisions for a QuickBooks customer. Show trading names and reviewed aliases, and stop confirmation when other receipts contain conflicting invoice evidence.
-- Present advisory allocation suggestions, billing balances and account activity alongside reconciliation checks. Keep Live, Sandbox and internal funds separate. Allocation decisions still require staff review.
+- Open the receipt register and the grouped decisions queue with fewer repeated reads. Keep receipts with unknown amounts available on later pages and preserve individual receipts in totals and exports.
+- Recheck changed QuickBooks allocations in place. Update the receipt and its changed allocation positions in one guarded write.
+- Find unlinked QuickBooks customers from the Needs customer link filter. Compare QuickBooks customer IDs with saved account evidence and search by trading name, stored QuickBooks name, accounts email, postcode or branch.
+- Keep a receipt unlinked if its customer has no wholesale account. Saving a link requires explicit confirmation. The Hub rechecks verified email suggestions at confirmation and preserves existing receipt, credit and company safeguards.
 
 ## Rollout and verification
 
-Reviewed source commit `24ff9929b3514c6ac94e96e15abb408bd0f2302c` is based directly on production revision `13ef3108d84e03d5e62432bf14879c37228048d5`.
+Reviewed commit `4010f64beae456d5b395271693b3bf8793d09c6b` is based directly on production revision `4fadcd3d13c1297e871cfdde49132aaf9c077860`. Existing migrations cover this release.
 
-Migrations 108 and 109 add the register projection and financial health checks. The projection activates on the first eligible register read from the new Worker. Use a full cutover and follow the projection pause instructions in `README-deploy.md` before returning traffic to a Worker that predates it.
-
-The publisher preflight exercises the current and retained package, signed-out route boundaries, database migrations, receipt safeguards and desktop and phone flows with synthetic fixture records. The protected Tests workflow must pass on the reviewed head before squash merge. Production verification uses public reads after Cloudflare builds the merged revision.
+The publisher preflight checks packaged browser assets, signed-out boundaries, receipt import and review, customer lookup, and desktop and phone ownership flows with local fixtures. Protected Tests must pass on the reviewed head before squash merge. Production verification uses public reads after Cloudflare builds the merged revision.

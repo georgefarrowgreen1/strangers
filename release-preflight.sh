@@ -20,6 +20,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
   test/migration.test.mjs test/quickbooks-migration.test.mjs test/quickbooks-payment-register.test.mjs \
   test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
+  test/quickbooks-payment-import.test.mjs test/wholesale-payment-link-search.test.mjs \
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs
