@@ -1,11 +1,14 @@
-## Payment Hub
+## Staff and Admin workspace
 
-Bring Today, Payments, Invoices and Reconcile into a shared desktop and mobile layout. Show the receipt register and actionable work first, with compact QuickBooks status and access to detailed evidence. Keep account tools, statements, batches, reports and payroll in the Hub.
+Use consistent sizing, corners and spacing for standard actions across Admin, Kitchen Diary, Rota and Staff Orders. At phone widths, keep the dispatch stages, search controls, Hours totals and editor actions usable.
 
-Use shared sizes and spacing for navigation, actions, filters, search, forms, rows, money values, empty states, status labels and notices. Keep Back at the top of detail screens. Let long names and large figures expand their rows while keeping actions within reach.
+- Return keyboard focus to the visible Account button after a resize. After refreshing Activity or dispatch, focus the inspected record or its search field.
+- Keep Kitchen Diary drafts with their dates and shops, and preserve newer edits when an earlier save finishes. Keep Sickness decisions in progress when returning from review.
+- Open the relevant Consumer collection schedule and focus the invalid hours field before saving. Preserve packing focus and prevent late wholesale password-reset results from replacing another customer editor.
+- Keep an interrupted Royal Mail check recoverable from the queue.
 
-Allow an administrator to review selected invoices against a single verified receipt. Show the remaining unapplied amount before submission and check the outcome against QuickBooks. Keep ambiguous ownership, uncertain submissions and incomplete receipt evidence visible for follow-up. Preserve separate company and environment approvals.
+## Verification
 
-## Release verification
+Reviewed source commit `32660266270108739830beaca143391617b55cd8` is based directly on production revision `8d8aec9e3d425c1f1e604c45d829bec859ef0433`. Changes are limited to browser assets and their tests.
 
-The publisher delivers commit `1cfb99a74daa1bb38cfa420528dbb4d3e3a18d0b` based directly on production revision `46a18de30a0fe539f3df80e29133a3afd4e3b146`. Verification covers the migration, receipt and invoice processing, desktop and phone navigation, privacy controls, TypeScript, Worker packaging, and the current and retained Admin assets. Production rollout follows the protected Tests check and squash merge. The final checks verify the deployed revision and browser asset digests.
+The review captured 97 Staff and Admin entry points at four viewport widths. TypeScript, the packaged Worker build, retail preview build, focused function tests and browser regressions passed locally. The publisher preflight checks the packaged assets, signed-out boundaries and focused browser interactions. Protected Tests must pass on the reviewed head before squash merge. Production verification checks the Cloudflare build, merged release marker and live assets.

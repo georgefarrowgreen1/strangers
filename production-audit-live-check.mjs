@@ -5,9 +5,10 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '5d0f25611bf6586a88f7';
-const retained = 'a479a5e0727e75b7b460';
+const current = '94e5a539a74ce66c1af0';
+const retained = '5d0f25611bf6586a88f7';
 const trade = 'https://strangerscoffee.trade';
+const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
 const rota = 'https://rota.staffstrangerscoffee.com';
 const retail = 'https://preview.staffstrangerscoffee.com';
@@ -31,50 +32,50 @@ const receiptReads = [
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
   { origin: admin, path: '/admin/admin.js',
-    currentLink: 'c32d890b6309f94431b4', currentDigest: 'd96125ab6ca17a52e5ab5070ce1c43bd1741001c367afe40bba96a9d537e3f37',
-    retainedLink: '1f7af4fbefc88f62d04d', retainedDigest: 'ced6a563d10c8ed3c66307ad0acf13dd710e313b8afbce5c8e531c7d94431832',
+    currentLink: '17be7a5d77d339ff66c9', currentDigest: '901e8f689198c828409c9377283eeda1737dec73b702af19bd32165ad52f50a8',
+    retainedLink: 'c32d890b6309f94431b4', retainedDigest: 'd96125ab6ca17a52e5ab5070ce1c43bd1741001c367afe40bba96a9d537e3f37',
   },
   { origin: admin, path: '/admin/wholesale.js',
-    currentDigest: '71ed351273d98b5f238e283b2e45f691f40bf4b02c1c4104dcf74c180c2a681d',
-    retainedDigest: 'b4d375022102a47f63b9ed0230b0c4acf8c2ea98c9a81c1b3c3463b82ddc4806',
+    currentDigest: '287c7edbe66e8f43d6a029092ebe6116dd2bcb7eed4414a6a33651267d3820e0',
+    retainedDigest: '71ed351273d98b5f238e283b2e45f691f40bf4b02c1c4104dcf74c180c2a681d',
   },
   { origin: admin, path: '/admin/wholesale-invoice-workspace.js',
     currentDigest: '4a5a8b1302e28f042b3001b1fc9f10dc5a07bef26410ab4b0cb4d974258403eb',
-    retainedDigest: '88ee34074f28a1d53a323254a1ebc1240ae16acf69e629e9362a44684d210e25',
+    retainedDigest: '4a5a8b1302e28f042b3001b1fc9f10dc5a07bef26410ab4b0cb4d974258403eb',
   },
   { origin: admin, path: '/admin/wholesale-invoices.js',
     currentDigest: '53754cc8434c125b69e74bae55b0c38b41ac5f0536eb557546b600a703a5749c',
-    retainedDigest: '5c1c77d2160af6cc58c908b07b2696019ef4d864235d3ab3f60a03fa4641a1aa',
+    retainedDigest: '53754cc8434c125b69e74bae55b0c38b41ac5f0536eb557546b600a703a5749c',
   },
   { origin: admin, path: '/admin/wholesale-invoices.css',
     currentLink: 'ee910ef6605331e66e70', currentDigest: '3657c800d96ff482a0ffd39c4e86629732fe47dc2f96fa682ab0772d53efda7a',
-    retainedLink: '348e22c8ecf0d75f1039', retainedDigest: '64e003b1536111b7fc4077cc8dda9ccae342058783e79269e310685dda3b9de2',
+    retainedLink: 'ee910ef6605331e66e70', retainedDigest: '3657c800d96ff482a0ffd39c4e86629732fe47dc2f96fa682ab0772d53efda7a',
   },
   { origin: admin, path: '/admin/payment-hub-receipts.js',
     currentDigest: 'e605d3de61cd890f8833344333b75b691ac7dc47d6b40e3e1803fd054a9a7ad7',
-    retainedDigest: '870bda47329664abf01325500fb478945daf330cd1a63bfb3df5353036bcca94',
+    retainedDigest: 'e605d3de61cd890f8833344333b75b691ac7dc47d6b40e3e1803fd054a9a7ad7',
   },
   { origin: admin, path: '/admin/quickbooks.js',
     currentDigest: 'ff3f59faf2137e6dbe55efa124b82d92e486befcf2c1907950da03d68b439aa8',
-    retainedDigest: 'dcdd67bb9d92e0ddcd770cadcb5b24785f691e636b76aa5dd794f5ea06fb44e4',
+    retainedDigest: 'ff3f59faf2137e6dbe55efa124b82d92e486befcf2c1907950da03d68b439aa8',
   },
   { origin: admin, path: '/admin/quickbooks-history.js',
     currentDigest: '8f429a42d2a464e45daa2fb9c54f2db0707fc20a01c6e262132bd542a32a9376',
-    retainedDigest: 'cb3672b77135eef1ada2328b2143bae471e6f5749313e288ec43db752b8574f2',
+    retainedDigest: '8f429a42d2a464e45daa2fb9c54f2db0707fc20a01c6e262132bd542a32a9376',
   },
   { origin: admin, path: '/admin/payroll-review.css',
     currentLink: '07915cfa7d5428fee0ad', currentDigest: '0a873b1a587c47c517cd6a15280761040bdaec6743bb5b22179df1dedaab27be',
-    retainedLink: '7f84637266e02a0afcd0', retainedDigest: '5b33b59f4fb7e253e5e9bf31437727bdd77d7519018cf92ae2ec02e8394de4a8',
+    retainedLink: '07915cfa7d5428fee0ad', retainedDigest: '0a873b1a587c47c517cd6a15280761040bdaec6743bb5b22179df1dedaab27be',
   },
   { origin: admin, path: '/admin/wholesale-insights.css',
     currentLink: '6346b5b02a5341bd4395', currentDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
-    retainedLink: 'bccad716ff9152b46452', retainedDigest: 'ceb09b2a90ad3de94b4c8bb4f6fa0107ffb4cc5c2ece0982c8872092503da975',
+    retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '255697e480dc3e2cb8cab4419bd9e98c118ffc7e13c05194b8c2787f1406ff42',
-    retainedDigest: '185fd27411c2212c37e24e3a1ae5b2d53358c839e1777294de8590e516ffc7b9',
+    currentDigest: '3a81e217fa40b1f780c800138f5dcf46a89ac44c22403b80f882f46bad92a7a1',
+    retainedDigest: '255697e480dc3e2cb8cab4419bd9e98c118ffc7e13c05194b8c2787f1406ff42',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedRawDigest: 'd5b5a2e0cb22d0159e4dec669672537590a45834d8a7645d718d0d370ec39634',
+    retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
     currentLink: '7b2ddc100fb00622ee24', currentDigest: '1618bef7e632d21a547aecf5d7168a015d8446e7c3c55814fc16cd279d9dec73',
@@ -82,7 +83,7 @@ const reviewed = [
   },
   { origin: admin, path: '/admin/wholesale-tabs.js',
     currentDigest: 'a9016857700ea5bdc8f6ddd198ac2199d25ada9bf4fc0a5d8a186c9fa32a1e25',
-    retainedDigest: 'eb0a3a04c16a6e9a7df0552acf2756e231bebc637bf9fac35370cdfd48acc533',
+    retainedDigest: 'a9016857700ea5bdc8f6ddd198ac2199d25ada9bf4fc0a5d8a186c9fa32a1e25',
   },
   { origin: admin, path: '/shared/payroll-review.js',
     currentDigest: '93eb3a594ab67fcb8ce1006326249a0b9238d173c3432c68ce250dcdf55daa2c',
@@ -90,18 +91,103 @@ const reviewed = [
   },
   { origin: admin, path: '/admin/crm-account-billing.js',
     currentDigest: '6a303c62a5cc9f4fdc944e1ff9cffa1f47b7eb638922c5f6236a5959a00658b5',
-    retainedDigest: 'b4fb6b4d413ebcc6b201fcfe91c990abba958962e5f3c6d4bdda2dbbc36b07d5',
+    retainedDigest: '6a303c62a5cc9f4fdc944e1ff9cffa1f47b7eb638922c5f6236a5959a00658b5',
   },
   { origin: admin, path: '/admin/payment-hub-allocation.js',
     currentDigest: '69a451a5d0b320daeec637eb3e8c516dccb4074d60bd5c631ef598f4f722a6d1',
+    retainedDigest: '69a451a5d0b320daeec637eb3e8c516dccb4074d60bd5c631ef598f4f722a6d1',
   },
   { origin: admin, path: '/admin/quickbooks-history-checks.js',
     currentDigest: '9879780e2849f8525281a1654df83fcb677bcf6874fee26990c5cebcfbf46c74',
-    retainedDigest: '5eb16f4d80b8fd4c01e8befa28e07d0cc70bd0e1929e1c2cc61de0044768df87',
+    retainedDigest: '9879780e2849f8525281a1654df83fcb677bcf6874fee26990c5cebcfbf46c74',
   },
   { origin: admin, path: '/admin/wholesale-invoice-workflows.js',
     currentDigest: '18e05cf62c75872ca37b602f07053b2d8d2e7e3e8da04729f29d483c6fa6a8dd',
-    retainedDigest: 'd819287d209908d1a285da71b9b0b8bc414c66baa1f052fd2951abcc1ae5f576',
+    retainedDigest: '18e05cf62c75872ca37b602f07053b2d8d2e7e3e8da04729f29d483c6fa6a8dd',
+  },
+  { origin: admin, path: '/admin/admin.css',
+    currentLink: '91b79c14f4288c29f553', currentDigest: 'da5f36e421198db0201aa858df6ee4327619f0ce47b29ea6d37e4639a45e48ad',
+    retainedLink: '1d179380c20f74899a04', retainedDigest: '354f81b1d18494486b5c9b75ccaf6bf83c75662ebae4592781e638382188b0e1',
+  },
+  { origin: admin, path: '/admin/consumer-collection.js',
+    currentDigest: 'f888ec2bf56dcbacb6a321b36861433d1fe088a5b8d9d2c61b219f430da766d0',
+    retainedDigest: '4936c07e9360e99db70f8a3256a2936a559ccf28356fe8b3456f258e68f5159b',
+  },
+  { origin: admin, path: '/admin/consumer.js',
+    currentDigest: '3044130aeb1514dfa11916703714909281933ae377290beac8c955386e4df629',
+    retainedDigest: '58eee0c57527a04bfb8498d007eb8bb133f7d11da9f3062f217bc1741a0fefdc',
+  },
+  { origin: admin, path: '/admin/sickness.js',
+    currentDigest: '142cd37c8d6e5387276ba738dd5a26f127fe56f656f516635dd080f1e12dba04',
+    retainedDigest: '0435265fe3ff51a0dbdce5fca5a2803e5bf474c846b2cc56528f771228d7d571',
+  },
+  { origin: admin, path: '/admin/sickness.css',
+    currentLink: '6f8b80d44bfe994054f4', currentDigest: '0a55273860c8747c9bf86be8866ee8cc439c92a86d2b6b992984542c36d53039',
+    retainedLink: 'f3f707ef044108d5f7a4', retainedDigest: 'b5ad8c3d518725c6b1b44997dc2df48621da545ea21944bab37b81e4c056af9c',
+  },
+  { origin: admin, path: '/admin/wholesale-shipping.js',
+    currentDigest: 'c5f50b23d6787eff3708afc281cc1a386bb6cf1f9444d7704de18e7c91e287d0',
+    retainedDigest: '54d8e5aeb5a063471733ff6755e301f97f0e9dfb82beb0a6ecc79897ab0b8277',
+  },
+  { origin: admin, path: '/admin/wholesale-workspace.css',
+    currentLink: '28e047cf53b7bde43e24', currentDigest: '263432c26eb4f14f1ef4809c3c25f906f902e29a1310812df2ae5f46cc2b04ae',
+    retainedLink: '1cabc8c9e4be5bd9fb6b', retainedDigest: 'ab4790c391a8d4794343b15184fe9fd2f491593f6241003fb3cd02cc4480c0d5',
+  },
+  { origin: admin, path: '/admin/workspace-team.css',
+    currentLink: '0f391b64368ffeeb23f7', currentDigest: '9c8871aaac4e647e6424ccc7e7513174d3bd071c61aae98f87ad559d1503acae',
+    retainedLink: 'aea9b452b5cb2658721c', retainedDigest: 'd3442ef9f887ce70749e446338675e7f8e8869bc8a855b8ce0ffdf7ec6c3ccb7',
+  },
+  { origin: admin, path: '/shared/workspace-theme.css',
+    currentLink: 'f460ea36ab0aa49efda1', currentDigest: 'c5e0a0531c60bc7a082c1b6f36cfd578139d43bdd8f454d3f4751525f717b927',
+    retainedLink: 'dbed75639abffdddb670', retainedDigest: '00e74e609318b9212e8ba5cb79f132e328c2be42930acde417bc405534dd593c',
+  },
+  { origin: staff, path: '/diary/core.js',
+    currentLink: '68a7beb9ecdb0566f8bc', currentDigest: '7128736c3abe8546851ddf58417bb2d7125cfdc2663410f3566aacd3d86d5e31',
+    retainedLink: '6dc063bdca028c752ece', retainedDigest: 'f7ac267d03c998483722e973c9a829047b03ef3d8adff41733b8d70de22e1842',
+  },
+  { origin: staff, path: '/diary/setup.js',
+    currentDigest: 'dd139a320146d1fb95476946051d672cf6107ad233e471a9c3e418b4215098a1',
+    retainedDigest: '7ca62e4e5c1b894cad46cd4e6102b66b72aa80572ddab9703d72c5a542a4ba3c',
+  },
+  { origin: staff, path: '/diary/start.js',
+    currentDigest: '836281d61b728ff0ba2db8bc17c77fe2a99ea7bd96a29294cf6b15d3333871c9',
+    retainedDigest: 'e9295075a8716fea9c621a024a6a74c21f959fd82c6ba862a6790da32c92f175',
+  },
+  { origin: staff, path: '/diary/today.js',
+    currentLink: 'ef20a9713af653faad06', currentDigest: '1b413fd5f2aab57a70e8c9f4564b89a2d6a8f4b9d7af0587ed8797ff3bc4c9c5',
+    retainedLink: 'daf083a8c2e763273be3', retainedDigest: '774a1dd6f20417d4dd049575a2f6f494caffa7b9c23e15adc60648d9087d078b',
+  },
+  { origin: staff, path: '/diary/week.js',
+    currentDigest: 'dcd7565cbc0e1d0682b713445fac8aac46db69a5a3fee3b039552e4b70b3404a',
+    retainedDigest: 'c89bef026ada16034b835d54fc21e564d617afb8768e319748db71fb1b2a9f2b',
+  },
+  { origin: staff, path: '/diary/workspace-refinements.css',
+    currentLink: 'fe3a355b451bcb85394d', currentDigest: '86467a8ea0fd6bae543370f3d2212f9f6f7338a768d63585905a38468048321e',
+    retainedLink: '963965124e1b7f48fc9a', retainedDigest: 'cb974ef89c52c77074714c594632fbb37e8434b2abf8cf3a0201975b5d70d2e9',
+  },
+  { origin: staff, path: '/orders/orders.js',
+    currentLink: 'e06bacd05c9d07796a3f', currentDigest: 'b153f8cd7dce3d04e014333dc9acc88b9b1e8612d7971f3956421b271c0f94e4',
+    retainedLink: '3394700fa3b26e1ae97f', retainedDigest: 'eeee97011a7b96bcc54f7d3da3edc006562d6c8aa1762e3407ae3065428ed69d',
+  },
+  { origin: staff, path: '/orders/orders.css',
+    currentLink: 'f4a64bdf7a52430c5e72', currentDigest: 'f42b54c07de9ccb2fae2b13b3bd9795b08d2ddfedc1c899ba2ec937b6b44a598',
+    retainedLink: '162f8528dea60dc3a05d', retainedDigest: 'b8fc61cfe5ce8765b9def5e683e80949312b776fc4a27ec02f667791a6104359',
+  },
+  { origin: staff, path: '/shared/wholesale-preparation.css',
+    currentLink: 'a87d8c5526a4ac03ffb2', currentDigest: '09ab4f9bdf128ed29f675770646468bd83dacfe179ea04950cb4ac30cfcedec3',
+    retainedLink: '227becebcdae3cd8c90f', retainedDigest: '3c18181da7882ee5a3900b177f3715dabdf0e3ae537e0b095514092bf0487680',
+  },
+  { origin: rota, path: '/rota/rota.js',
+    currentDigest: 'c4ad0777441b55a8b23fb0067ef897be9d88ea95f2a37766347b4a5750cd7d21',
+    retainedDigest: '4345d0492c454f487de6c0aa70dc8d9618aad98b4139661c177e6c5ac6f18b18',
+  },
+  { origin: rota, path: '/rota/rota.css',
+    currentLink: '7dedce154d457e3b191d', currentDigest: 'f7d8f739c9482c7e17c02097caa77a9304b187a3c8cfc593a66bfe105d439975',
+    retainedLink: '8084e9a1a584e83c3e7f', retainedDigest: '709d78cddca1f85ec6be2d0a36bac9a6275f947186d9989fd9f42197e1523f43',
+  },
+  { origin: rota, path: '/rota/leave.css',
+    currentLink: '4a66976ca27dfcfcc420', currentDigest: '90ce11f165abee949e27881a592816ee4638e5a3cbafccade63756e2e1aab573',
+    retainedLink: 'e23a163eac5ded3f7150', retainedDigest: '41e5e6dfe9472e0c3efc036bccc1e9952631bf29d047debd483d2e5738aa92b1',
   },
 ];
 const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
@@ -155,7 +241,7 @@ async function verifyAssetPackage(assetRoot, revision) {
   await Promise.all(assets.map(async ({ path, digest }) => {
     assert.equal(sha256(await readFile(join(assetRoot, path.slice(1)))), digest, `Asset digest for ${path}`);
   }));
-  console.log('Verified the exact package and current and retained Payment Hub assets.');
+  console.log('Verified the exact package and current and retained Staff and Admin assets.');
 }
 
 function makeGet(request) {
@@ -220,7 +306,17 @@ function verifyPublicAssets(revision, request, liveRetry) {
         assert.ok(html.includes(`<script src="${version(current, '/wholesale/signin.js')}" defer>`), 'Wholesale sign-in script on ' + url);
       },
     }),
-    get('/', admin, 302, { location: '/signin', cache: /no-store/ }),
+    get('/signin', staff, 200, {
+      type: /text\/html/, cache: /no-store/,
+      async read(response, url) {
+        const html = await response.text();
+        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
+        assert.ok(html.includes(`href="${pinnedAsset('/shared/workspace-theme.css')}"`), 'Staff sign-in stylesheet on ' + url);
+      },
+    }),
+    ...[staff, admin, rota].map(origin => get('/', origin, 302, { location: '/signin', cache: /no-store/ })),
+    get('/orders/', staff, 302, { location: '/signin?next=%2Forders%2F', cache: /no-store/ }),
+    get('/api/staff-orders/orders', staff, 401, requiresSignIn),
     ...receiptReads.flatMap(path => [
       ...[admin, rota].map(origin => get(path, origin, 401, requiresSignIn)),
       ...[retail, trade].map(origin => get(path, origin, 404)),
@@ -252,6 +348,22 @@ async function verifyFixture(appRoot, revision) {
     await verifyPublicRoutes(revision, request);
     await verifyPublicAssets(revision, request);
     const get = makeGet(request);
+    const staffPages = [
+      [staff, '/', ['/diary/core.js', '/diary/start.js', '/diary/today.js', '/diary/workspace-refinements.css']],
+      [staff, '/orders/', ['/orders/orders.css', '/orders/orders.js', '/shared/wholesale-preparation.css']],
+      [rota, '/', ['/rota/rota.css', '/rota/rota.js', '/rota/leave.css']],
+    ];
+    await Promise.all(staffPages.map(([origin, path, pageAssets]) => get(path, origin, 200, {
+      headers: { cookie: fixture.cookie }, type: /text\/html/, cache: /no-store/,
+      async read(response, url) {
+        const html = await response.text();
+        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
+        for (const asset of [...pageAssets, '/shared/workspace-theme.css']) {
+          const attribute = asset.endsWith('.css') ? 'href' : 'src';
+          assert.ok(html.includes(`${attribute}="${pinnedAsset(asset)}"`), 'Staff asset URL for ' + asset + ' on ' + url);
+        }
+      },
+    })));
     await get('/', admin, 200, {
       headers: { cookie: fixture.cookie }, type: /text\/html/, cache: /no-store/,
       async read(response, url) {
@@ -270,7 +382,7 @@ async function verifyFixture(appRoot, revision) {
   } finally {
     await fixture.stop();
   }
-  console.log('Verified Payment Hub host boundaries and exact assets linked by the local Admin page.');
+  console.log('Verified host boundaries and exact assets linked by the local Staff and Admin pages.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch) {
@@ -278,7 +390,7 @@ export async function verifyLiveRelease(revision, request = fetch) {
   await verifyPublicAssets(revision, request, {
     now: () => performance.now(), wait: pause, duration: 90_000, interval: 5_000,
   });
-  console.log('Verified the live release marker, signed-out access boundaries, and current and retained Payment Hub assets for ' + revision);
+  console.log('Verified the live release marker, signed-out access boundaries, and current and retained Staff and Admin assets for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
