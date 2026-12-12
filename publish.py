@@ -16,9 +16,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/admin-search-and-workspaces-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "09f3c12d4fbde678fd1f9df72d19918fd4f27978"
+EXPECTED = "9c9f5d90f40f31488260bdf6634aad759ead691f"
 BASE = "10358cff06427ed82db6a7b9cb60d0efb356c531"
-EXPECTED_TREE = "8be9afac4b024b31f4125d220f59354b676d7dc3"
+EXPECTED_TREE = "0d7b6632fe8363a87fba9ea3cbe56c415269d2c5"
 TITLE = "Add universal Admin search and refresh Staff and Admin workspaces"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
