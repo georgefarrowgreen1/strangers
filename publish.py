@@ -1,5 +1,6 @@
 """Publish a verified change using an encrypted repository deployment secret."""
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -14,12 +15,13 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-about-version-dec12"
+BRANCH = "release/report-live-version-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "72479eaf638c8c972cb487c03e8efde80246d1ff"
-BASE = "1c1c3f601b25e393eac8ccec33e829ab2e3d08c3"
-EXPECTED_TREE = "91d87d35a1af75498001c8182eff4a8bc7a5b95d"
-TITLE = "Show the loaded Admin version under About Strangers"
+EXPECTED = "14b8d33cf9e00923e2acabb24ea607b63b1b44fa"
+BASE = "8aa984f7d61826e8c6782be47a02a6040ccc2ac7"
+EXPECTED_TREE = "239d91d7aaf227f7d17e47d9608f6bac3ff5ec38"
+TITLE = "Require verified versions in Strangers deployment reports"
+REQUIRE_UNCHANGED_PUBLIC = True
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
@@ -71,7 +73,7 @@ def verify_destination(existing):
 def verify_base(*, env, cwd):
     main = command(["git", "ls-remote", "--heads", "origin", "main"], env=env, cwd=cwd)
     if main.split() != [BASE, "refs/heads/main"]:
-        raise RuntimeError("The production base changed. Verify the About Strangers release against the new main before publishing.")
+        raise RuntimeError("The production base changed. Verify the release against the new main before publishing.")
 
 
 def verify_release_pr(pr, *, state="OPEN", url=None):
@@ -195,6 +197,22 @@ def use_saved_merge_identity(pr, url, env):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
 
 
+def release_label(commit, sha):
+    if commit.get("sha") != sha:
+        raise RuntimeError("The production commit metadata did not match the merged revision.")
+    timestamp = (commit.get("committer") or {}).get("date")
+    if not isinstance(timestamp, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        timestamp,
+    ):
+        raise RuntimeError("The production commit has no valid committer timestamp.")
+    try:
+        utc = datetime.fromisoformat(timestamp).astimezone(timezone.utc)
+    except (ValueError, OverflowError) as error:
+        raise RuntimeError("The production commit has no valid committer timestamp.") from error
+    return f"Version {utc.year:04d}.{utc:%m.%d.%H%M} · Build {sha[:8]}"
+
+
 def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
@@ -207,6 +225,7 @@ def verify_live_release(sha, url, progress, work, env):
     commit = json.loads(command(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env))
     if commit["tree"]["sha"] != EXPECTED_TREE or [parent["sha"] for parent in commit["parents"]] != [BASE]:
         raise RuntimeError("The merged production commit does not match the reviewed tree and squash parent.")
+    label = release_label(commit, sha)
     progress.update("Checking the live release", f"Waiting for Cloudflare and checking production routes for `{sha}`.", url=url)
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/{TARGET}/{sha}/scripts/production-smoke.mjs", timeout=30) as response:
         script = response.read(65537)
@@ -222,8 +241,19 @@ def verify_live_release(sha, url, progress, work, env):
         raise RuntimeError("The production check did not confirm the release on the live routes.")
     progress.update("Checking Admin Settings and workspace assets",
                     "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
-    command(["node", str(ROOT / "production-audit-live-check.mjs"), sha], env={"PATH": os.environ["PATH"]}, cwd=work)
-    progress.update("Verified live production release", f"[{url}]({url})\n\nCloudflare built `{sha}`. Public routes showed the merged release marker and passed their route and access checks. Current and retained assets matched the reviewed digests.", conclusion="success", url=url)
+    audit = ["node", str(ROOT / "production-audit-live-check.mjs"), sha]
+    if REQUIRE_UNCHANGED_PUBLIC:
+        audit.append("--require-identical-assets")
+    command(audit, env={"PATH": os.environ["PATH"]}, cwd=work)
+    summary = (
+        f"**{label}**\n\n[{url}]({url})\n\n"
+        f"Cloudflare built `{sha}`. Public routes showed the merged release marker and passed their route "
+        "and access checks. Current and retained assets matched the reviewed digests."
+    )
+    if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary_path).open("a", encoding="utf-8") as report:
+            report.write(f"### Verified live production release\n\n{summary}\n")
+    progress.update(f"Verified live production release · {label}", summary, conclusion="success", url=url)
 
 
 def publish(env, progress, work):
@@ -249,30 +279,37 @@ def publish(env, progress, work):
     parents = command(["git", "rev-list", "--parents", "-n", "1", EXPECTED], env=env, cwd=source)
     if parents.split() != [EXPECTED, BASE]:
         raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
+    if REQUIRE_UNCHANGED_PUBLIC:
+        candidate_public = command(["git", "rev-parse", f"{EXPECTED}:public"], env=env, cwd=source)
+        base_public = command(["git", "rev-parse", f"{BASE}:public"], env=env, cwd=source)
+        if not re.fullmatch(r"[0-9a-f]{40}", candidate_public) or candidate_public != base_public:
+            raise RuntimeError("This release requires an unchanged public tree; no branch was pushed.")
     verify_base(env=env, cwd=source)
     smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
-    progress.update("Testing the About Strangers release",
+    progress.update("Testing the reviewed release",
                     "Running Admin Settings, search and Staff workspace browser fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
-    archive = work / "admin-about-source.tar"
+    archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
     command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
     runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
     preflight = ROOT / "release-preflight.sh"
     release_check = ROOT / "production-audit-live-check.mjs"
+    identical_assets = ["--env", "REQUIRE_IDENTICAL_ASSETS=1"] if REQUIRE_UNCHANGED_PUBLIC else []
     command([
         "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
         "--mount", f"type=bind,source={base_assets},target=/tmp/base-assets.tar,readonly",
         "--mount", f"type=bind,source={preflight},target=/tmp/release-preflight.sh,readonly",
         "--mount", f"type=bind,source={release_check},target=/tmp/production-audit-live-check.mjs,readonly",
-        "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", "mcr.microsoft.com/playwright:v1.63.0-noble",
+        "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", *identical_assets,
+        "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
-    progress.update("About Strangers release preflight passed",
+    progress.update("Reviewed release preflight passed",
                     "Admin Settings, search and Staff workspace tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
@@ -348,7 +385,7 @@ def publish(env, progress, work):
 
 def main():
     progress = Progress()
-    with tempfile.TemporaryDirectory(prefix="admin-about-publisher-") as directory:
+    with tempfile.TemporaryDirectory(prefix="strangers-publisher-") as directory:
         work = Path(directory)
         auth_dir = work / "github-auth"
         auth_dir.mkdir(mode=0o700)

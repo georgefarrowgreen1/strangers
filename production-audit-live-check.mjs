@@ -6,7 +6,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const current = '85200f09fea314cb471f';
-const retained = 'a046ce776a2bb026f9f6';
+const retained = '85200f09fea314cb471f';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -41,7 +41,7 @@ const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
   { origin: admin, path: '/admin/admin.js',
     currentLink: '228299dac4efca4f9552', currentDigest: 'b170dbca4173cfcd6ffde7c10064cdd91bea268672212175e1c5ade913a20b7e',
-    retainedLink: 'ada6cf26dcc3c1593359', retainedDigest: '04c793abe2ef5e03b7203977b0cdfcefdc92447455c4e3e046d74414789a83d0',
+    retainedLink: '228299dac4efca4f9552', retainedDigest: 'b170dbca4173cfcd6ffde7c10064cdd91bea268672212175e1c5ade913a20b7e',
   },
   { origin: admin, path: '/admin/wholesale.js',
     currentDigest: '60d97ef514c6f0a628f4f9e3fe043c681a9fd0e003da0393c080fb7d80f9d7ba',
@@ -86,7 +86,7 @@ const reviewed = [
   { origin: admin, path: '/admin/wholesale-insights.js',
     currentDigest: '63085b91af9b327e634626cb6d71e914afd073d6cd6587b074b217d1de91e1d0',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedDigest: '4bc894fc432a6632dcf6b34dcc94d905e60310e923de0cdaefa60843b9e5272e',
+    retainedDigest: '63085b91af9b327e634626cb6d71e914afd073d6cd6587b074b217d1de91e1d0',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
@@ -247,11 +247,11 @@ const reviewed = [
   },
   { origin: admin, path: '/admin/settings.css',
     currentLink: '895b32fc43031e4739ea', currentDigest: '8cca7101a16722f81b4c2fd1b0330336a492a5242ce8f6dc0f6f822385bd9419',
-    retainedLink: '84266adef0f0e35bdb61', retainedDigest: '0e1d30d91fba101123ce4011ef50be024e597bef3ea244aeefbc3d7377da5ff1',
+    retainedLink: '895b32fc43031e4739ea', retainedDigest: '8cca7101a16722f81b4c2fd1b0330336a492a5242ce8f6dc0f6f822385bd9419',
   },
   { origin: admin, path: '/admin/settings.js',
     currentDigest: 'c7b00f3cca13d95d0872bd37087f9f43a4a11a354cf5d79bfa34c73c784ce286',
-    retainedDigest: '62e15c69c7b69d441868e5035c7254c48d4ae64c3d2190f8617a338261517819',
+    retainedDigest: 'c7b00f3cca13d95d0872bd37087f9f43a4a11a354cf5d79bfa34c73c784ce286',
   },
 ];
 const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
@@ -271,28 +271,41 @@ function pinnedAsset(path) {
   return version(entry.currentLink ?? current, path);
 }
 
-function verifyPins(revision) {
-  assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the exact application SHA.');
+export function verifyAssetPins({ current, retained, reviewed }, requireIdenticalAssets = false) {
   assert.match(current, /^[a-f0-9]{20}$/, 'Reviewed browser asset graph');
   assert.match(retained, /^[a-f0-9]{20}$/, 'Reviewed previous browser asset graph');
-  assert.notEqual(current, retained);
-  for (const { path, currentLink, retainedLink, currentDigest, retainedDigest, currentRawDigest, retainedRawDigest } of reviewed) {
-    if (currentLink) assert.match(currentLink, /^[a-f0-9]{20}$/, 'Current fingerprint for ' + path);
-    if (retainedLink) assert.match(retainedLink, /^[a-f0-9]{20}$/, 'Previous fingerprint for ' + path);
+  if (requireIdenticalAssets) {
+    assert.equal(current, retained, 'Identical assets require matching browser asset graphs.');
+  } else {
+    assert.notEqual(current, retained, 'Matching browser asset graphs require --require-identical-assets.');
+  }
+  for (const { path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
+    currentRawDigest = currentDigest, retainedRawDigest = retainedDigest } of reviewed) {
+    assert.match(currentLink, /^[a-f0-9]{20}$/, 'Current fingerprint for ' + path);
+    assert.match(retainedLink, /^[a-f0-9]{20}$/, 'Previous fingerprint for ' + path);
     assert.match(currentDigest, /^[a-f0-9]{64}$/, 'Current digest for ' + path);
     if (retainedDigest) assert.match(retainedDigest, /^[a-f0-9]{64}$/, 'Previous digest for ' + path);
-    if (currentRawDigest) assert.match(currentRawDigest, /^[a-f0-9]{64}$/, 'Current unversioned digest for ' + path);
-    if (retainedRawDigest) assert.match(retainedRawDigest, /^[a-f0-9]{64}$/, 'Previous unversioned digest for ' + path);
-    if (currentLink && currentLink === retainedLink) assert.equal(currentDigest, retainedDigest, path);
+    assert.match(currentRawDigest, /^[a-f0-9]{64}$/, 'Current unversioned digest for ' + path);
+    if (retainedRawDigest !== undefined) assert.match(retainedRawDigest, /^[a-f0-9]{64}$/, 'Previous unversioned digest for ' + path);
+    if (requireIdenticalAssets) {
+      assert.equal(currentLink, retainedLink, 'Identical asset fingerprints for ' + path);
+      assert.equal(currentRawDigest, retainedRawDigest, 'Identical unversioned asset digest for ' + path);
+    }
+    if (currentLink === retainedLink) assert.equal(currentDigest, retainedDigest, 'Shared immutable asset digest for ' + path);
   }
+}
+
+function verifyPins(revision, requireIdenticalAssets) {
+  assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Pass the exact application SHA.');
+  verifyAssetPins({ current, retained, reviewed }, requireIdenticalAssets);
 }
 
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-async function verifyAssetPackage(assetRoot, revision) {
-  verifyPins(revision);
+async function verifyAssetPackage(assetRoot, revision, requireIdenticalAssets) {
+  verifyPins(revision, requireIdenticalAssets);
   const manifest = JSON.parse(await readFile(join(assetRoot, '_releases/manifest.json'), 'utf8'));
   assert.equal(manifest.source, revision, 'Built asset manifest revision');
   assert.equal(manifest.current, current, 'Built browser asset graph');
@@ -398,8 +411,8 @@ function verifyPublicAssets(revision, request, liveRetry) {
   ]);
 }
 
-async function verifyFixture(appRoot, revision) {
-  verifyPins(revision);
+async function verifyFixture(appRoot, revision, requireIdenticalAssets) {
+  verifyPins(revision, requireIdenticalAssets);
   const load = path => import(pathToFileURL(resolve(appRoot, path)).href);
   const [{ startEditorFixture }, { verifyPublicRoutes }] = await Promise.all([
     load('test/editor-integration-fixture.mjs'), load('scripts/production-smoke.mjs'),
@@ -483,8 +496,8 @@ async function verifyFixture(appRoot, revision) {
   console.log('Verified host boundaries and exact assets linked by the local Staff and Admin pages.');
 }
 
-export async function verifyLiveRelease(revision, request = fetch) {
-  verifyPins(revision);
+export async function verifyLiveRelease(revision, request = fetch, requireIdenticalAssets = false) {
+  verifyPins(revision, requireIdenticalAssets);
   await verifyPublicAssets(revision, request, {
     now: () => performance.now(), wait: pause, duration: 90_000, interval: 5_000,
   });
@@ -492,12 +505,17 @@ export async function verifyLiveRelease(revision, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [mode, root, sha] = process.argv.slice(2);
+  const [mode, ...args] = process.argv.slice(2);
+  const local = mode === '--package' || mode === '--fixture';
+  const [option, ...extra] = args.slice(local ? 2 : 0);
+  assert.ok((option === undefined || option === '--require-identical-assets') && extra.length === 0,
+    'Unexpected asset audit arguments.');
+  const requireIdenticalAssets = option === '--require-identical-assets';
   if (mode === '--package') {
-    await verifyAssetPackage(root, sha);
+    await verifyAssetPackage(args[0], args[1], requireIdenticalAssets);
   } else if (mode === '--fixture') {
-    await verifyFixture(root, sha);
+    await verifyFixture(args[0], args[1], requireIdenticalAssets);
   } else {
-    await verifyLiveRelease(mode);
+    await verifyLiveRelease(mode, fetch, requireIdenticalAssets);
   }
 }

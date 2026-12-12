@@ -1,8 +1,11 @@
+import hashlib
 import json
+import os
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import publish
@@ -193,7 +196,8 @@ class PayloadTests(unittest.TestCase):
                 fetch.assert_not_called()
 
     def check_publication(self, failure, *, parent_line=None, smoke_blob=None, tree=None,
-                          branch_exists=False, open_pr=False, observed_head=None, merged=False):
+                          branch_exists=False, open_pr=False, observed_head=None, merged=False,
+                          public_tree="9" * 40):
         pr = {"url": PR_URL, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
               "headRefOid": publish.EXPECTED, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
         responses = {
@@ -201,6 +205,8 @@ class PayloadTests(unittest.TestCase):
             ("gh", "pr", "view"): json.dumps(pr | {"headRefOid": observed_head or publish.EXPECTED}),
             ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
             ("git", "rev-parse", publish.EXPECTED + "^{tree}"): tree or publish.EXPECTED_TREE,
+            ("git", "rev-parse", publish.EXPECTED + ":public"): public_tree,
+            ("git", "rev-parse", publish.BASE + ":public"): "9" * 40,
             ("git", "rev-parse", publish.EXPECTED + ":scripts/production-smoke.mjs"): smoke_blob or publish.EXPECTED_SMOKE_BLOB,
             ("git", "rev-list", "--parents"): parent_line or f"{publish.EXPECTED} {publish.BASE}",
             ("git", "ls-remote", "--heads"): f"{publish.EXPECTED} {publish.BUNDLE_REF}" if branch_exists else "",
@@ -244,6 +250,7 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(base_archive[0][-3], publish.BASE)
         self.assertLess(commands.index(preflight), commands.index(pushes[0]))
         self.assertTrue(any("target=/tmp/base-assets.tar,readonly" in arg for arg in preflight))
+        self.assertEqual("REQUIRE_IDENTICAL_ASSETS=1" in preflight, publish.REQUIRE_UNCHANGED_PUBLIC)
 
     def test_existing_publication_does_not_push_or_open_another_pr(self):
         commands = self.check_publication("Tests concluded failure", branch_exists=True, open_pr=True)
@@ -274,11 +281,104 @@ class PayloadTests(unittest.TestCase):
         commands = self.check_publication("tree verification failed", tree="d" * 40)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
+    def test_changed_public_tree_stops_a_release_reviewed_with_identical_assets(self):
+        with patch.object(publish, "REQUIRE_UNCHANGED_PUBLIC", True):
+            commands = self.check_publication("requires an unchanged public tree", public_tree="8" * 40)
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+
+    def test_asset_changing_releases_can_disable_the_identical_assets_requirement(self):
+        with patch.object(publish, "REQUIRE_UNCHANGED_PUBLIC", False):
+            commands = self.check_publication("Tests concluded failure", public_tree="8" * 40)
+        preflight = next(args for args in commands if args[0] == "docker")
+        self.assertNotIn("REQUIRE_IDENTICAL_ASSETS=1", preflight)
+
     def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
         for parent_line in (f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):
             with self.subTest(parent_line=parent_line):
                 commands = self.check_publication("not the sole parent", parent_line=parent_line)
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
+
+
+class LiveVersionTests(unittest.TestCase):
+    sha = "abcdef1234567890" * 2 + "abcdef12"
+    label = "Version 2026.12.13.0015 · Build abcdef12"
+    commit = {
+        "sha": sha,
+        "author": {"date": "1990-01-01T00:00:00Z"},
+        "committer": {"date": "2026-12-12T23:15:59-01:00"},
+        "parents": [{"sha": publish.BASE}],
+        "tree": {"sha": publish.EXPECTED_TREE},
+    }
+
+    def test_release_label_converts_the_merged_committer_date_to_utc(self):
+        self.assertEqual(publish.release_label(self.commit, self.sha), self.label)
+        utc = self.commit | {"committer": {"date": "2026-12-13T00:15:59Z"}}
+        self.assertEqual(publish.release_label(utc, self.sha), self.label)
+        earlier = self.commit | {"committer": {"date": "2027-01-01T01:01:02+02:00"}}
+        self.assertEqual(publish.release_label(earlier, self.sha), "Version 2026.12.31.2301 · Build abcdef12")
+
+    def test_release_label_requires_the_merged_commit_and_a_valid_zoned_date(self):
+        with self.assertRaisesRegex(RuntimeError, "did not match the merged revision"):
+            publish.release_label(self.commit | {"sha": publish.EXPECTED}, self.sha)
+        for date in (None, "2026-12-12T23:15:59", "2026-02-30T01:01:02Z",
+                     "2026-12-12T23:15:59+01:80", "2026-12-12T23:15:60Z"):
+            with self.subTest(date=date), self.assertRaisesRegex(RuntimeError, "no valid committer timestamp"):
+                publish.release_label(self.commit | {"committer": {"date": date}}, self.sha)
+
+    def verify_report(self, *, fail_at=None):
+        script = b"// exact smoke script"
+        smoke_blob = hashlib.sha1(b"blob " + str(len(script)).encode() + b"\x00" + script).hexdigest()
+
+        def execute(args, **kwargs):
+            if args[:2] == ["gh", "api"]:
+                self.assertEqual(args[-1], f"repos/{publish.TARGET}/git/commits/{self.sha}")
+                return json.dumps(self.commit)
+            if args[1].endswith("production-smoke.mjs"):
+                self.assertEqual(kwargs["env"]["GITHUB_SHA"], self.sha)
+                if fail_at == "smoke":
+                    return "The release is still rolling out"
+                return "Production sign-in, retail and wholesale boundaries passed for " + self.sha[:12]
+            self.assertEqual(args[2:], [self.sha, "--require-identical-assets"] if publish.REQUIRE_UNCHANGED_PUBLIC else [self.sha])
+            if fail_at == "assets":
+                raise RuntimeError("An asset did not match the reviewed digest")
+            return ""
+
+        with TemporaryDirectory() as directory:
+            work = Path(directory)
+            summary = work / "summary"
+            log = StringIO()
+            with (patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary)),
+                  patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "success"}]),
+                  patch.object(publish, "command", side_effect=execute),
+                  patch.object(publish, "EXPECTED_SMOKE_BLOB", smoke_blob),
+                  patch.object(publish.urllib.request, "urlopen", return_value=BytesIO(script)),
+                  patch.object(publish.Progress, "request", return_value={"id": 123}) as check,
+                  patch.dict(os.environ, GITHUB_REPOSITORY="origin/publisher", GITHUB_SHA="c" * 40, PUBLISH_CHECK_TOKEN="job-token"),
+                  redirect_stdout(log)):
+                progress = publish.Progress()
+                if fail_at:
+                    with self.assertRaisesRegex(RuntimeError, "did not confirm|did not match"):
+                        publish.verify_live_release(self.sha, PR_URL, progress, work, {})
+                    self.assertFalse(summary.exists())
+                    self.assertNotIn(self.label, log.getvalue())
+                    self.assertTrue(all("conclusion" not in call.args[2] for call in check.call_args_list))
+                else:
+                    publish.verify_live_release(self.sha, PR_URL, progress, work, {})
+                    result = check.call_args.args[2]
+                    self.assertEqual(result["conclusion"], "success")
+                    self.assertIn(self.label, result["output"]["title"])
+                    self.assertIn(self.label, result["output"]["summary"])
+                    self.assertIn(PR_URL, result["output"]["summary"])
+                    self.assertIn(self.label, summary.read_text())
+                    self.assertIn(self.label, log.getvalue())
+
+    def test_live_version_is_reported_after_successful_smoke_and_asset_checks(self):
+        self.verify_report()
+
+    def test_live_version_is_not_reported_when_production_checks_fail(self):
+        for check in ("smoke", "assets"):
+            with self.subTest(check=check):
+                self.verify_report(fail_at=check)
 
 
 class MergeIdentityTests(unittest.TestCase):

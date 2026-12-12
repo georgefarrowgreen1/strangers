@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { verifyPublicAsset } from './production-audit-live-check.mjs';
+import { verifyAssetPins, verifyPublicAsset } from './production-audit-live-check.mjs';
 
 const previous = 'reviewed previous bytes';
 const current = 'reviewed current bytes';
@@ -13,6 +13,44 @@ const unversioned = {
   previousDigest: digest(previous),
   cache: /must-revalidate/,
 };
+
+const graph = '1'.repeat(20);
+const priorGraph = '2'.repeat(20);
+const link = '3'.repeat(20);
+const assetPin = {
+  path: unversioned.path,
+  currentLink: link,
+  retainedLink: link,
+  currentDigest: digest(current),
+  retainedDigest: digest(current),
+  currentRawDigest: digest('unversioned bytes'),
+  retainedRawDigest: digest('unversioned bytes'),
+};
+const matchingPins = { current: graph, retained: graph, reviewed: [assetPin] };
+
+test('matching graph pins require explicit opt-in and normal rollover uses distinct graphs', () => {
+  assert.throws(() => verifyAssetPins(matchingPins), /require --require-identical-assets/);
+  assert.doesNotThrow(() => verifyAssetPins(matchingPins, true));
+
+  const distinctPins = { ...matchingPins, retained: priorGraph };
+  assert.doesNotThrow(() => verifyAssetPins(distinctPins));
+  assert.throws(() => verifyAssetPins(distinctPins, true), /require matching browser asset graphs/);
+});
+
+test('matching graph pins reject missing or mismatched fingerprints and immutable or unversioned digests', () => {
+  for (const [overrides, message] of [
+    [{ retainedLink: priorGraph }, /Identical asset fingerprints/],
+    [{ retainedLink: undefined }, /Identical asset fingerprints/],
+    [{ retainedDigest: digest(previous) }, /Shared immutable asset digest/],
+    [{ retainedDigest: undefined }, /Shared immutable asset digest/],
+    [{ retainedRawDigest: digest(previous) }, /Identical unversioned asset digest/],
+    [{ retainedRawDigest: undefined }, /Identical unversioned asset digest/],
+  ]) {
+    assert.throws(() => verifyAssetPins({ ...matchingPins, reviewed: [{ ...assetPin, ...overrides }] }, true), message);
+  }
+  const defaultPin = { path: assetPin.path, currentDigest: assetPin.currentDigest, retainedDigest: assetPin.retainedDigest };
+  assert.doesNotThrow(() => verifyAssetPins({ ...matchingPins, reviewed: [defaultPin] }, true));
+});
 
 function fixture(responses) {
   const calls = [];

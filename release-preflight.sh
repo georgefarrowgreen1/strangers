@@ -13,8 +13,12 @@ git add -f .
 npm ci --no-audit --no-fund
 STRANGERS_PRIOR_ASSETS_REF=HEAD WORKERS_CI=1 WORKERS_CI_BRANCH=main \
   node node_modules/wrangler/bin/wrangler.js deploy --dry-run
-node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA"
-node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA"
+audit_args=()
+if [[ "${REQUIRE_IDENTICAL_ASSETS:-0}" == 1 ]]; then
+  audit_args+=(--require-identical-assets)
+fi
+node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
+node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
 npm run typecheck
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
