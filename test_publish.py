@@ -214,8 +214,9 @@ class PayloadTests(unittest.TestCase):
                 return json.dumps(pr)
             if prefix == ("git", "rev-list", "--parents"):
                 expected_parents = {
-                    publish.EXPECTED: [publish.PREVIOUS, publish.BASE],
-                    publish.PREVIOUS: [publish.INITIAL_HEAD],
+                    publish.EXPECTED: [publish.PREVIOUS],
+                    publish.PREVIOUS: [publish.PRE_MERGE_HEAD, publish.BASE],
+                    publish.PRE_MERGE_HEAD: [publish.INITIAL_HEAD],
                     publish.INITIAL_HEAD: [publish.INITIAL_BASE],
                     publish.BASE: [publish.INITIAL_BASE],
                 }
@@ -286,17 +287,23 @@ class PayloadTests(unittest.TestCase):
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_unreviewed_parent_order_or_off_branch_source_never_reaches_preflight_or_push(self):
-        for parents in ([publish.BASE, publish.PREVIOUS], [publish.PREVIOUS],
-                        [publish.PREVIOUS, publish.BASE, "d" * 40]):
+        for parents in ([publish.BASE], [], [publish.PREVIOUS, publish.BASE]):
             with self.subTest(parents=parents):
                 commands = self.check_publication("did not match in order", parents={publish.EXPECTED: parents})
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
     def test_unreviewed_parent_of_an_earlier_head_stops_before_publication(self):
-        for commit in (publish.PREVIOUS, publish.INITIAL_HEAD, publish.BASE):
+        for commit in (publish.PREVIOUS, publish.PRE_MERGE_HEAD, publish.INITIAL_HEAD, publish.BASE):
             with self.subTest(commit=commit):
                 commands = self.check_publication("did not match in order", parents={commit: ["d" * 40]})
                 self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+
+
+    def test_reordered_parents_of_reviewed_merge_stop_before_publication(self):
+        commands = self.check_publication("did not match in order", parents={
+            publish.PREVIOUS: [publish.BASE, publish.PRE_MERGE_HEAD],
+        })
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
 
 class MergeIdentityTests(unittest.TestCase):

@@ -17,11 +17,12 @@ TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/admin-search-and-workspaces-dec12"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
 INITIAL_HEAD = "9c9f5d90f40f31488260bdf6634aad759ead691f"
-PREVIOUS = "c42e2cc4b62da74fc437313ec6a13479352c7dbe"
-EXPECTED = "00dbfb0e575f9e46f1dc804a280ea13ff2a9abc5"
+PREVIOUS = "00dbfb0e575f9e46f1dc804a280ea13ff2a9abc5"
+PRE_MERGE_HEAD = "c42e2cc4b62da74fc437313ec6a13479352c7dbe"
+EXPECTED = "49b2df39f97d1998c97202fc7f7569798a8207ac"
 INITIAL_BASE = "10358cff06427ed82db6a7b9cb60d0efb356c531"
 BASE = "9a6a9396a2f83d49e8a6cbdbea997b8c1970bdff"
-EXPECTED_TREE = "0bff41748fb20db7a04c606bb61a4eab4fd588d3"
+EXPECTED_TREE = "9a857eac743e874ec7fc623618301895ea7cb7e9"
 RELEASE_PR = 436
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
@@ -214,7 +215,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, INITIAL_HEAD, BASE, INITIAL_BASE)
+    ancestry = (EXPECTED, PREVIOUS, PRE_MERGE_HEAD, INITIAL_HEAD, BASE, INITIAL_BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -239,8 +240,9 @@ def publish(env, progress, work):
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
     expected_parents = {
-        EXPECTED: [PREVIOUS, BASE],
-        PREVIOUS: [INITIAL_HEAD],
+        EXPECTED: [PREVIOUS],
+        PREVIOUS: [PRE_MERGE_HEAD, BASE],
+        PRE_MERGE_HEAD: [INITIAL_HEAD],
         INITIAL_HEAD: [INITIAL_BASE],
         BASE: [INITIAL_BASE],
     }
