@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '85200f09fea314cb471f';
+const current = 'f7fdd8f070c6ec421989';
 const retained = '85200f09fea314cb471f';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -40,7 +40,7 @@ const accountingReads = [
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
   { origin: admin, path: '/admin/admin.js',
-    currentLink: '228299dac4efca4f9552', currentDigest: 'b170dbca4173cfcd6ffde7c10064cdd91bea268672212175e1c5ade913a20b7e',
+    currentLink: '5b64ee861ea6655d64cc', currentDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
     retainedLink: '228299dac4efca4f9552', retainedDigest: 'b170dbca4173cfcd6ffde7c10064cdd91bea268672212175e1c5ade913a20b7e',
   },
   { origin: admin, path: '/admin/wholesale.js',
@@ -84,7 +84,7 @@ const reviewed = [
     retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '63085b91af9b327e634626cb6d71e914afd073d6cd6587b074b217d1de91e1d0',
+    currentDigest: 'f0e5a0619e810e8abf8ab10194b9f943853d9f3922a22920b727d66a0604ac36',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
     retainedDigest: '63085b91af9b327e634626cb6d71e914afd073d6cd6587b074b217d1de91e1d0',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
