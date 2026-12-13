@@ -34,7 +34,8 @@ node --test --test-concurrency=1 \
 node --test --test-concurrency=2 \
   test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
-  test/consumer-editor-responsive.e2e.test.mjs test/consumer-storefront.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
+  test/consumer-editor-responsive.e2e.test.mjs test/consumer-storefront.e2e.test.mjs \
+  test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
 node --test --test-concurrency=2 \
   --test-name-pattern='the account dialog restores focus|Admin sickness Back|the Rota account menu|the day planner keeps short site names|Hours by month for payroll on a phone|Staff workspace navigation keeps local sections|Staff Wholesale dialogs|a pending shipping sheet|Orders & dispatch keeps all methods|a delayed wholesale password reset' \
