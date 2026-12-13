@@ -1,7 +1,9 @@
 ## Consumer Preview
 
-- Improve transitions between Consumer Preview pages. Keep regular navigation, keyboard access and reduced-motion preferences working throughout the storefront.
+- Refine keyboard focus and touch controls across mobile navigation, search, the finder and cart. Keep filter choices and shopping selections when moving between the coffee list, Quick view and product pages.
+- Improve layout and feedback for checkout, account forms, order confirmation and printable receipts. Update the story, café locations, brew guides and support pages in both themes.
+- Align storefront editor bindings and inventory with the updated templates. Keep merchant photo crops and placement consistent at each breakpoint.
 
 ## Verification
 
-The publisher builds the reviewed revision in an isolated Worker, runs Consumer Preview, Staff Rota, payroll, Admin and Staff regressions, and checks the current and retained asset bytes. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the release marker on the storefront routes and checks their reviewed browser assets.
+The reviewed application commit passed 216 tests, TypeScript, both builds and responsive Chromium and WebKit checks. The publisher runs the existing Consumer Preview, Staff Rota, payroll, Admin and Staff preflight checks in an isolated Worker. The protected Tests workflow runs before squash merge. After Cloudflare builds the merged revision, the publisher checks the release marker across all 12 storefront routes and verifies current and retained browser assets.

@@ -11,9 +11,7 @@ from unittest.mock import patch
 import publish
 
 
-PR_URL = publish.RETRY_URL
-PROTECTED_SUCCESS = {"id": publish.PROTECTED_RUN, "workflow_id": publish.TEST_WORKFLOW,
-                     "run_attempt": 2, "status": "completed", "conclusion": "success"}
+PR_URL = f"https://github.com/{publish.TARGET}/pull/123"
 
 
 class Progress:
@@ -174,17 +172,13 @@ class PayloadTests(unittest.TestCase):
 
     def test_merged_release_requires_the_exact_protected_tests_run(self):
         url = PR_URL
-        for runs, current in (([], PROTECTED_SUCCESS),
-                              ([PROTECTED_SUCCESS | {"id": -1}], PROTECTED_SUCCESS),
-                              ([PROTECTED_SUCCESS], PROTECTED_SUCCESS | {"status": "in_progress", "conclusion": None}),
-                              ([PROTECTED_SUCCESS], PROTECTED_SUCCESS | {"run_attempt": 1}),
-                              ([PROTECTED_SUCCESS], PROTECTED_SUCCESS | {"conclusion": "failure"})):
-            with (self.subTest(runs=runs, current=current), patch.object(publish, "release_tests", return_value=runs) as tests,
-                  patch.object(publish, "read_reviewed_run", return_value=current),
+        for runs in ([], [{"status": "in_progress", "conclusion": None}],
+                     [{"status": "completed", "conclusion": "failure"}]):
+            with (self.subTest(runs=runs), patch.object(publish, "release_tests", return_value=runs) as tests,
                   patch.object(publish, "command") as command):
-                with self.assertRaisesRegex(RuntimeError, "protected (pull request )?Tests run"):
+                with self.assertRaisesRegex(RuntimeError, "protected pull request Tests run"):
                     publish.verify_live_release("a" * 40, url, Progress(), Path("/temporary/release"), {})
-                tests.assert_called_once_with({}, publish.RETRY_PR, merged=True)
+                tests.assert_called_once_with({}, 123, merged=True)
                 command.assert_not_called()
 
     def test_deploy_verification_rejects_an_unreviewed_squash_parent_or_tree(self):
@@ -194,8 +188,7 @@ class PayloadTests(unittest.TestCase):
                               ("b" * 40, [{"sha": publish.BASE}])):
             commit = {"tree": {"sha": tree}, "parents": parents}
             with (self.subTest(commit=commit),
-                  patch.object(publish, "release_tests", return_value=[PROTECTED_SUCCESS]),
-                  patch.object(publish, "read_reviewed_run", return_value=PROTECTED_SUCCESS),
+                  patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "success"}]),
                   patch.object(publish, "command", return_value=json.dumps(commit)),
                   patch.object(publish.urllib.request, "urlopen") as fetch):
                 with self.assertRaisesRegex(RuntimeError, "reviewed tree and squash parent"):
@@ -203,13 +196,13 @@ class PayloadTests(unittest.TestCase):
                 fetch.assert_not_called()
 
     def check_publication(self, failure, *, parent_line=None, smoke_blob=None, tree=None,
-                          branch_exists=True, open_pr=True, observed_head=None, merged=False,
-                          public_tree="9" * 40, tests=None, current=None, merge_after_retry=False):
+                          branch_exists=False, open_pr=False, observed_head=None, merged=False,
+                          public_tree="9" * 40):
         pr = {"url": PR_URL, "state": "OPEN", "baseRefName": "main", "headRefName": publish.BRANCH,
               "headRefOid": publish.EXPECTED, "isDraft": False, "isCrossRepository": False, "autoMergeRequest": None}
         responses = {
-            ("gh", "pr", "view"): json.dumps(pr | {"headRefOid": observed_head or publish.EXPECTED,
-                                                    "state": "OPEN" if open_pr else "CLOSED"}),
+            ("gh", "pr", "create"): PR_URL,
+            ("gh", "pr", "view"): json.dumps(pr | {"headRefOid": observed_head or publish.EXPECTED}),
             ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
             ("git", "rev-parse", publish.EXPECTED + "^{tree}"): tree or publish.EXPECTED_TREE,
             ("git", "rev-parse", publish.EXPECTED + ":public"): public_tree,
@@ -219,16 +212,8 @@ class PayloadTests(unittest.TestCase):
             ("git", "ls-remote", "--heads"): f"{publish.EXPECTED} {publish.BUNDLE_REF}" if branch_exists else "",
         }
 
-        merge_requested = False
-
         def response(args, **kwargs):
-            nonlocal merge_requested
             prefix = tuple(args[:3])
-            if prefix == ("gh", "pr", "merge"):
-                merge_requested = True
-                return ""
-            if prefix == ("gh", "pr", "view") and merge_requested:
-                return json.dumps(pr | {"state": "MERGED", "mergeCommit": {"oid": "f" * 40}})
             if prefix == ("gh", "pr", "list"):
                 state = args[args.index("--state") + 1]
                 if state == "open" and open_pr:
@@ -238,64 +223,50 @@ class PayloadTests(unittest.TestCase):
                 return "[]"
             return responses.get(prefix, "")
 
-        observed = current or PROTECTED_SUCCESS | {"conclusion": "failure"}
         with (patch.object(publish, "command", side_effect=response) as mock,
               patch.object(publish, "verify_base"),
-              patch.object(publish, "verify_retry_pr"),
-              patch.object(publish, "retry_failed_jobs") as retry,
               patch.object(publish, "verify_live_release") as live,
-              patch.object(publish.time, "sleep"),
-              patch.object(publish, "read_reviewed_run", return_value=observed),
-              patch.object(publish, "release_tests", return_value=tests if tests is not None else [observed])):
+              patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "failure"}])):
             progress, work = Progress(), Path("/temporary/release")
-            if merged or merge_after_retry:
+            if merged:
                 publish.publish({}, progress, work)
                 live.assert_called_once_with("f" * 40, PR_URL, progress, work, {})
-                if merge_after_retry:
-                    retry.assert_called_once_with(env={}, progress=progress, source=work / "StrangersRepo")
-                else:
-                    retry.assert_not_called()
             else:
                 with self.assertRaisesRegex(RuntimeError, failure):
                     publish.publish({}, progress, work)
                 live.assert_not_called()
         return [call.args[0] for call in mock.call_args_list]
 
-    def test_existing_publication_runs_preflight_and_stops_if_required_tests_fail(self):
+    def test_fresh_publication_opens_one_pr_and_stops_if_required_tests_fail(self):
         commands = self.check_publication("Tests concluded failure")
-        self.assertFalse(any("push" in args or args[:3] in [["gh", "pr", "create"], ["gh", "pr", "merge"]]
-                             for args in commands))
+        self.assertEqual(sum(args[:3] == ["gh", "pr", "create"] for args in commands), 1)
+        self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
+        pushes = [args for args in commands if args[0] == "git" and "push" in args]
+        self.assertEqual([args[args.index("push"):] for args in pushes],
+                         [["push", "origin", f"{publish.BUNDLE_REF}:{publish.BUNDLE_REF}"]])
         preflight = next(args for args in commands if args[0] == "docker")
         base_archive = [args for args in commands if args[:2] == ["git", "archive"] and args[-2:] == ["--", "public"]]
         self.assertEqual(len(base_archive), 1)
         self.assertEqual(base_archive[0][-3], publish.BASE)
+        self.assertLess(commands.index(preflight), commands.index(pushes[0]))
         self.assertTrue(any("target=/tmp/base-assets.tar,readonly" in arg for arg in preflight))
         self.assertEqual("REQUIRE_IDENTICAL_ASSETS=1" in preflight, publish.REQUIRE_UNCHANGED_PUBLIC)
 
-    def test_closed_pr_cannot_be_recreated(self):
-        commands = self.check_publication("did not match the reviewed release", open_pr=False)
-        self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
-
-    def test_successful_retry_requests_one_protected_squash_for_the_pinned_head(self):
-        commands = self.check_publication(None, current=PROTECTED_SUCCESS, merge_after_retry=True)
+    def test_existing_publication_does_not_push_or_open_another_pr(self):
+        commands = self.check_publication("Tests concluded failure", branch_exists=True, open_pr=True)
         self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
-        self.assertEqual([args for args in commands if args[:3] == ["gh", "pr", "merge"]], [
-            ["gh", "pr", "merge", PR_URL, "--repo", publish.TARGET, "--squash", "--delete-branch",
-             "--match-head-commit", publish.EXPECTED],
-        ])
 
-    def test_unreviewed_tests_run_or_attempt_prevents_merge(self):
-        for settings in ({"tests": [PROTECTED_SUCCESS | {"id": -1}]}, {"current": PROTECTED_SUCCESS | {"run_attempt": 3}}):
-            with self.subTest(settings=settings):
-                commands = self.check_publication("reviewed retry|unexpected protected Tests", **settings)
-                self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
+    def test_pushed_branch_can_resume_pr_creation(self):
+        commands = self.check_publication("Tests concluded failure", branch_exists=True)
+        self.assertFalse(any("push" in args for args in commands))
+        self.assertEqual(sum(args[:3] == ["gh", "pr", "create"] for args in commands), 1)
 
     def test_existing_publication_stops_if_pr_does_not_show_the_reviewed_head(self):
         commands = self.check_publication("did not match the reviewed release", observed_head=publish.BASE)
         self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
 
     def test_open_pr_with_missing_branch_stops_before_push(self):
-        commands = self.check_publication("branch was not found", branch_exists=False)
+        commands = self.check_publication("branch was not found", open_pr=True)
         self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
     def test_merged_publication_only_verifies_live_release(self):
@@ -326,97 +297,6 @@ class PayloadTests(unittest.TestCase):
             with self.subTest(parent_line=parent_line):
                 commands = self.check_publication("not the sole parent", parent_line=parent_line)
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
-
-
-class RetryTests(unittest.TestCase):
-    def retry(self, *, mutation=None, attempt=1, moved=False, simultaneous_retry=False):
-        run = {
-            "id": publish.PROTECTED_RUN, "workflow_id": publish.TEST_WORKFLOW, "name": "Tests",
-            "path": ".github/workflows/test.yml", "event": "pull_request", "head_branch": publish.BRANCH,
-            "head_sha": publish.EXPECTED, "repository": {"full_name": publish.TARGET},
-            "head_repository": {"full_name": publish.TARGET}, "pull_requests": [{"number": publish.RETRY_PR}],
-            "run_attempt": attempt, "status": "completed", "conclusion": "failure",
-        }
-        jobs = [{"name": f"shard {index} of 4", "status": "completed", "conclusion": "success"}
-                for index in (1, 3, 4)]
-        jobs.extend({"name": name, "id": job_id, "status": "completed", "conclusion": "failure",
-                     "steps": [{"name": step, "conclusion": "failure"}]} for name, (job_id, step)
-                    in publish.PROTECTED_FAILURES.items())
-        if mutation == "job":
-            jobs[-1]["id"] = -1
-        if mutation == "step":
-            jobs[-1]["steps"][0]["name"] = "Unexpected failure"
-        if mutation == "passing shard":
-            jobs[0]["status"] = "in_progress"
-        if mutation == "sha":
-            run["head_sha"] = "c" * 40
-        if mutation == "workflow":
-            run["workflow_id"] = -1
-        if mutation == "pr":
-            run["pull_requests"] = [{"number": 17}]
-        path = f"repos/{publish.TARGET}/actions/runs/{publish.PROTECTED_RUN}"
-        post = ["gh", "api", "--method", "POST", path + "/rerun-failed-jobs"]
-        posted = False
-        run_reads = 0
-
-        def respond(args, **kwargs):
-            nonlocal posted, run_reads
-            if args == post:
-                self.assertFalse(posted)
-                posted = True
-                return ""
-            if args[-1] == path:
-                run_reads += 1
-                if posted or (simultaneous_retry and run_reads > 1) or attempt == 2:
-                    return json.dumps(run | {"run_attempt": 2, "status": "queued", "conclusion": None})
-                return json.dumps(run)
-            self.assertEqual(args[-1], path + "/attempts/1/jobs")
-            return json.dumps({"jobs": jobs})
-
-        with (patch.object(publish, "command", side_effect=respond) as command,
-              patch.object(publish, "verify_base") as base,
-              patch.object(publish, "verify_retry_pr", side_effect=RuntimeError("PR moved") if moved else None) as pr,
-              patch.object(publish, "release_tests", return_value=[PROTECTED_SUCCESS])):
-            args = {"env": {}, "progress": Progress(), "source": Path("/source")}
-            if mutation or attempt == 3 or moved:
-                with self.assertRaisesRegex(RuntimeError, "did not match|not a completed failure|PR moved"):
-                    publish.retry_failed_jobs(**args)
-            else:
-                publish.retry_failed_jobs(**args)
-            self.assertEqual(posted, not (mutation or moved or simultaneous_retry or attempt != 1))
-            self.assertEqual(sum(call.args[0] == post for call in command.call_args_list), int(posted))
-            if posted:
-                base.assert_called_once_with(env={}, cwd=Path("/source"))
-                pr.assert_called_once_with({})
-
-    def test_exact_failed_jobs_are_retried_once(self):
-        self.retry()
-
-    def test_existing_or_simultaneous_retry_is_not_submitted_again(self):
-        self.retry(attempt=2)
-        self.retry(simultaneous_retry=True)
-
-    def test_moved_pr_or_new_attempt_is_never_retried(self):
-        self.retry(moved=True)
-        self.retry(attempt=3)
-
-    def test_jobs_or_identity_outside_the_review_are_never_retried(self):
-        for mutation in ("job", "step", "passing shard", "sha", "workflow", "pr"):
-            with self.subTest(mutation=mutation):
-                self.retry(mutation=mutation)
-
-    def test_retry_pr_must_keep_the_pinned_app_base_and_head_in_the_target_repo(self):
-        repo = {"full_name": publish.TARGET}
-        pr = {"number": publish.RETRY_PR, "state": "open", "draft": False,
-              "head": {"repo": repo, "ref": publish.BRANCH, "sha": publish.EXPECTED},
-              "base": {"repo": repo, "ref": "main", "sha": publish.BASE}}
-        with patch.object(publish, "command", return_value=json.dumps(pr)):
-            publish.verify_retry_pr({})
-        for change in ({"number": 17}, {"base": pr["base"] | {"sha": "c" * 40}},
-                       {"head": pr["head"] | {"repo": {"full_name": "another/repo"}}}):
-            with (self.subTest(change=change), patch.object(publish, "command", return_value=json.dumps(pr | change)),
-                  self.assertRaisesRegex(RuntimeError, "no longer matches")):
-                publish.verify_retry_pr({})
 
 
 class LiveVersionTests(unittest.TestCase):
@@ -468,8 +348,7 @@ class LiveVersionTests(unittest.TestCase):
             summary = work / "summary"
             log = StringIO()
             with (patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary)),
-                  patch.object(publish, "release_tests", return_value=[PROTECTED_SUCCESS]),
-                  patch.object(publish, "read_reviewed_run", return_value=PROTECTED_SUCCESS),
+                  patch.object(publish, "release_tests", return_value=[{"status": "completed", "conclusion": "success"}]),
                   patch.object(publish, "command", side_effect=execute),
                   patch.object(publish, "EXPECTED_SMOKE_BLOB", smoke_blob),
                   patch.object(publish.urllib.request, "urlopen", return_value=BytesIO(script)),
