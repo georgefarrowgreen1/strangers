@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '66ee9b50d44d9045dd77';
-const retained = '00cc70bd04219a2865b9';
+const current = '95cce6d9389e98024f56';
+const retained = '66ee9b50d44d9045dd77';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -39,33 +39,62 @@ const accountingReads = [
 ];
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
+  { origin: retail, path: '/consumer-preview/assets/account-page.js',
+    currentDigest: '4765eea6a214454e93ffd93aef5fbe699b48e3c62661129c6c8777660c8ad77a',
+    retainedDigest: '4765eea6a214454e93ffd93aef5fbe699b48e3c62661129c6c8777660c8ad77a',
+  },
+  { origin: retail, path: '/consumer-preview/assets/editor-inventory.js',
+    currentDigest: 'd2642bbae4bb90a052892710659ce0a6ec9a1d4547a4185d80b41fa2efa55919',
+    retainedDigest: 'e938db2ca20d04ec7dc01339744ddbcb7aa56f7d5f29ca8bcd9fe52fcb88ee51',
+  },
+  { origin: retail, path: '/consumer-preview/assets/norwich-home.css',
+    currentDigest: '9a2641b3d7e3e9b3282b8bedc41744bef306fed9f00793decc0db67a0724702d',
+    retainedDigest: '81cc208f20111f99a5f293be7660b272b73d8f2ffe39aac97242ea5670e091b5',
+  },
+  { origin: retail, path: '/consumer-preview/assets/norwich-icons.js',
+    retainedOnly: true, retainedDigest: '77d5579ec18c8eb71d935cd08b9cf6b327fd033b7cfce72dc3bb214ddeec60ee',
+  },
+  { origin: retail, path: '/consumer-preview/assets/norwich-pages.css',
+    currentDigest: '260c46d82b6ab1df09b21f27ca3947fb181c1e36ecadc88321b5c9b9500922db',
+    retainedDigest: 'e595b722e385b1a68f4c1951f902894999f4f957c72451a2ec7ce3cd0ad9ea84',
+  },
+  { origin: retail, path: '/consumer-preview/assets/norwich.js',
+    currentDigest: '2195fbee772b94d4074f938248891bd160ce8200f3404efb45af822577c4a921',
+    retainedDigest: '0040f53dd162594d07ec9d16b31e2c080ae1eb0fccd9d89f856e7536dee29460',
+  },
+  { origin: retail, path: '/consumer-preview/assets/storefront-head.js',
+    currentDigest: '5b3162d96982a619544c574c1dde248cd66cf0168b083a4aeec5280a8071309f',
+  },
+  { origin: retail, path: '/consumer-preview/assets/storefront-navigation.css',
+    currentDigest: '27fd17c550b125d79d4a059c194cc7bf00bb1a5f59114ddcd1c4b78a229ab759',
+  },
   { origin: retail, path: '/consumer-preview/assets/norwich-shop.css',
-    currentDigest: '40dbfe86d2da95536742c13580de9cd80b77c577c9b20bb51ec76eb708d8e029',
-    retainedDigest: '5e5ff829ffe6cdc0891e891c78691f2229b80e22f9130277792950878b3ebbb3',
+    currentDigest: 'e3d4f07dc81827267608e9f7e06d358a5baca11940489b8bc956a6b368ef6143',
+    retainedDigest: '40dbfe86d2da95536742c13580de9cd80b77c577c9b20bb51ec76eb708d8e029',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-shop.js',
-    currentDigest: '38e7b9ce5ad3ed40a4768929797593340eba1d47cf3601bb34fe967473ecbb90',
-    retainedDigest: '84eafc517291050073905fcef3d4d3f6ed957c51c154d455abacc93d112e011e',
+    currentDigest: '4f1c168f03428829d5bb3992661b48f77e309b3b281efb298c77660675f69e19',
+    retainedDigest: '38e7b9ce5ad3ed40a4768929797593340eba1d47cf3601bb34fe967473ecbb90',
   },
   { origin: retail, path: '/consumer-preview/assets/product-page.js',
     currentDigest: '832f3cd44b6158cb272b4fa6230ca696552f5893e2d9aaeae8734ff0c8de9d00',
-    retainedDigest: '8db572284fa66f230b221d1cbb6459a9eaee8380ca15cd5cecac12e9e0b6c59b',
+    retainedDigest: '832f3cd44b6158cb272b4fa6230ca696552f5893e2d9aaeae8734ff0c8de9d00',
   },
   { origin: rota, path: '/rota/move-impact.js',
     currentDigest: 'a100ada619502ad3b04659b1fa4dbe95daec2a96c38ad3c16a64ac71229adf0f',
-    retainedDigest: '1c26bc0ad2ad0d6c318698393c4944b43ecb861b6fd63344b3312a21c14742e1',
+    retainedDigest: 'a100ada619502ad3b04659b1fa4dbe95daec2a96c38ad3c16a64ac71229adf0f',
   },
   { origin: rota, path: '/rota/prepare-week.js',
     currentDigest: '39b0783827b72452e9d3da1610314c0ab6386ff45a13b6aea0e18ea4c6aaf055',
-    retainedDigest: '43468556b96f7c5d87fc4ff84c0dc9e961433b566519cdcce9dd6681a2055b6c',
+    retainedDigest: '39b0783827b72452e9d3da1610314c0ab6386ff45a13b6aea0e18ea4c6aaf055',
   },
   { origin: rota, path: '/rota/staffing.js',
     currentDigest: '8d7e0f31fb766e8a8db96f8cef91a77d737a40c5e7d0a48c986d5794b099f70e',
-    retainedDigest: '8d15eafaf13946366a6d1cd0e50ee07af94d11f4ce12aacc5ecf695b07fdab2d',
+    retainedDigest: '8d7e0f31fb766e8a8db96f8cef91a77d737a40c5e7d0a48c986d5794b099f70e',
   },
   { origin: retail, path: '/consumer-preview/assets/app.js',
     currentDigest: 'd1d62c447bb748b67c53b14c5ced5e97a7f45cd0dd7bfd51137b57a43b859890',
-    retainedDigest: '5d4569c9ab9f5d80cf5eecff5346abe63ac25b25da9a2f0103135043f528d110',
+    retainedDigest: 'd1d62c447bb748b67c53b14c5ced5e97a7f45cd0dd7bfd51137b57a43b859890',
   },
   { origin: retail, path: '/consumer-preview/assets/style.css',
     currentDigest: 'd858a28fa8cbd546a49b5a4f4b558f40bdd9c3e4fc7f65c2530037e561f1a0d2',
@@ -116,9 +145,9 @@ const reviewed = [
     retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '875fa4a1ccac8d601c4802e6eba0a78d1c01addb3665871ce76296891ae384b6',
+    currentDigest: 'ee920de655798c987879ec3a4fc0e70a81fa040ea831306d2a2d2e98b63ea174',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedDigest: 'a051d6d22b2b8f6ff4e3cb71577166d80652281d8ae1d0cd93d557420382f88f',
+    retainedDigest: '875fa4a1ccac8d601c4802e6eba0a78d1c01addb3665871ce76296891ae384b6',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
@@ -223,7 +252,7 @@ const reviewed = [
   },
   { origin: rota, path: '/rota/rota.js',
     currentDigest: '3653a6db724a07fe06e2ec55f993c0177a2ee42fa1a4ebceb51484c2e8a3a56d',
-    retainedDigest: '1c3f70b215654e08977f3fd7cef7630b87c75fbc0da596bbbe58025e96b38d4b',
+    retainedDigest: '3653a6db724a07fe06e2ec55f993c0177a2ee42fa1a4ebceb51484c2e8a3a56d',
   },
   { origin: rota, path: '/rota/rota.css',
     currentLink: '582b613d415f872bfdf2', currentDigest: 'a5bc9aade67e7f5a77c4b958b910b353afe8308c7e2d04c1645ae461b492f6a8',
@@ -255,15 +284,15 @@ const reviewed = [
   },
   { origin: rota, path: '/rota/planner.css',
     currentLink: '08881cf7d62961b591c0', currentDigest: 'dde042f4ea2acfee65b996e742526f8975a555abe852cd0350ada4f29ee9e2ed',
-    retainedLink: 'db1f03d31c42f65d64da', retainedDigest: '3d84b4a8d0a8817835b26e1a3b096d500b54944692dc4b2d873faf1981a4ce4f',
+    retainedLink: '08881cf7d62961b591c0', retainedDigest: 'dde042f4ea2acfee65b996e742526f8975a555abe852cd0350ada4f29ee9e2ed',
   },
   { origin: rota, path: '/rota/planner.js',
     currentDigest: 'fe2fcea0f3fd84953c8cc3ff7648e0ee6a7acd25fedb97ed6c7f9d765b6904e1',
-    retainedDigest: '3b6b0c5f8838e3bbbb56c2b716393a2f02886f8d9b937e0960d1fee22bc5356a',
+    retainedDigest: 'fe2fcea0f3fd84953c8cc3ff7648e0ee6a7acd25fedb97ed6c7f9d765b6904e1',
   },
   { origin: rota, path: '/rota/leave.js',
     currentDigest: 'cfe9ff08e08a1bab2ac0e5731504f65100a39546ad1c39678a4fd421bc9a95a9',
-    retainedDigest: '8afc681fb5cfc22e0435665cf36af66ebd552e6b2705f548ad836e7300217bbf',
+    retainedDigest: 'cfe9ff08e08a1bab2ac0e5731504f65100a39546ad1c39678a4fd421bc9a95a9',
   },
   { origin: rota, path: '/rota/sickness.css',
     currentLink: '1b8c93ff89ec7db5561e', currentDigest: '8b8d6c432324551814332df3398b0ebc2d3d2dd5749d2bb11ab5582f32c54b6b',
@@ -286,12 +315,12 @@ const reviewed = [
     retainedDigest: 'c7b00f3cca13d95d0872bd37087f9f43a4a11a354cf5d79bfa34c73c784ce286',
   },
 ];
-const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
+const assets = reviewed.flatMap(({ origin, path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest, retainedOnly,
   currentRawDigest = currentDigest, retainedRawDigest = retainedDigest }) => {
-  const currentPaths = [...new Set([current, currentLink])].map(id => version(id, path));
+  const currentPaths = retainedOnly ? [] : [...new Set([current, currentLink])].map(id => version(id, path));
   const retainedPaths = retainedDigest ? [...new Set([retained, retainedLink])].map(id => version(id, path)) : [];
   return [
-    { origin, path, digest: currentRawDigest, previousDigest: retainedRawDigest, cache: /must-revalidate/ },
+    ...(!retainedOnly ? [{ origin, path, digest: currentRawDigest, previousDigest: retainedRawDigest, cache: /must-revalidate/ }] : []),
     ...currentPaths.map(path => ({ origin, path, digest: currentDigest, cache: /immutable/ })),
     ...retainedPaths.filter(path => !currentPaths.includes(path))
       .map(path => ({ origin, path, digest: retainedDigest, cache: /immutable/ })),
@@ -311,10 +340,17 @@ export function verifyAssetPins({ current, retained, reviewed }, requireIdentica
   } else {
     assert.notEqual(current, retained, 'Matching browser asset graphs require --require-identical-assets.');
   }
-  for (const { path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest,
+  for (const { path, currentLink = current, retainedLink = retained, currentDigest, retainedDigest, retainedOnly,
     currentRawDigest = currentDigest, retainedRawDigest = retainedDigest } of reviewed) {
     assert.match(currentLink, /^[a-f0-9]{20}$/, 'Current fingerprint for ' + path);
     assert.match(retainedLink, /^[a-f0-9]{20}$/, 'Previous fingerprint for ' + path);
+    if (retainedOnly) {
+      assert.ok(!requireIdenticalAssets, 'Identical asset graphs require a current asset for ' + path);
+      assert.equal(currentDigest, undefined, 'Removed asset has a current digest for ' + path);
+      assert.equal(currentRawDigest, undefined, 'Removed asset has a current unversioned digest for ' + path);
+      assert.match(retainedDigest ?? '', /^[a-f0-9]{64}$/, 'Previous digest for ' + path);
+      continue;
+    }
     assert.match(currentDigest, /^[a-f0-9]{64}$/, 'Current digest for ' + path);
     if (retainedDigest) assert.match(retainedDigest, /^[a-f0-9]{64}$/, 'Previous digest for ' + path);
     assert.match(currentRawDigest, /^[a-f0-9]{64}$/, 'Current unversioned digest for ' + path);
@@ -343,7 +379,11 @@ async function verifyAssetPackage(assetRoot, revision, requireIdenticalAssets) {
   assert.equal(manifest.current, current, 'Built browser asset graph');
   assert.equal(manifest.previous, retained, 'Previous browser asset graph');
   assert.ok(manifest.retained.includes(retained), 'Previous browser asset graph is retained');
-  for (const { path, currentLink = current } of reviewed) {
+  for (const { path, currentLink = current, retainedOnly } of reviewed) {
+    if (retainedOnly) {
+      assert.ok(!manifest.files.includes(path), 'Removed browser asset ' + path);
+      continue;
+    }
     assert.ok(manifest.files.includes(path), 'Built browser asset ' + path);
     assert.equal(manifest.byContent[path] ?? manifest.current, currentLink, 'Browser asset fingerprint ' + path);
   }
@@ -398,6 +438,10 @@ export async function verifyPublicAsset(request, { origin, path, digest, previou
 
 function verifyPublicAssets(revision, request, liveRetry) {
   const get = makeGet(request);
+  const retailRoutes = [
+    '/', '/coffee/', '/coffee/p/in-store-gift-card/', '/checkout/', '/about/', '/location/',
+    '/brewguides/', '/contact/', '/shipping/', '/privacy-policy/', '/terms-conditions/', '/account/',
+  ];
   const requiresSignIn = {
     type: /application\/json/, cache: /no-store/,
     async read(response, url) {
@@ -423,15 +467,19 @@ function verifyPublicAssets(revision, request, liveRetry) {
         assert.ok(html.includes(`href="${pinnedAsset('/shared/workspace-theme.css')}"`), 'Staff sign-in stylesheet on ' + url);
       },
     }),
-    get('/coffee/', retail, 200, {
+    ...retailRoutes.map(path => get(path, retail, 200, {
       type: /text\/html/, cache: /no-store/,
       async read(response, url) {
         const html = await response.text();
+        const entry = path === '/account/' ? 'account-page.js' : 'app.js';
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
-        assert.ok(html.includes(`src="${pinnedAsset('/consumer-preview/assets/app.js')}"`), 'Shop script on ' + url);
-        assert.ok(html.includes(`href="${pinnedAsset('/consumer-preview/assets/style.css')}"`), 'Shop stylesheet on ' + url);
+        for (const file of [entry, 'storefront-head.js', 'style.css', 'storefront-navigation.css']) {
+          const attribute = file.endsWith('.css') ? 'href' : 'src';
+          const expected = pinnedAsset('/consumer-preview/assets/' + file);
+          assert.ok(html.includes(`${attribute}="${expected}"`), 'Storefront asset ' + file + ' on ' + url);
+        }
       },
-    }),
+    })),
     ...[staff, admin, rota].map(origin => get('/', origin, 302, { location: '/signin', cache: /no-store/ })),
     get('/orders/', staff, 302, { location: '/signin?next=%2Forders%2F', cache: /no-store/ }),
     get('/api/staff-orders/orders', staff, 401, requiresSignIn),

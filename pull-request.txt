@@ -1,8 +1,7 @@
-## Consumer Preview and Staff Rota
+## Consumer Preview
 
-- Add day and night illustration to the Consumer Preview shop. Show prices per bag and carry selections from Quick view to the product page, with confirmation when availability changes. Restore filters and keyboard focus on returning to results.
-- Fix shift editor save and retry handling, payroll rounding and rest warnings, mobile open shift visibility, and review of repeating shifts and routine preparation.
+- Improve transitions between Consumer Preview pages. Keep regular navigation, keyboard access and reduced-motion preferences working throughout the storefront.
 
 ## Verification
 
-The publisher builds the reviewed revision in an isolated Worker, runs Consumer Preview, Staff Rota, payroll, Admin and Staff regressions, and checks the current and retained asset bytes. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the live release marker and reviewed browser assets.
+The publisher builds the reviewed revision in an isolated Worker, runs Consumer Preview, Staff Rota, payroll, Admin and Staff regressions, and checks the current and retained asset bytes. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the release marker on the storefront routes and checks their reviewed browser assets.

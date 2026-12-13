@@ -52,6 +52,15 @@ test('matching graph pins reject missing or mismatched fingerprints and immutabl
   assert.doesNotThrow(() => verifyAssetPins({ ...matchingPins, reviewed: [defaultPin] }, true));
 });
 
+test('a removed browser asset keeps only its reviewed immutable digest', () => {
+  const removed = { path: '/consumer-preview/assets/norwich-icons.js', retainedOnly: true, retainedDigest: digest(previous) };
+  const pins = { current: graph, retained: priorGraph };
+  assert.doesNotThrow(() => verifyAssetPins({ ...pins, reviewed: [removed] }));
+  assert.throws(() => verifyAssetPins({ ...pins, reviewed: [{ ...removed, retainedDigest: undefined }] }), /Previous digest/);
+  assert.throws(() => verifyAssetPins({ ...pins, reviewed: [{ ...removed, currentDigest: digest(current) }] }), /Removed asset has a current digest/);
+  assert.throws(() => verifyAssetPins({ ...pins, retained: graph, reviewed: [removed] }, true), /require a current asset/);
+});
+
 function fixture(responses) {
   const calls = [];
   const waits = [];

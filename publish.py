@@ -15,12 +15,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/consumer-preview-rota-dec13"
+BRANCH = "release/consumer-preview-transitions-dec13"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "513d4138cdc363ee24d4da338e436746a10392a8"
-BASE = "1f61aab8cff54800935e2005e173b079e02844f8"
-EXPECTED_TREE = "9e9e0d72a4493253896bcdefd2b289065d688c77"
-TITLE = "Improve Consumer Preview shopping and fix Staff Rota scheduling and payroll"
+EXPECTED = "c671ed537c4343bb58106787efecb94f0e534945"
+BASE = "3c397ba19d0f3e48eef9b4adba929ea97a681ce3"
+EXPECTED_TREE = "a79883cebcdb0c580668820560a06e9508922dcd"
+TITLE = "Improve Consumer Preview page transitions"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -240,7 +240,7 @@ def verify_live_release(sha, url, progress, work, env):
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
     progress.update("Checking Consumer Preview and workspace assets",
-                    "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
+                    "Checking the exact release marker across storefront routes, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     audit = ["node", str(ROOT / "production-audit-live-check.mjs"), sha]
     if REQUIRE_UNCHANGED_PUBLIC:
         audit.append("--require-identical-assets")
