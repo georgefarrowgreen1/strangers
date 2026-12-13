@@ -15,25 +15,14 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/admin-phone-and-rota-search-dec12"
+BRANCH = "release/consumer-preview-v5-dec13"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "5354c499424c7bbf2450492317c007c71b1f0336"
-BASE = "b684cba76817d3122e997c0a9707f6d500158eac"
-EXPECTED_TREE = "be1b86afe190055941fd156eb9622f7ff09edf3b"
-TITLE = "Find wholesale contacts by phone and open rotas by written date in Admin search"
+EXPECTED = "1b6d6fff4892935e9b8581e7f919177a8c3a0e80"
+BASE = "7947f56ec66bc6f1a849430d147006c020d22f36"
+EXPECTED_TREE = "95c59f4c21de71fb6b42290d1b4b8298f0aa3643"
+TITLE = "Deploy the animated Consumer Preview v5"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
-# Retry only the reviewed post-merge Tests run. No application pushes or merges.
-RETRY_PR = 441
-MERGED = "7947f56ec66bc6f1a849430d147006c020d22f36"
-TEST_WORKFLOW = 398685429
-PROTECTED_RUN = 49040123731
-MAIN_RUN = 49041675755
-MAIN_FAILURES = {
-    "shard 2 of 4": (150849320737, "Typecheck and API tests"),
-    "shard 3 of 4": (150849320431, "Site test in a browser"),
-    "test": (150853559563, "Every shard passed"),
-}
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
 PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,mergeCommit,autoMergeRequest"
@@ -130,79 +119,6 @@ def release_tests(env, pr_number, *, merged=False):
                    and ({pr["number"] for pr in run.get("pull_requests") or []} == {pr_number}
                         or (merged and not run.get("pull_requests")))),
                   key=lambda run: run["id"], reverse=True)
-
-
-def verify_merged_search(env):
-    url = f"https://github.com/{TARGET}/pull/{RETRY_PR}"
-    pr = read_release_pr(url, env=env)
-    verify_release_pr(pr, state="MERGED", url=url)
-    runs = release_tests(env, RETRY_PR, merged=True)
-    if not runs or (runs[0]["id"], runs[0]["status"], runs[0]["conclusion"]) != (PROTECTED_RUN, "completed", "success"):
-        raise RuntimeError("The reviewed pull request Tests run must have passed.")
-    main = json.loads(command(["gh", "api", f"repos/{TARGET}/commits/main"], env=env))
-    if (pr["mergeCommit"]["oid"] != MERGED or main["sha"] != MERGED
-            or main["commit"]["tree"]["sha"] != EXPECTED_TREE
-            or [parent["sha"] for parent in main["parents"]] != [BASE]):
-        raise RuntimeError("The merged pull request or current main no longer matches the verified release.")
-    return url
-
-
-def read_reviewed_run(run_id, env):
-    if run_id != MAIN_RUN:
-        raise RuntimeError("Unexpected Tests run.")
-    run = json.loads(command(["gh", "api", f"repos/{TARGET}/actions/runs/{run_id}"], env=env))
-    if ((run["id"], run["workflow_id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
-            MAIN_RUN, TEST_WORKFLOW, "Tests", ".github/workflows/test.yml", "push", "main", MERGED)
-            or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))
-            or run.get("pull_requests")):
-        raise RuntimeError("The Tests run did not match the reviewed workflow and revision.")
-    return run
-
-
-def retry_failed_jobs(*, env, progress):
-    run_id = MAIN_RUN
-    run_path = f"repos/{TARGET}/actions/runs/{run_id}"
-    run_url = f"https://github.com/{TARGET}/actions/runs/{run_id}"
-
-    def needs_retry(run):
-        if run["run_attempt"] == 2:
-            return False
-        if (run["run_attempt"], run["status"], run["conclusion"]) != (1, "completed", "failure"):
-            raise RuntimeError(f"The reviewed first Tests attempt is not a completed failure: {run_url}")
-        return True
-
-    if not needs_retry(read_reviewed_run(run_id, env)):
-        return
-    failed_jobs = MAIN_FAILURES
-    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
-    expected = {f"shard {index} of 4": "success" for index in (1, 2, 3, 4)}
-    expected.update({name: "failure" for name in failed_jobs})
-    failures = {
-        job["name"]: (job["id"], tuple(step["name"] for step in job["steps"] if step["conclusion"] == "failure"))
-        for job in jobs if job["conclusion"] == "failure"
-    }
-    if (len(jobs) != len(expected)
-            or any((job["status"], job["run_id"], job["run_attempt"], job["head_sha"])
-                   != ("completed", MAIN_RUN, 1, MERGED) for job in jobs)
-            or {job["name"]: job["conclusion"] for job in jobs} != expected
-            or failures != {name: (job_id, (step,)) for name, (job_id, step) in failed_jobs.items()}):
-        raise RuntimeError("The completed jobs did not match the reviewed isolated Tests failure.")
-
-    verify_merged_search(env)
-    run = read_reviewed_run(run_id, env)
-    if not needs_retry(run):
-        return
-    progress.update("Retrying reviewed failed Tests jobs",
-                    f"Retrying the two failed shards and aggregate on `{run['head_sha']}` in the reviewed Tests run.", url=run_url)
-    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
-    for _ in range(12):
-        run = read_reviewed_run(run_id, env)
-        if run["run_attempt"] == 2:
-            return
-        if run["run_attempt"] != 1:
-            raise RuntimeError(f"An unexpected Tests retry was started: {run_url}")
-        time.sleep(5)
-    raise RuntimeError(f"GitHub accepted a retry but has yet to report the new attempt: {run_url}")
 
 
 class Progress:
@@ -374,7 +290,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the reviewed release",
-                    "Running Admin Settings, search and Staff workspace browser fixtures, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
+                    "Running Consumer Preview and editor browser fixtures, existing Admin and Staff checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -394,7 +310,7 @@ def publish(env, progress, work):
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
     progress.update("Reviewed release preflight passed",
-                    "Admin Settings, search and Staff workspace tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+                    "Consumer Preview, Admin and Staff browser tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     head = verify_destination(existing)
@@ -476,9 +392,7 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            url = verify_merged_search(env)
-            retry_failed_jobs(env=env, progress=progress)
-            verify_live_release(MERGED, url, progress, work, env)
+            publish(env, progress, work)
         except Exception as error:
             progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None

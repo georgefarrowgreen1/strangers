@@ -1,9 +1,7 @@
-## Admin search
+## Consumer Preview v5
 
-Find wholesale accounts, branches and orders by a complete phone number in domestic or international UK format. The results identify why they matched, prioritise exact references and use the contact recorded on an order. Existing CRM permissions, hidden figures and site filters still apply.
-
-Open the right rota week with a complete written date such as `rota 14 Dec 2026`. Invalid calendar dates and incomplete dates are rejected.
+Deploy the animated Consumer Preview to preview.staffstrangerscoffee.com. Preserve real catalogue, cart, checkout, account, and saved editor defaults.
 
 ## Verification
 
-The reviewed commit `5354c499424c7bbf2450492317c007c71b1f0336` is based on `b684cba76817d3122e997c0a9707f6d500158eac`. Local verification covered 12 function checks, 24 packaged browser checks including mobile and desktop, typecheck, the full retained asset build and the retail preview build. No migrations or new dependencies.
+The publisher checks the exact reviewed revision in an isolated Worker build, exercises the storefront and editor alongside existing Admin and Staff browser regressions, and verifies the generation and bytes of current and retained assets. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the live release and the reviewed browser assets, including the storefront JavaScript and stylesheet.

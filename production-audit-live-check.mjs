@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = 'f7fdd8f070c6ec421989';
-const retained = '85200f09fea314cb471f';
+const current = '00cc70bd04219a2865b9';
+const retained = 'f7fdd8f070c6ec421989';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -39,9 +39,17 @@ const accountingReads = [
 ];
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
+  { origin: retail, path: '/consumer-preview/assets/app.js',
+    currentDigest: '5d4569c9ab9f5d80cf5eecff5346abe63ac25b25da9a2f0103135043f528d110',
+    retainedDigest: '788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505',
+  },
+  { origin: retail, path: '/consumer-preview/assets/style.css',
+    currentDigest: 'd858a28fa8cbd546a49b5a4f4b558f40bdd9c3e4fc7f65c2530037e561f1a0d2',
+    retainedDigest: '471ebf026f69d5501737eb4f32db839b9303b022afec7aba01906613b848b49c',
+  },
   { origin: admin, path: '/admin/admin.js',
     currentLink: '5b64ee861ea6655d64cc', currentDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
-    retainedLink: '228299dac4efca4f9552', retainedDigest: 'b170dbca4173cfcd6ffde7c10064cdd91bea268672212175e1c5ade913a20b7e',
+    retainedLink: '5b64ee861ea6655d64cc', retainedDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
   },
   { origin: admin, path: '/admin/wholesale.js',
     currentDigest: '60d97ef514c6f0a628f4f9e3fe043c681a9fd0e003da0393c080fb7d80f9d7ba',
@@ -84,9 +92,9 @@ const reviewed = [
     retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: 'f0e5a0619e810e8abf8ab10194b9f943853d9f3922a22920b727d66a0604ac36',
+    currentDigest: 'a051d6d22b2b8f6ff4e3cb71577166d80652281d8ae1d0cd93d557420382f88f',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedDigest: '63085b91af9b327e634626cb6d71e914afd073d6cd6587b074b217d1de91e1d0',
+    retainedDigest: 'f0e5a0619e810e8abf8ab10194b9f943853d9f3922a22920b727d66a0604ac36',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
@@ -318,7 +326,7 @@ async function verifyAssetPackage(assetRoot, revision, requireIdenticalAssets) {
   await Promise.all(assets.map(async ({ path, digest }) => {
     assert.equal(sha256(await readFile(join(assetRoot, path.slice(1)))), digest, `Asset digest for ${path}`);
   }));
-  console.log('Verified the exact package and current and retained Staff and Admin assets.');
+  console.log('Verified the exact package and current and retained browser assets.');
 }
 
 function makeGet(request) {
@@ -493,7 +501,7 @@ async function verifyFixture(appRoot, revision, requireIdenticalAssets) {
   } finally {
     await fixture.stop();
   }
-  console.log('Verified host boundaries and exact assets linked by the local Staff and Admin pages.');
+  console.log('Verified host boundaries and exact browser assets in the local Worker.');
 }
 
 export async function verifyLiveRelease(revision, request = fetch, requireIdenticalAssets = false) {
@@ -501,7 +509,7 @@ export async function verifyLiveRelease(revision, request = fetch, requireIdenti
   await verifyPublicAssets(revision, request, {
     now: () => performance.now(), wait: pause, duration: 90_000, interval: 5_000,
   });
-  console.log('Verified the live release marker, signed-out access boundaries, and current and retained Staff and Admin assets for ' + revision);
+  console.log('Verified the live release marker, signed-out access boundaries, and current and retained browser assets for ' + revision);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
