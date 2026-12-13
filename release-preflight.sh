@@ -42,6 +42,7 @@ node --test --test-concurrency=2 \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
 node --test --test-concurrency=2 \
   test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs
+node --test --test-name-pattern='rota on a (phone|iPad): plan, fill, publish' test/rota.e2e.test.mjs
 node --test --test-concurrency=2 \
   --test-name-pattern='the account dialog restores focus|Admin sickness Back|the Rota account menu|the day planner keeps short site names|Hours by month for payroll on a phone|Staff workspace navigation keeps local sections|Staff Wholesale dialogs|a pending shipping sheet|Orders & dispatch keeps all methods|a delayed wholesale password reset' \
   test/admin-sheet-ownership.e2e.test.mjs test/rota-sickness.e2e.test.mjs test/rota.e2e.test.mjs \

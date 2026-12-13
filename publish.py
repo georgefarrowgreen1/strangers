@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "release/consumer-preview-rota-dec13"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "739639b575f26f926de415b827411db37ff51707"
+EXPECTED = "513d4138cdc363ee24d4da338e436746a10392a8"
 BASE = "1f61aab8cff54800935e2005e173b079e02844f8"
-EXPECTED_TREE = "a33a4c0258aa32e01930cde5fb06f60087053cdf"
+EXPECTED_TREE = "9e9e0d72a4493253896bcdefd2b289065d688c77"
 TITLE = "Improve Consumer Preview shopping and fix Staff Rota scheduling and payroll"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
