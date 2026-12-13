@@ -38,6 +38,8 @@ node --test --test-concurrency=2 \
   test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
   test/consumer-editor-responsive.e2e.test.mjs test/consumer-storefront.e2e.test.mjs \
+  test/consumer-shopping-preferences.e2e.test.mjs test/consumer-product-experience.e2e.test.mjs \
+  test/consumer-checkout-recovery.e2e.test.mjs \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
 node --test --test-concurrency=2 \

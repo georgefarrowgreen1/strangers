@@ -1,9 +1,15 @@
 ## Consumer Preview
 
-- Refine keyboard focus and touch controls across mobile navigation, search, the finder and cart. Keep filter choices and shopping selections when moving between the coffee list, Quick view and product pages.
-- Improve layout and feedback for checkout, account forms, order confirmation and printable receipts. Update the story, café locations, brew guides and support pages in both themes.
-- Align storefront editor bindings and inventory with the updated templates. Keep merchant photo crops and placement consistent at each breakpoint.
+- Compare coffees from the finder or shop. Shoppers can opt in to remembering choices on their device and add eligible past purchases to the basket at current prices.
+- Add interactive tasting notes, origin and process details where available, four brew recipes and a bag preview that respects reduced motion.
+- Deliver smaller responsive images, preload fonts and split route stylesheets. Prefetch a likely public destination when the browser, connection and session allow it.
+- Preserve the basket during stock checks and safely recover a test order when the confirmation is lost. Expire private retry data after 24 hours and require the shopper to check the earlier order before starting again.
+- Add express review for signed-in shoppers, address autofill and an estimated delivery window. Checkout uses test payments.
+
+## Release reliability
+
+- Wait for overlapping QuickBooks fixture work before tearing it down. Report branch preflight failures by stage and reuse complete shallow retention history during Workers Builds.
 
 ## Verification
 
-The reviewed application commit passed 216 tests, TypeScript, both builds and responsive Chromium and WebKit checks. The publisher runs the existing Consumer Preview, Staff Rota, payroll, Admin and Staff preflight checks in an isolated Worker. The protected Tests workflow runs before squash merge. After Cloudflare builds the merged revision, the publisher checks the release marker across all 12 storefront routes and verifies current and retained browser assets.
+The exact reviewed commit passed 155 browser cases with the local retail Worker, 88 unit and integration checks, TypeScript, both builds and a Wrangler dry run. The publisher runs Consumer Preview, Staff Rota, payroll, Admin and Staff checks in isolated fixtures. The protected Tests workflow runs before squash merge. After Cloudflare builds the merged revision, the publisher checks the release marker and asset references across all 12 storefront routes and verifies current and retained browser assets.

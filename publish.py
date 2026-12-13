@@ -15,27 +15,14 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/consumer-preview-polish-signoff"
+BRANCH = "codex/consumer-preview-five-reviewed"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "48b41f84a52e9b01cd49c29382cfde9e6cee0b18"
-BASE = "73a0dfdf353803277b43dd1d90296e8ae2e85e7e"
-EXPECTED_TREE = "16670979692dd94ab0e31599de84d3f2ad64dea6"
-TITLE = "Refine the Consumer Preview storefront and editing experience"
+EXPECTED = "87d359afd794500090c85c11dede5208a741773f"
+BASE = "9d6e38acb0372278dda21caa901116f17c693c0c"
+EXPECTED_TREE = "62460e1fb4db371016675fee7a88847b1a325cf4"
+TITLE = "Personalise Consumer Preview, speed up shopping and recover interrupted orders"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
-RETRY_PR = 445
-MERGED = "9d6e38acb0372278dda21caa901116f17c693c0c"
-TEST_WORKFLOW = 398685429
-PROTECTED_RUN = 49133674603
-MAIN_RUN = 49135680523
-# The local QuickBooks fixture's D1 read failed with SQLITE_BUSY_SNAPSHOT in shard 4.
-MAIN_JOBS = {
-    "shard 1 of 4": (151148760081, None),
-    "shard 2 of 4": (151148759760, None),
-    "shard 3 of 4": (151148759983, None),
-    "shard 4 of 4": (151148760046, "Typecheck and API tests"),
-    "test": (151154176283, "Every shard passed"),
-}
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
 PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,mergeCommit,autoMergeRequest"
@@ -132,78 +119,6 @@ def release_tests(env, pr_number, *, merged=False):
                    and ({pr["number"] for pr in run.get("pull_requests") or []} == {pr_number}
                         or (merged and not run.get("pull_requests")))),
                   key=lambda run: run["id"], reverse=True)
-
-
-def verify_merged_release(env):
-    url = f"https://github.com/{TARGET}/pull/{RETRY_PR}"
-    pr = read_release_pr(url, env=env)
-    verify_release_pr(pr, state="MERGED", url=url)
-    runs = release_tests(env, RETRY_PR, merged=True)
-    expected = (PROTECTED_RUN, TEST_WORKFLOW, "completed", "success")
-    if not runs or tuple(runs[0][field] for field in ("id", "workflow_id", "status", "conclusion")) != expected:
-        raise RuntimeError("The reviewed protected pull request Tests run must have passed.")
-    main = json.loads(command(["gh", "api", f"repos/{TARGET}/commits/main"], env=env))
-    if (pr["mergeCommit"]["oid"] != MERGED or main["sha"] != MERGED
-            or main["commit"]["tree"]["sha"] != EXPECTED_TREE
-            or [parent["sha"] for parent in main["parents"]] != [BASE]):
-        raise RuntimeError("The merged pull request or current main no longer matches the verified release.")
-    return url
-
-
-def read_reviewed_main_run(env):
-    run = json.loads(command(["gh", "api", f"repos/{TARGET}/actions/runs/{MAIN_RUN}"], env=env))
-    if ((run["id"], run["workflow_id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
-            MAIN_RUN, TEST_WORKFLOW, "Tests", ".github/workflows/test.yml", "push", "main", MERGED)
-            or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))
-            or run.get("pull_requests")):
-        raise RuntimeError("The Tests run did not match the reviewed workflow and revision.")
-    return run
-
-
-def retry_failed_jobs(*, env, progress):
-    run_path = f"repos/{TARGET}/actions/runs/{MAIN_RUN}"
-    run_url = f"https://github.com/{TARGET}/actions/runs/{MAIN_RUN}"
-
-    def needs_retry(run):
-        if run["run_attempt"] == 2:
-            return False
-        if (run["run_attempt"], run["status"], run["conclusion"]) != (1, "completed", "failure"):
-            raise RuntimeError(f"The reviewed first Tests attempt is not a completed failure: {run_url}")
-        return True
-
-    if not needs_retry(read_reviewed_main_run(env)):
-        return
-    jobs = json.loads(command(["gh", "api", run_path + "/attempts/1/jobs"], env=env))["jobs"]
-    expected = {
-        name: (job_id, "failure" if failed_step else "success", (failed_step,) if failed_step else ())
-        for name, (job_id, failed_step) in MAIN_JOBS.items()
-    }
-    observed = {
-        job["name"]: (job["id"], job["conclusion"],
-                      tuple(step["name"] for step in job["steps"] if step["conclusion"] == "failure"))
-        for job in jobs
-    }
-    if (len(jobs) != len(expected)
-            or any((job["status"], job["run_id"], job["run_attempt"], job["head_sha"])
-                   != ("completed", MAIN_RUN, 1, MERGED) for job in jobs)
-            or observed != expected):
-        raise RuntimeError("The completed jobs did not match the reviewed isolated Tests failure.")
-
-    verify_merged_release(env)
-    run = read_reviewed_main_run(env)
-    if not needs_retry(run):
-        return
-    progress.update("Retrying reviewed failed Tests jobs",
-                    f"Retrying the failed shard and aggregate on `{MERGED}` in the reviewed main Tests run.", url=run_url)
-    command(["gh", "api", "--method", "POST", run_path + "/rerun-failed-jobs"], env=env)
-    for _ in range(12):
-        run = read_reviewed_main_run(env)
-        if run["run_attempt"] == 2:
-            return
-        if run["run_attempt"] != 1:
-            raise RuntimeError(f"An unexpected Tests retry was started: {run_url}")
-        time.sleep(5)
-    raise RuntimeError(f"GitHub accepted a retry but has yet to report the new attempt: {run_url}")
 
 
 class Progress:
@@ -477,11 +392,9 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            url = verify_merged_release(env)
-            retry_failed_jobs(env=env, progress=progress)
-            verify_live_release(MERGED, url, progress, work, env)
+            publish(env, progress, work)
         except Exception as error:
-            progress.update("Tests retry or live recheck stopped", str(error), conclusion="failure")
+            progress.update("Publication stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None
         finally:
             shutil.rmtree(auth_dir, ignore_errors=True)
