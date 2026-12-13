@@ -28,6 +28,9 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
+  test/rota.test.mjs test/rota-staffing.test.mjs test/rota-planning-signals.test.mjs \
+  test/rota-occurrences.test.mjs test/rota-prepare.test.mjs test/rota-week-review.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
@@ -37,6 +40,8 @@ node --test --test-concurrency=2 \
   test/consumer-editor-responsive.e2e.test.mjs test/consumer-storefront.e2e.test.mjs \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
+node --test --test-concurrency=2 \
+  test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs
 node --test --test-concurrency=2 \
   --test-name-pattern='the account dialog restores focus|Admin sickness Back|the Rota account menu|the day planner keeps short site names|Hours by month for payroll on a phone|Staff workspace navigation keeps local sections|Staff Wholesale dialogs|a pending shipping sheet|Orders & dispatch keeps all methods|a delayed wholesale password reset' \
   test/admin-sheet-ownership.e2e.test.mjs test/rota-sickness.e2e.test.mjs test/rota.e2e.test.mjs \

@@ -1,7 +1,8 @@
-## Consumer Preview v5
+## Consumer Preview and Staff Rota
 
-Deploy the animated Consumer Preview to preview.staffstrangerscoffee.com. Preserve real catalogue, cart, checkout, account, and saved editor defaults.
+- Add day and night illustration to the Consumer Preview shop. Show prices per bag and carry selections from Quick view to the product page, with confirmation when availability changes. Restore filters and keyboard focus on returning to results.
+- Fix shift editor save and retry handling, payroll rounding and rest warnings, mobile open shift visibility, and review of repeating shifts and routine preparation.
 
 ## Verification
 
-The publisher checks the exact reviewed revision in an isolated Worker build, exercises the storefront and editor alongside existing Admin and Staff browser regressions, and verifies the generation and bytes of current and retained assets. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the live release and the reviewed browser assets, including the storefront JavaScript and stylesheet.
+The publisher builds the reviewed revision in an isolated Worker, runs Consumer Preview, Staff Rota, payroll, Admin and Staff regressions, and checks the current and retained asset bytes. The protected Tests workflow runs before the squash merge. After Cloudflare builds the merged revision, the publisher verifies the live release marker and reviewed browser assets.

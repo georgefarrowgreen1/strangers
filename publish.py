@@ -15,17 +15,16 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "release/consumer-preview-v5-dec13"
+BRANCH = "release/consumer-preview-rota-dec13"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "1b6d6fff4892935e9b8581e7f919177a8c3a0e80"
-EXPECTED = "b7ddf4e461b945eca30ab563134a86d7f267e740"
-BASE = "7947f56ec66bc6f1a849430d147006c020d22f36"
-EXPECTED_TREE = "1ef60b6ed489bfa2389b591b2c9ddb099c27b87b"
-RELEASE_PR = 442
-RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
+EXPECTED = "739639b575f26f926de415b827411db37ff51707"
+BASE = "1f61aab8cff54800935e2005e173b079e02844f8"
+EXPECTED_TREE = "a33a4c0258aa32e01930cde5fb06f60087053cdf"
+TITLE = "Improve Consumer Preview shopping and fix Staff Rota scheduling and payroll"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
+PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
 PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,mergeCommit,autoMergeRequest"
 ROOT = Path(__file__).resolve().parent
 
@@ -61,12 +60,12 @@ def command(args, *, env, cwd=None, preflight_tests=False):
 
 def verify_destination(existing):
     if not existing:
-        raise RuntimeError("The existing release branch was not found; refusing to publish.")
+        return None
     parts = existing.split()
     if len(parts) != 2 or parts[1] != BUNDLE_REF:
         raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
     head = parts[0]
-    if head not in {PREVIOUS, EXPECTED}:
+    if head != EXPECTED:
         raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
     return head
 
@@ -77,19 +76,34 @@ def verify_base(*, env, cwd):
         raise RuntimeError("The production base changed. Verify the release against the new main before publishing.")
 
 
-def verify_release_pr(pr, *, state="OPEN", allowed_heads=None):
-    heads = {EXPECTED} if allowed_heads is None else allowed_heads
-    if (pr["url"] != RELEASE_URL or pr["state"] != state or pr["baseRefName"] != "main"
+def verify_release_pr(pr, *, state="OPEN", url=None):
+    if (not PR_URL.fullmatch(pr["url"]) or (url is not None and pr["url"] != url)
+            or pr["state"] != state or pr["baseRefName"] != "main"
             or pr["isCrossRepository"] or pr["headRefName"] != BRANCH
-            or pr["headRefOid"] not in heads or pr["isDraft"]):
+            or pr["headRefOid"] != EXPECTED or pr["isDraft"]):
         raise RuntimeError("The pull request did not match the reviewed release.")
-    return pr["headRefOid"]
+    return pr["url"]
 
 
-def read_release_pr(*, env):
+def read_release_pr(url, *, env):
+    if not PR_URL.fullmatch(url):
+        raise RuntimeError("Unexpected release pull request URL.")
     return json.loads(command(
-        ["gh", "pr", "view", RELEASE_URL, "--repo", TARGET, "--json", PR_FIELDS], env=env,
+        ["gh", "pr", "view", url, "--repo", TARGET, "--json", PR_FIELDS], env=env,
     ))
+
+
+def existing_release_pr(*, env, state="OPEN"):
+    prs = json.loads(command(
+        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+         "--state", state.lower(), "--json", PR_FIELDS], env=env,
+    ))
+    if len(prs) > 1:
+        raise RuntimeError("Multiple pull requests match the release branch.")
+    if not prs:
+        return None
+    verify_release_pr(prs[0], state=state)
+    return prs[0]
 
 
 def release_tests(env, pr_number, *, merged=False):
@@ -202,9 +216,10 @@ def release_label(commit, sha):
 def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
-    if url != RELEASE_URL:
+    match = PR_URL.fullmatch(url)
+    if not match:
         raise RuntimeError("Unexpected production pull request URL.")
-    runs = release_tests(env, RELEASE_PR, merged=True)
+    runs = release_tests(env, int(match[1]), merged=True)
     if not runs or runs[0]["status"] != "completed" or runs[0]["conclusion"] != "success":
         raise RuntimeError("The exact protected pull request Tests run did not report success.")
     commit = json.loads(command(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env))
@@ -224,7 +239,7 @@ def verify_live_release(sha, url, progress, work, env):
     result = command(["node", str(path)], env=check_env, cwd=work)
     if "Production sign-in, retail and wholesale boundaries passed for " + sha[:12] not in result:
         raise RuntimeError("The production check did not confirm the release on the live routes.")
-    progress.update("Checking Admin Settings and workspace assets",
+    progress.update("Checking Consumer Preview and workspace assets",
                     "Checking the exact release marker, signed-out boundaries, and the reviewed current and retained asset bytes.", url=url)
     audit = ["node", str(ROOT / "production-audit-live-check.mjs"), sha]
     if REQUIRE_UNCHANGED_PUBLIC:
@@ -242,19 +257,14 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, BASE)
-    if len(set(ancestry)) != len(ancestry) or not all(
-        re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
-    ):
-        raise RuntimeError("The app commits, production base, tree and smoke blob must be pinned before publication.")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
+        raise RuntimeError("The app commit, production base, tree and smoke blob must be pinned before publication.")
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
-    pr = read_release_pr(env=env)
-    if pr["state"] == "MERGED":
-        verify_release_pr(pr, state="MERGED")
-        verify_live_release(pr["mergeCommit"]["oid"], RELEASE_URL, progress, work, env)
+    already = existing_release_pr(env=env, state="MERGED")
+    if already:
+        verify_live_release(already["mergeCommit"]["oid"], already["url"], progress, work, env)
         return
-    allowed_heads = {PREVIOUS, EXPECTED}
-    verify_release_pr(pr, allowed_heads=allowed_heads)
+    existing_release_pr(env=env)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -266,10 +276,9 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    for commit, parent in ((EXPECTED, PREVIOUS), (PREVIOUS, BASE)):
-        parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
-        if parents.split() != [commit, parent]:
-            raise RuntimeError(f"The reviewed parent of {commit} did not match; no branch was pushed.")
+    parents = command(["git", "rev-list", "--parents", "-n", "1", EXPECTED], env=env, cwd=source)
+    if parents.split() != [EXPECTED, BASE]:
+        raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
     if REQUIRE_UNCHANGED_PUBLIC:
         candidate_public = command(["git", "rev-parse", f"{EXPECTED}:public"], env=env, cwd=source)
         base_public = command(["git", "rev-parse", f"{BASE}:public"], env=env, cwd=source)
@@ -281,7 +290,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the reviewed release",
-                    "Running Consumer Preview and editor browser fixtures, existing Admin and Staff checks, TypeScript, and the Wrangler deployment dry run.")
+                    "Running Consumer Preview and editor browser fixtures, Staff Rota and payroll regressions, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -301,26 +310,30 @@ def publish(env, progress, work):
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True)
     progress.update("Reviewed release preflight passed",
-                    "Consumer Preview, Admin and Staff browser tests, Worker assets, public routes, TypeScript, smoke checks, and the Wrangler deployment dry run passed. GitHub will now run the protected Tests workflow.")
+                    "Consumer Preview, Staff Rota, payroll, Admin and Staff tests passed alongside the Worker build, route and asset checks, TypeScript, and smoke tests. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     head = verify_destination(existing)
-    verify_release_pr(read_release_pr(env=env), allowed_heads={head})
-    if head == PREVIOUS:
+    review = existing_release_pr(env=env)
+    if head is None:
+        if review:
+            raise RuntimeError("The open pull request branch was not found; refusing to publish.")
         command(
             ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
              "push", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
             env=env, cwd=source,
         )
-    for attempt in range(6):
-        if verify_release_pr(read_release_pr(env=env), allowed_heads=allowed_heads) == EXPECTED:
-            break
-        if attempt == 5:
-            raise RuntimeError("The pull request did not report the corrected head after updating its branch.")
-        time.sleep(2)
-    url = RELEASE_URL
-    pr_number = RELEASE_PR
-    progress.update(f"PR #{pr_number} updated; waiting for Tests",
+        review = existing_release_pr(env=env)
+    if review:
+        url = review["url"]
+    else:
+        url = command(
+            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
+        ).splitlines()[-1]
+    verify_release_pr(read_release_pr(url, env=env), url=url)
+    pr_number = int(url.rsplit("/", 1)[1])
+    progress.update(f"PR #{pr_number} published; waiting for Tests",
                     f"[{url}]({url})\n\nWaiting for protected Tests on the reviewed head before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
@@ -331,14 +344,14 @@ def publish(env, progress, work):
         if pr["headRefOid"] != EXPECTED:
             raise RuntimeError("The PR head changed; no merge was requested by this publisher.")
         if pr["state"] == "MERGED":
-            verify_release_pr(pr, state="MERGED")
+            verify_release_pr(pr, state="MERGED", url=url)
             verify_live_release(pr["mergeCommit"]["oid"], url, progress, work, env)
             return True
-        verify_release_pr(pr)
+        verify_release_pr(pr, url=url)
         return False
 
     while time.monotonic() < deadline:
-        pr = read_release_pr(env=env)
+        pr = read_release_pr(url, env=env)
         if finished(pr):
             return
         use_saved_merge_identity(pr, url, env)
@@ -357,7 +370,7 @@ def publish(env, progress, work):
             except RuntimeError as error:
                 # The repository's own auto-merge may finish between our state read and merge call.
                 # Re-read before reporting a failure; a brief mergeability delay never bypasses rules.
-                if finished(read_release_pr(env=env)):
+                if finished(read_release_pr(url, env=env)):
                     return
                 detail = str(error).lower()
                 if not any(message in detail for message in ["not mergeable", "already been merged"]):

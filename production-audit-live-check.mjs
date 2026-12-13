@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '00cc70bd04219a2865b9';
-const retained = 'f7fdd8f070c6ec421989';
+const current = '2e15ce437291db9010f2';
+const retained = '00cc70bd04219a2865b9';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -39,13 +39,37 @@ const accountingReads = [
 ];
 const version = (fingerprint, path) => `/_releases/${fingerprint}${path}`;
 const reviewed = [
+  { origin: retail, path: '/consumer-preview/assets/norwich-shop.css',
+    currentDigest: '40dbfe86d2da95536742c13580de9cd80b77c577c9b20bb51ec76eb708d8e029',
+    retainedDigest: '5e5ff829ffe6cdc0891e891c78691f2229b80e22f9130277792950878b3ebbb3',
+  },
+  { origin: retail, path: '/consumer-preview/assets/norwich-shop.js',
+    currentDigest: '38e7b9ce5ad3ed40a4768929797593340eba1d47cf3601bb34fe967473ecbb90',
+    retainedDigest: '84eafc517291050073905fcef3d4d3f6ed957c51c154d455abacc93d112e011e',
+  },
+  { origin: retail, path: '/consumer-preview/assets/product-page.js',
+    currentDigest: '832f3cd44b6158cb272b4fa6230ca696552f5893e2d9aaeae8734ff0c8de9d00',
+    retainedDigest: '8db572284fa66f230b221d1cbb6459a9eaee8380ca15cd5cecac12e9e0b6c59b',
+  },
+  { origin: rota, path: '/rota/move-impact.js',
+    currentDigest: 'a100ada619502ad3b04659b1fa4dbe95daec2a96c38ad3c16a64ac71229adf0f',
+    retainedDigest: '1c26bc0ad2ad0d6c318698393c4944b43ecb861b6fd63344b3312a21c14742e1',
+  },
+  { origin: rota, path: '/rota/prepare-week.js',
+    currentDigest: '39b0783827b72452e9d3da1610314c0ab6386ff45a13b6aea0e18ea4c6aaf055',
+    retainedDigest: '43468556b96f7c5d87fc4ff84c0dc9e961433b566519cdcce9dd6681a2055b6c',
+  },
+  { origin: rota, path: '/rota/staffing.js',
+    currentDigest: '8d7e0f31fb766e8a8db96f8cef91a77d737a40c5e7d0a48c986d5794b099f70e',
+    retainedDigest: '8d15eafaf13946366a6d1cd0e50ee07af94d11f4ce12aacc5ecf695b07fdab2d',
+  },
   { origin: retail, path: '/consumer-preview/assets/app.js',
-    currentDigest: '5d4569c9ab9f5d80cf5eecff5346abe63ac25b25da9a2f0103135043f528d110',
-    retainedDigest: '788c4f8c9bf67c81253abc03d1984d26c809b9f8f3a364a68637374b62190505',
+    currentDigest: 'd1d62c447bb748b67c53b14c5ced5e97a7f45cd0dd7bfd51137b57a43b859890',
+    retainedDigest: '5d4569c9ab9f5d80cf5eecff5346abe63ac25b25da9a2f0103135043f528d110',
   },
   { origin: retail, path: '/consumer-preview/assets/style.css',
     currentDigest: 'd858a28fa8cbd546a49b5a4f4b558f40bdd9c3e4fc7f65c2530037e561f1a0d2',
-    retainedDigest: '471ebf026f69d5501737eb4f32db839b9303b022afec7aba01906613b848b49c',
+    retainedDigest: 'd858a28fa8cbd546a49b5a4f4b558f40bdd9c3e4fc7f65c2530037e561f1a0d2',
   },
   { origin: admin, path: '/admin/admin.js',
     currentLink: '5b64ee861ea6655d64cc', currentDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
@@ -92,9 +116,9 @@ const reviewed = [
     retainedLink: '6346b5b02a5341bd4395', retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: 'a051d6d22b2b8f6ff4e3cb71577166d80652281d8ae1d0cd93d557420382f88f',
+    currentDigest: '5335023a2bf1273ec5326d6242af68260f08266322149e2c498147d15c9307df',
     currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedDigest: 'f0e5a0619e810e8abf8ab10194b9f943853d9f3922a22920b727d66a0604ac36',
+    retainedDigest: 'a051d6d22b2b8f6ff4e3cb71577166d80652281d8ae1d0cd93d557420382f88f',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
@@ -198,7 +222,7 @@ const reviewed = [
     retainedLink: '540df0991947ee6d4030', retainedDigest: '50a4b0d7963f72230185b8a79fbe8dddba1b25bb8682275bd80f018a437dc01a',
   },
   { origin: rota, path: '/rota/rota.js',
-    currentDigest: '1c3f70b215654e08977f3fd7cef7630b87c75fbc0da596bbbe58025e96b38d4b',
+    currentDigest: '0b5e803fc9f4f0aaa19e6a06d83d010bb70106b53a27727e045b42d5505c165d',
     retainedDigest: '1c3f70b215654e08977f3fd7cef7630b87c75fbc0da596bbbe58025e96b38d4b',
   },
   { origin: rota, path: '/rota/rota.css',
@@ -230,15 +254,15 @@ const reviewed = [
     retainedLink: '20d63cf32f78a19ac25e', retainedDigest: '0aef28aa3e819687ee8d147914b6bcf5379f10f7ffcccf84079de794ea916587',
   },
   { origin: rota, path: '/rota/planner.css',
-    currentLink: 'db1f03d31c42f65d64da', currentDigest: '3d84b4a8d0a8817835b26e1a3b096d500b54944692dc4b2d873faf1981a4ce4f',
+    currentLink: '08881cf7d62961b591c0', currentDigest: 'dde042f4ea2acfee65b996e742526f8975a555abe852cd0350ada4f29ee9e2ed',
     retainedLink: 'db1f03d31c42f65d64da', retainedDigest: '3d84b4a8d0a8817835b26e1a3b096d500b54944692dc4b2d873faf1981a4ce4f',
   },
   { origin: rota, path: '/rota/planner.js',
-    currentDigest: '3b6b0c5f8838e3bbbb56c2b716393a2f02886f8d9b937e0960d1fee22bc5356a',
+    currentDigest: '77a0c73ce1c38ed87a484a25444061a350d7aa0567aad70536a4c81af4403f6b',
     retainedDigest: '3b6b0c5f8838e3bbbb56c2b716393a2f02886f8d9b937e0960d1fee22bc5356a',
   },
   { origin: rota, path: '/rota/leave.js',
-    currentDigest: '8afc681fb5cfc22e0435665cf36af66ebd552e6b2705f548ad836e7300217bbf',
+    currentDigest: 'cfe9ff08e08a1bab2ac0e5731504f65100a39546ad1c39678a4fd421bc9a95a9',
     retainedDigest: '8afc681fb5cfc22e0435665cf36af66ebd552e6b2705f548ad836e7300217bbf',
   },
   { origin: rota, path: '/rota/sickness.css',
@@ -397,6 +421,15 @@ function verifyPublicAssets(revision, request, liveRetry) {
         const html = await response.text();
         assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
         assert.ok(html.includes(`href="${pinnedAsset('/shared/workspace-theme.css')}"`), 'Staff sign-in stylesheet on ' + url);
+      },
+    }),
+    get('/coffee/', retail, 200, {
+      type: /text\/html/, cache: /no-store/,
+      async read(response, url) {
+        const html = await response.text();
+        assert.ok(html.includes(`<meta name="sc-release" content="${revision}">`), 'Release marker on ' + url);
+        assert.ok(html.includes(`src="${pinnedAsset('/consumer-preview/assets/app.js')}"`), 'Shop script on ' + url);
+        assert.ok(html.includes(`href="${pinnedAsset('/consumer-preview/assets/style.css')}"`), 'Shop stylesheet on ' + url);
       },
     }),
     ...[staff, admin, rota].map(origin => get('/', origin, 302, { location: '/signin', cache: /no-store/ })),
