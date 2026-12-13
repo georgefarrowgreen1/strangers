@@ -397,5 +397,69 @@ class MergeIdentityTests(unittest.TestCase):
             command.assert_not_called()
 
 
+class SearchRecheckTests(unittest.TestCase):
+    def setUp(self):
+        repo = {"full_name": publish.TARGET}
+        self.run_data = dict(id=publish.MAIN_RUN, workflow_id=publish.TEST_WORKFLOW, name="Tests",
+                             path=".github/workflows/test.yml", event="push", head_branch="main",
+                             head_sha=publish.MERGED, repository=repo, head_repository=repo,
+                             pull_requests=[], status="completed", conclusion="failure", run_attempt=1)
+        self.jobs = []
+        for name in [f"shard {index} of 4" for index in range(1, 5)] + ["test"]:
+            job_id, step = publish.MAIN_FAILURES.get(name, (0, None))
+            self.jobs.append(dict(name=name, id=job_id, run_id=publish.MAIN_RUN, run_attempt=1, head_sha=publish.MERGED,
+                                  status="completed", conclusion="failure" if step else "success",
+                                  steps=[dict(name=step, conclusion="failure")] if step else []))
+        self.posts = []
+
+    def retry(self):
+        path = f"repos/{publish.TARGET}/actions/runs/{publish.MAIN_RUN}"
+
+        def call(args, *, env):
+            if args == ["gh", "api", path]:
+                return json.dumps(self.run_data)
+            if args == ["gh", "api", path + "/attempts/1/jobs"]:
+                return json.dumps({"jobs": self.jobs})
+            self.assertEqual(args, ["gh", "api", "--method", "POST", path + "/rerun-failed-jobs"])
+            self.posts.append(args)
+            self.run_data.update(run_attempt=2, status="queued", conclusion=None)
+
+        with patch.object(publish, "command", side_effect=call), patch.object(publish, "verify_merged_search"):
+            publish.retry_failed_jobs(env={}, progress=Progress())
+
+    def test_only_one_retry_of_the_reviewed_run(self):
+        self.retry()
+        self.retry()
+        self.assertEqual(len(self.posts), 1)
+
+    def test_other_run_or_revision_is_rejected(self):
+        for field, value in (("event", "pull_request"), ("head_sha", publish.BASE), ("workflow_id", 0),
+                             ("run_attempt", 3), ("conclusion", "success"), ("head_branch", "other")):
+            with self.subTest(field=field), patch.dict(self.run_data, {field: value}), self.assertRaises(RuntimeError):
+                self.retry()
+        self.assertFalse(self.posts)
+
+    def test_unreviewed_failure_is_rejected(self):
+        for field, value in (("id", 0), ("conclusion", "success"), ("steps", []), ("run_id", 0)):
+            with self.subTest(field=field), patch.dict(self.jobs[1], {field: value}), self.assertRaises(RuntimeError):
+                self.retry()
+        self.assertFalse(self.posts)
+
+    def test_moved_main_or_failed_protected_run_stops_recheck(self):
+        url = f"https://github.com/{publish.TARGET}/pull/{publish.RETRY_PR}"
+        pr = dict(url=url, state="MERGED", baseRefName="main", headRefName=publish.BRANCH,
+                  headRefOid=publish.EXPECTED, isDraft=False, isCrossRepository=False, mergeCommit={"oid": publish.MERGED})
+        main = dict(sha=publish.MERGED, commit={"tree": {"sha": publish.EXPECTED_TREE}}, parents=[{"sha": publish.BASE}])
+        protected = dict(id=publish.PROTECTED_RUN, status="completed", conclusion="success")
+        with (patch.object(publish, "read_release_pr", return_value=pr),
+              patch.object(publish, "release_tests", return_value=[protected]),
+              patch.object(publish, "command", side_effect=lambda *args, **kwargs: json.dumps(main))):
+            self.assertEqual(publish.verify_merged_search({}), url)
+            for target, change in ((pr, {"mergeCommit": {"oid": publish.BASE}}), (main, {"sha": publish.BASE}),
+                                   (main, {"parents": []}), (protected, {"conclusion": "failure"})):
+                with patch.dict(target, change), self.assertRaises(RuntimeError):
+                    publish.verify_merged_search({})
+
+
 if __name__ == "__main__":
     unittest.main()
