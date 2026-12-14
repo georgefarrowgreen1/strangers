@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/strangers-operations-dec14"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "b6d74955d78f20a63c566bb99edf1eb266636ed6"
+EXPECTED = "60bf2f45e1c69eb5465812d62a5a2eee7c04a242"
 BASE = "a0ea6c4acd7ac3a58f949b0a8da40d9932408775"
-EXPECTED_TREE = "e4b9eaa35aa8f6d50b2c54e118a73b1f4dee202c"
+EXPECTED_TREE = "3efd520218f61fb0a2362dcd24d4ff84d0648f6c"
 TITLE = "Improve Strangers daily operations, staffing, payments, Insights and shopping"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
