@@ -29,6 +29,16 @@ node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_S
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
 stage typecheck
 npm run typecheck
+stage release-regressions
+update_cases=(
+  'all consumer routes have editable content and the generated inventory matches the storefront'
+  'scheduled QuickBooks recovery retries a transient error and reports a safe capacity category'
+  'a standing recovery failure is recorded and the same cron still delivers queued notifications'
+)
+update_pattern=$(IFS='|'; printf '%s' "${update_cases[*]}")
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  --test-name-pattern="^(${update_pattern})$" \
+  test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
@@ -50,6 +60,10 @@ stage payment-browser
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 stage workspace-browser
+node --test --test-concurrency=1 test/today.e2e.test.mjs
+node --test --test-concurrency=1 \
+  --test-name-pattern='^slow Trade Account opening respects newer views and drafts on (phone|desktop)$' \
+  test/wholesale-customer-ui.e2e.test.mjs
 node --test --test-concurrency=2 \
   test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \

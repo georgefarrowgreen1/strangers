@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '3bfcd9631625c535d914';
+const current = '15fc3ae5c709f45bb7f2';
 const retained = '2c835d08a2523a40ef53';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -105,7 +105,7 @@ const reviewed = [
     retainedDigest: '741e6a2004cc72aa5e02e1191fb71ea33e2ade28b33dcb8efd6a942bc7c8d932',
   },
   { origin: retail, path: '/consumer-preview/assets/editor-inventory.js',
-    currentDigest: '3f3324c48c9e801c0229c53e9b8b9eef38d94388968bd7ba2182bf68fdf9470d',
+    currentDigest: 'f065e8478b476acdfb8560c76407b516d829b6912d2f101e1568a2c4b17d5609',
     retainedDigest: '3f3324c48c9e801c0229c53e9b8b9eef38d94388968bd7ba2182bf68fdf9470d',
   },
   { origin: retail, path: '/consumer-preview/assets/editor-layout.js',
@@ -339,7 +339,7 @@ const reviewed = [
     retainedDigest: '807b2b771a2905d253dc00dfd23d03fbba974373cff75a74b396434abead3c7e',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '8b78e00bdf03562bec82de7302bf6bb1e4c2d42a65fbafd4d383e10555e577cb',
+    currentDigest: 'a7f83d9d5167f36c6147571e29f7fe7089d41a323fbc8165a23f8b2f5f4a5bff',
     currentRawDigest: '7d5a920531ee1fafb8fa71945f23b6970e02763805eb63d9c3f932ea76383176',
     retainedDigest: '262147e00414f886a77ed10c97b34de14cd4fff7a571d50bc39b8beaedf5f623',
     retainedRawDigest: 'd25c8db61cf69853d21d19db3fdf444422b59c4ef4c8aacac5902282143cb56c',
@@ -559,7 +559,7 @@ const reviewed = [
     retainedDigest: '0e9cc487bbf8cdeb2550aec69378e6a8e3ddcb3d3918daeb073fd5fec1b7208b',
   },
   { origin: admin, path: '/admin/royal-mail-checks.js',
-    currentDigest: '991df42a3fd039602ca0f4a4f627def88c9aec7fcf3d0e8e697674838534236c',
+    currentDigest: '62d77ced8f4aa24dbe43ab4fb80941e04b309131889bc1613129196317574135',
     currentRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
     retainedDigest: '458efe5760ab5fc43ee96056bb4e5a0330ea6b512e36ddd22e84c957b2b35fd0',
     retainedRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
@@ -622,7 +622,7 @@ const updatedRetailPages = [
   { route: '/account/', digest: '37e65517afdcfe6c4205a26bed0b5bfa560565555945c765abca74dc5faad672', markers: ["href=\"/coffee/#coffee-restock\""] },
   { route: '/brewguides/', digest: '6c90b21476c9d8b5239337d67b864f01feadd72c431b7b1c1f85bd03a44b424c', markers: ["data-editorial-scene=\"espresso\""] },
   { route: '/checkout/', digest: '209d304a69be0304ef73852ebe2d5c8757f348cd91b6f53646cc5a99373c48c8', markers: ["id=\"checkout-diagnostics\"","data-checkout-diagnostics-report"] },
-  { route: '/coffee/', digest: '7baf1fe0b1aaf3ab3d891e7b616084847c34cd4f117e5eb9e22b7a4c307f1217', markers: ["data-shop-recommendations","id=\"coffee-restock\""] },
+  { route: '/coffee/', digest: '7152dfa2c7f8b43dbe6a3a6ba2f1ccecb8145dd12b2407b197848bdfc85cf1fb', markers: ["data-shop-recommendations","id=\"coffee-restock\""] },
   { route: '/contact/', digest: '4cbc39089f1c4e5062c8502c267306cdb79d8d5fa73939d2177116c3749d0178', markers: ["data-editorial-scene=\"pottergate\""] },
   { route: '/location/', digest: 'e8903ba0077c8d327b414a83770fbb429d6fa00668e33dd0ea6c54dc8a9b71a9', markers: ["data-editorial-scene=\"dove\"","data-editorial-scene=\"pottergate\"","data-editorial-scene=\"all-saints\""] },
 ];
