@@ -60,6 +60,8 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/rota-staffing-plan.test.mjs test/scheduled-job-health.test.mjs test/insights-planning.test.mjs
 stage browser-setup
 npm install --no-save --no-audit --no-fund playwright@1.63.0
+stage crm-browser
+node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage payment-browser
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
@@ -76,8 +78,6 @@ node --test --test-concurrency=2 \
   test/consumer-checkout-recovery.e2e.test.mjs \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
-stage crm-browser
-node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage rota-browser
 node --test --test-concurrency=2 \
   test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs

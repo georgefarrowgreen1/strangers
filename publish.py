@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/embedded-crm-dec14"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "71f2fc26655d33929bbde4f29571d0e96b96d4b9"
+EXPECTED = "b4232ac09407a012065c0c48041a7971ae89714f"
 BASE = "bf74efa08d45fbfe9b9478d85c141bb1992ae1ab"
-EXPECTED_TREE = "64a30e92f23f0a6f169adcc3a080673fb02588ef"
+EXPECTED_TREE = "162f135b3b8c0572e9ef79c28a5a70878599a91f"
 TITLE = "Improve embedded CRM workflows and preserve customer context"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
@@ -40,9 +40,9 @@ PREFLIGHT_STAGES = (
     (b"crm-services", "Checking embedded CRM and messaging services"),
     (b"rota-services", "Checking Rota and Insights services"),
     (b"browser-setup", "Installing browser test dependencies"),
+    (b"crm-browser", "Checking embedded CRM workflows in the browser"),
     (b"payment-browser", "Checking Payments and QuickBooks in the browser"),
     (b"workspace-browser", "Checking Admin, Staff and Consumer workspaces in the browser"),
-    (b"crm-browser", "Checking embedded CRM workflows in the browser"),
     (b"rota-browser", "Checking Rota, payroll and workflow regressions in the browser"),
     (b"resilience", "Checking backup, recovery and reporting"),
     (b"accounting-export", "Checking QuickBooks exports"),

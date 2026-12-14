@@ -7,6 +7,6 @@
 
 ## Verification
 
-- Both audited CRM passes are included in one commit based on the production commit from PR #450. The release tree matches the independently reviewed tree `64a30e92f23f0a6f169adcc3a080673fb02588ef`. The separate Royal Mail tracking change remains outside this release.
+- Both audited CRM passes are included in one commit based on the production commit from PR #450. The application matches the independently reviewed CRM changes. The History browser fixture waits for the selected account header to settle and uses Chromium to convert computed CSS colours before checking contrast. The separate Royal Mail tracking change remains outside this release.
 - 45 packaged Chromium checks and 46 service and integration checks passed, with typecheck, both builds and a layout sweep at six widths.
 - Browser and messaging checks used local fixtures. Production verification reads the public release markers and compares current and retained asset digests.
