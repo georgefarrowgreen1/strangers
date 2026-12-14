@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+stage() {
+  printf '\nSTRANGERS_PREFLIGHT_STAGE %s\n' "$1"
+}
+
+stage source
 mkdir /tmp/app
 cd /tmp/app
 git init -q
@@ -10,16 +15,21 @@ git -c user.name=Preflight -c user.email=preflight@example.invalid commit -qm 'R
 rm -r public
 tar -xf /tmp/source.tar
 git add -f .
+stage dependencies
 npm ci --no-audit --no-fund
+stage worker
 STRANGERS_PRIOR_ASSETS_REF=HEAD WORKERS_CI=1 WORKERS_CI_BRANCH=main \
   node node_modules/wrangler/bin/wrangler.js deploy --dry-run
 audit_args=()
 if [[ "${REQUIRE_IDENTICAL_ASSETS:-0}" == 1 ]]; then
   audit_args+=(--require-identical-assets)
 fi
+stage audit
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
+stage typecheck
 npm run typecheck
+stage services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
   test/migration.test.mjs test/quickbooks-migration.test.mjs test/quickbooks-payment-register.test.mjs \
@@ -29,13 +39,17 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
   test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
+stage rota-services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/rota.test.mjs test/rota-staffing.test.mjs test/rota-planning-signals.test.mjs \
   test/rota-occurrences.test.mjs test/rota-prepare.test.mjs test/rota-week-review.test.mjs \
   test/rota-staffing-plan.test.mjs test/scheduled-job-health.test.mjs test/insights-planning.test.mjs
+stage browser-setup
 npm install --no-save --no-audit --no-fund playwright@1.63.0
+stage payment-browser
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
+stage workspace-browser
 node --test --test-concurrency=2 \
   test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
@@ -44,6 +58,7 @@ node --test --test-concurrency=2 \
   test/consumer-checkout-recovery.e2e.test.mjs \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
+stage rota-browser
 node --test --test-concurrency=2 \
   test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs
 node --test --test-name-pattern='rota on a (phone|iPad): plan, fill, publish' test/rota.e2e.test.mjs
@@ -52,6 +67,7 @@ node --test --test-concurrency=2 \
   test/admin-sheet-ownership.e2e.test.mjs test/rota-sickness.e2e.test.mjs test/rota.e2e.test.mjs \
   test/staff-orders.e2e.test.mjs test/staff-orders-write.e2e.test.mjs \
   test/wholesale-dispatch-queue.e2e.test.mjs test/wholesale-locations.e2e.test.mjs
+stage resilience
 release_cases=(
   'backups: admins make, list and download them; the daily job keeps 30'
   'a refused standing-order alert survives rollover and is sent once on the next scheduled retry'
@@ -66,8 +82,10 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   --test-name-pattern="^(${release_pattern})$" \
   test/api.test.mjs test/wholesale-order-emails.test.mjs test/wholesale-slack-orders.test.mjs test/wholesale-insights.test.mjs \
   test/holiday-accrual-math.test.mjs test/holiday-accrual.test.mjs
+stage accounting-export
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test \
   test/quickbooks-export-api.test.mjs
+stage workflow-browser
 node --test --test-concurrency=2 \
   test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs \
   test/consumer-restock.e2e.test.mjs test/checkout-diagnostics.e2e.test.mjs \

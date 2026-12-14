@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/strangers-operations-dec14"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "60bf2f45e1c69eb5465812d62a5a2eee7c04a242"
+EXPECTED = "78d692f1498d62ee0110895f9a4ac171df7bba4c"
 BASE = "a0ea6c4acd7ac3a58f949b0a8da40d9932408775"
-EXPECTED_TREE = "3efd520218f61fb0a2362dcd24d4ff84d0648f6c"
+EXPECTED_TREE = "353a9733674f6879612e371d929841195dd11ba0"
 TITLE = "Improve Strangers daily operations, staffing, payments, Insights and shopping"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
@@ -27,6 +27,25 @@ EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
 PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,mergeCommit,autoMergeRequest"
 ROOT = Path(__file__).resolve().parent
+
+PREFLIGHT_STAGES = (
+    (b"source", "Preparing source archives"),
+    (b"dependencies", "Installing application dependencies"),
+    (b"worker", "Building the Worker"),
+    (b"audit", "Checking the packaged assets and Worker routes"),
+    (b"typecheck", "Checking TypeScript"),
+    (b"services", "Checking application services and migrations"),
+    (b"rota-services", "Checking Rota and Insights services"),
+    (b"browser-setup", "Installing browser test dependencies"),
+    (b"payment-browser", "Checking Payments and QuickBooks in the browser"),
+    (b"workspace-browser", "Checking Admin, Staff and Consumer workspaces in the browser"),
+    (b"rota-browser", "Checking Rota, payroll and workflow regressions in the browser"),
+    (b"resilience", "Checking backup, recovery and reporting"),
+    (b"accounting-export", "Checking QuickBooks exports"),
+    (b"workflow-browser", "Checking the released workflows in the browser"),
+)
+PREFLIGHT_POLL_SECONDS = 3
+PREFLIGHT_HEARTBEAT_SECONDS = 60
 
 
 def redact(value, env=None):
@@ -48,8 +67,43 @@ def report_preflight_tests(output):
         print(f"Preflight failed test {location} {name[:240]}", flush=True)
 
 
-def command(args, *, env, cwd=None, preflight_tests=False):
-    result = subprocess.run(args, env=env, cwd=cwd, text=True, capture_output=True)
+def run_preflight(args, *, env, cwd, progress):
+    marker = b"STRANGERS_PREFLIGHT_STAGE "
+    with tempfile.TemporaryDirectory(prefix="strangers-preflight-") as directory:
+        out, err = Path(directory) / "stdout", Path(directory) / "stderr"
+        started = stage_started = last_report = time.monotonic()
+        label, next_stage, previous = "Starting the preflight container", 0, None
+        with (out.open("wb") as stdout, out.open("rb") as reader, err.open("wb") as stderr,
+              subprocess.Popen(args, env=env, cwd=cwd, stdout=stdout, stderr=stderr) as process):
+            while True:
+                try:
+                    process.wait(timeout=PREFLIGHT_POLL_SECONDS)
+                    break
+                except subprocess.TimeoutExpired:
+                    now = time.monotonic()
+                advanced = False
+                while line := reader.readline():
+                    if not line.endswith(b"\n"):
+                        reader.seek(-len(line), os.SEEK_CUR)
+                        break
+                    if next_stage < len(PREFLIGHT_STAGES) and line == marker + PREFLIGHT_STAGES[next_stage][0] + b"\n":
+                        previous = (label, int(now - stage_started))
+                        label = PREFLIGHT_STAGES[next_stage][1]
+                        stage_started, advanced = now, True
+                        next_stage += 1
+                if advanced:
+                    print(f"Preflight stage {label} at {int(now - started)}s", flush=True)
+                if advanced or now - last_report >= PREFLIGHT_HEARTBEAT_SECONDS:
+                    progress.preflight(label, int(now - stage_started), int(now - started), previous)
+                    last_report = now
+        return subprocess.CompletedProcess(
+            args, process.returncode, out.read_text(errors="replace"), err.read_text(errors="replace"),
+        )
+
+
+def command(args, *, env, cwd=None, preflight_tests=False, preflight_progress=None):
+    result = (run_preflight(args, env=env, cwd=cwd, progress=preflight_progress) if preflight_progress is not None
+              else subprocess.run(args, env=env, cwd=cwd, text=True, capture_output=True))
     if result.returncode:
         if preflight_tests:
             report_preflight_tests(redact(result.stdout, env))
@@ -140,7 +194,7 @@ class Progress:
         self.token = os.environ["PUBLISH_CHECK_TOKEN"]
         self.check_id = None
 
-    def request(self, method, path, data):
+    def request(self, method, path, data, *, timeout=30):
         request = urllib.request.Request(
             f"https://api.github.com/repos/{self.repository}/{path}",
             data=json.dumps(data).encode(),
@@ -152,8 +206,22 @@ class Progress:
             },
             method=method,
         )
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)
+
+    def preflight(self, label, stage_seconds, total_seconds, previous=None):
+        if self.check_id is None:
+            return
+        summary = f"Time in this stage {stage_seconds}s. Total preflight time {total_seconds}s."
+        if previous:
+            previous_label, previous_seconds = previous
+            summary += f" Previous stage {previous_label} took {previous_seconds}s."
+        payload = {"status": "in_progress", "output": {"title": f"Preflight · {label}", "summary": summary}}
+        # Telemetry cannot turn a passing gate into a failure, and never retries a check write.
+        try:
+            self.request("PATCH", f"check-runs/{self.check_id}", payload, timeout=3)
+        except (OSError, ValueError):
+            return
 
     def update(self, title, summary, *, conclusion=None, url=None):
         body = {
@@ -321,7 +389,7 @@ def publish(env, progress, work):
         "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", *identical_assets,
         "mcr.microsoft.com/playwright:v1.63.0-noble",
         "bash", "/tmp/release-preflight.sh",
-    ], env=runner, preflight_tests=True)
+    ], env=runner, preflight_tests=True, preflight_progress=progress)
     progress.update("Reviewed release preflight passed",
                     "Consumer Preview, Staff Rota, payroll, Admin and Staff tests passed alongside the Worker build, route and asset checks, TypeScript, and smoke tests. GitHub will now run the protected Tests workflow.")
     verify_base(env=env, cwd=source)

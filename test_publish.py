@@ -5,6 +5,7 @@ from contextlib import redirect_stdout
 from io import BytesIO, StringIO
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -47,6 +48,78 @@ class VerificationRetryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "read-only"):
                     publish.read_github_json(args, env={})
             command.assert_not_called()
+
+
+class PreflightTelemetryTests(unittest.TestCase):
+    def test_reports_only_ordered_static_stages_and_heartbeat_before_child_exits(self):
+        script = """
+import pathlib
+import sys
+import time
+gate = pathlib.Path(sys.argv[1])
+def wait_for(name):
+    deadline = time.monotonic() + 5
+    while not (gate / name).exists():
+        if time.monotonic() > deadline:
+            raise RuntimeError("host stage update did not arrive")
+        time.sleep(.01)
+print("example fixture with private-data", flush=True)
+print("STRANGERS_PREFLIGHT_STAGE arbitrary-log", flush=True)
+print("STRANGERS_PREFLIGHT_STAGE workflow-browser", flush=True)
+print("STRANGERS_PREFLIGHT_STAGE source", flush=True)
+wait_for("source")
+print("STRANGERS_PREFLIGHT_STAGE dependencies", flush=True)
+wait_for("dependencies")
+print("stage child succeeded", flush=True)
+"""
+        with TemporaryDirectory() as directory:
+            gate = Path(directory)
+            events = []
+
+            def update(label, stage_seconds, total_seconds, previous):
+                events.append((label, stage_seconds, total_seconds, previous))
+                if label == "Preparing source archives" and sum(event[0] == label for event in events) == 2:
+                    (gate / "source").touch()
+                if label == "Installing application dependencies":
+                    (gate / "dependencies").touch()
+
+            progress = type("TestProgress", (), {"preflight": staticmethod(update)})()
+            with (patch.object(publish, "PREFLIGHT_POLL_SECONDS", .03),
+                  patch.object(publish, "PREFLIGHT_HEARTBEAT_SECONDS", .05)):
+                output = publish.command([sys.executable, "-c", script, directory], env={},
+                                         preflight_tests=True, preflight_progress=progress)
+        self.assertIn("stage child succeeded", output)
+        self.assertGreaterEqual(len(events), 3)
+        safe = {"Starting the preflight container", "Preparing source archives", "Installing application dependencies"}
+        self.assertTrue(all(label in safe and total >= stage >= 0 and isinstance(total, int)
+                            for label, stage, total, _ in events))
+        self.assertTrue(any(label == "Installing application dependencies" and previous[0] == "Preparing source archives"
+                            for label, _, _, previous in events))
+
+    def test_preflight_preserves_rejected_exit_and_redacted_failure_details(self):
+        progress = type("TestProgress", (), {"preflight": staticmethod(lambda *_: None)})()
+        secret = "synthetic-secret-value"
+        script = "import os, sys; print(os.environ['GH_TOKEN'], file=sys.stderr); sys.exit(9)"
+        with self.assertRaisesRegex(RuntimeError, r"failed: \[REDACTED\]") as failure:
+            publish.command([sys.executable, "-c", script], env={"GH_TOKEN": secret},
+                            preflight_tests=True, preflight_progress=progress)
+        self.assertNotIn(secret, str(failure.exception))
+
+    def test_diagnostic_check_has_one_bounded_request_and_an_outage_is_nonfatal(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/publisher", "PUBLISH_CHECK_TOKEN": "synthetic-token"}):
+            progress = publish.Progress()
+        progress.check_id = 42
+        with patch.object(progress, "request", side_effect=OSError("transient write error")) as request:
+            progress.preflight("Checking QuickBooks exports", 15, 30, ("Checking backup, recovery and reporting", 10))
+        request.assert_called_once_with(
+            "PATCH", "check-runs/42", {
+                "status": "in_progress", "output": {
+                    "title": "Preflight · Checking QuickBooks exports",
+                    "summary": ("Time in this stage 15s. Total preflight time 30s. "
+                                "Previous stage Checking backup, recovery and reporting took 10s."),
+                },
+            }, timeout=3,
+        )
 
 
 class AuthenticationTests(unittest.TestCase):

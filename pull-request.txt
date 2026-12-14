@@ -2,9 +2,10 @@
 
 - Prioritise daily work in Admin and show evidence for scheduled job outcomes, dispatch and handovers.
 - Add sales and paid-hours planning, recurring coverage gaps, and eligible absence-cover suggestions in Rota. Carry unfinished Staff handovers forward at the originating shop.
-- Improve payment review, wholesale demand planning and the Consumer Preview shopping experience. Checkout diagnostics require explicit opt-in and exclude personal and payment details.
-- Preserve the reviewed source tree and sole production parent. Verify the live app version, protected routes, Storefront HTML, and current and retained browser assets after the protected squash merge.
+- Improve daily payment reconciliation and show recorded noncash, zero-value receipts as informational history without creating an allocation or review decision.
+- Improve wholesale demand planning and make Sales CSV export an explicit download action, including when figures are hidden.
+- Add coffee recommendations, restock planning and consent-based checkout diagnostics in Consumer Preview.
 
 ## Verification
 
-The protected publisher runs the existing preflight coverage and the focused workflow regressions before creating the release PR. GitHub's required Tests gate the squash merge. After Cloudflare builds the merged revision, public checks verify the production smoke script and reviewed assets.
+Run the publisher preflight and GitHub's protected Tests before squash merge. After Cloudflare builds the merged revision, verify the production smoke check, host boundaries, storefront HTML, reviewed assets and live version.
