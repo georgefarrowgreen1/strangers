@@ -1,15 +1,16 @@
-## Consumer Preview
+## Admin and wholesale
 
-- Compare coffees from the finder or shop. Shoppers can opt in to remembering choices on their device and add eligible past purchases to the basket at current prices.
-- Add interactive tasting notes, origin and process details where available, four brew recipes and a bag preview that respects reduced motion.
-- Deliver smaller responsive images, preload fonts and split route stylesheets. Prefetch a likely public destination when the browser, connection and session allow it.
-- Preserve the basket during stock checks and safely recover a test order when the confirmation is lost. Expire private retry data after 24 hours and require the shopper to check the earlier order before starting again.
-- Add express review for signed-in shoppers, address autofill and an estimated delivery window. Checkout uses test payments.
+- Add read-only evidence for system health from Admin, including the latest scheduled backup and delivery status with missing or stale evidence identified.
+- Preserve saved order totals across Admin lists, customer order history, search and reconciliation when an older wholesale record is missing its newest total field. In Insights, typed QuickBooks credits and refunds reduce net sales while order counts and purchase cadence follow actual purchases. Charts plot amounts on both sides of zero so refunds stay visible.
 
-## Release reliability
+## Kitchen Diary and scheduled work
 
-- Wait for overlapping QuickBooks fixture work before tearing it down. Report branch preflight failures by stage and reuse complete shallow retention history during Workers Builds.
+- Group payroll shifts by employee in one pass so monthly payroll and sign-off evidence use the same shifts in the pay period and its opening week without repeated scans.
+- Exclude unfinished holiday quarters from review. Preserve the dates of earlier awards and prevent a month-end leave year from crediting the same quarter twice.
+- Keep handover editing tied to the active shop and retain queued changes through reconnect and reload.
+- Save successor-order staff email and Slack intents in the standing-order transaction so recovery can retry interrupted work using its existing delivery keys.
+- Include the QuickBooks export ID counter and safe wholesale Slack delivery markers in Admin backups. Document separate recovery for private D1 ledgers, KV files and Consumer storage. The Admin export retains recovery evidence and leaves ambiguous provider sends held for reconciliation.
 
 ## Verification
 
-The exact reviewed commit passed 155 browser cases with the local retail Worker, 88 unit and integration checks, TypeScript, both builds and a Wrangler dry run. The publisher runs Consumer Preview, Staff Rota, payroll, Admin and Staff checks in isolated fixtures. The protected Tests workflow runs before squash merge. After Cloudflare builds the merged revision, the publisher checks the release marker and asset references across all 12 storefront routes and verifies current and retained browser assets.
+The reviewed source runs through the protected publisher and application Tests workflow before squash merge. Publisher preflight checks the application package, exact current and retained browser assets, health, handover and Insights browser fixtures, plus focused tests for interrupted notifications, backup, holiday awards and legacy payments. Production verification checks the merged release and assets across the existing public routes and access boundaries.

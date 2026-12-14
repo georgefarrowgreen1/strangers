@@ -50,3 +50,24 @@ node --test --test-concurrency=2 \
   test/admin-sheet-ownership.e2e.test.mjs test/rota-sickness.e2e.test.mjs test/rota.e2e.test.mjs \
   test/staff-orders.e2e.test.mjs test/staff-orders-write.e2e.test.mjs \
   test/wholesale-dispatch-queue.e2e.test.mjs test/wholesale-locations.e2e.test.mjs
+release_cases=(
+  'backups: admins make, list and download them; the daily job keeps 30'
+  'a refused standing-order alert survives rollover and is sent once on the next scheduled retry'
+  'standing-order recovery rolls back a successor if its Slack intent cannot be saved'
+  'imported credits and refunds reduce net sales while preserving purchase dates, cadence and order counts'
+  'quarter history skips a range that still includes today without moving earlier award dates'
+  'an existing award still uses its original quarter and credit date for a month-end leave year'
+  'two historical quarter starts with the same end cannot credit holiday twice'
+)
+release_pattern=$(IFS='|'; printf '%s' "${release_cases[*]}")
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  --test-name-pattern="^(${release_pattern})$" \
+  test/api.test.mjs test/wholesale-order-emails.test.mjs test/wholesale-slack-orders.test.mjs test/wholesale-insights.test.mjs \
+  test/holiday-accrual-math.test.mjs test/holiday-accrual.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test \
+  test/quickbooks-export-api.test.mjs
+node --test --test-concurrency=2 \
+  test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs
+node --test \
+  --test-name-pattern='^(a credit-only account shows its net adjustment and zero orders on desktop and phone|mixed sales and refunds show signed coffee amounts around zero without invalid shares)$' \
+  test/wholesale-insights.e2e.test.mjs

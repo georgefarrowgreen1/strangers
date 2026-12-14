@@ -5,8 +5,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = 'f7a4ed91e83ab716418a';
-const retained = '1d2525c7fc162050fb79';
+const current = '609ded2f4b03ec2bcb91';
+const retained = 'f7a4ed91e83ab716418a';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
 const admin = 'https://admin.staffstrangerscoffee.com';
@@ -54,15 +54,15 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/account.css',
     currentDigest: '2cd29833b5bb44db700bdb9db8dc57acc499d91c3d155e19cb2b6713cdd41759',
-    retainedDigest: '7d8ee2c8c2786cbfffe2c9c4a6fb8788ce21db213a11a5647dd9f437333dda51',
+    retainedDigest: '2cd29833b5bb44db700bdb9db8dc57acc499d91c3d155e19cb2b6713cdd41759',
   },
   { origin: retail, path: '/consumer-preview/assets/account.js',
     currentDigest: '28baa47c7df0c2a0e58c6a3e7870a31f7c8691cc3d675c3791eb576fb200fa9e',
-    retainedDigest: '22d929368a43087d010879ca2df93b839d59f8708fbce43c9a1b627dae06078c',
+    retainedDigest: '28baa47c7df0c2a0e58c6a3e7870a31f7c8691cc3d675c3791eb576fb200fa9e',
   },
   { origin: retail, path: '/consumer-preview/assets/app.js',
     currentDigest: '84ef7f2eb4f000fbae48415aa3c0a8a6772320b67515539b7531e8158344788d',
-    retainedDigest: '6f89e382853b98283711cc3c7409c2e121a13987ec9cde909687f89c2f4a8488',
+    retainedDigest: '84ef7f2eb4f000fbae48415aa3c0a8a6772320b67515539b7531e8158344788d',
   },
   { origin: retail, path: '/consumer-preview/assets/availability.js',
     currentDigest: '0a3976935347b39cb630a23491cc63aab2cd456810fe8fc208ce89b1b60b76dc',
@@ -70,7 +70,7 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/beta-orders.js',
     currentDigest: 'c7e1a68a5a61d6b103622a4320ede9536418b5676ccabbfc23683c0fdf31fee9',
-    retainedDigest: 'ca0bebb6281373ab7e2b1300c5729c9a95c9f3c1a4c662e678212b02cebe56dc',
+    retainedDigest: 'c7e1a68a5a61d6b103622a4320ede9536418b5676ccabbfc23683c0fdf31fee9',
   },
   { origin: retail, path: '/consumer-preview/assets/checkout-motion.css',
     currentDigest: 'c63184dfe75c99ab65080f5b6a6c3e539ee7cd2edb848212880c22fb74ff2c3c',
@@ -82,15 +82,15 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/checkout-page.js',
     currentDigest: '2d700264cefba1583557ff008504ba0bd4a5c7a57abfa37b7d7e9eb0bd827c2d',
-    retainedDigest: '5d27406a6459ed98028f7ed2119f7ebdeba7ca60398e431dadb63b3ad6af5e65',
+    retainedDigest: '2d700264cefba1583557ff008504ba0bd4a5c7a57abfa37b7d7e9eb0bd827c2d',
   },
   { origin: retail, path: '/consumer-preview/assets/checkout.css',
     currentDigest: '1d41d856d35d79ae9d7fb5776425d7fc5e896b0403ff6c91af1ad1abdb994d99',
-    retainedDigest: 'f9a27ac2bbb45d8c7a955593a477b7fe18fa663146790cc5bdfb0288717fd9ad',
+    retainedDigest: '1d41d856d35d79ae9d7fb5776425d7fc5e896b0403ff6c91af1ad1abdb994d99',
   },
   { origin: retail, path: '/consumer-preview/assets/checkout.js',
     currentDigest: 'aaa7165552014edd4ee388189a9cee399609ba90b86dad71135bc75922bc908b',
-    retainedDigest: 'e14b283d2f4705ebb12212f08a2425d4f913d69b09ae393f49491aa88ceed038',
+    retainedDigest: 'aaa7165552014edd4ee388189a9cee399609ba90b86dad71135bc75922bc908b',
   },
   { origin: retail, path: '/consumer-preview/assets/coffee-filters.js',
     currentDigest: '24480c0cdf1b0b3ec7691e505e77172356fcaafb1838b188bfd7712425f59bc8',
@@ -106,7 +106,7 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/editor-inventory.js',
     currentDigest: '8d943efc398e35866b82ea111f74382cad386078b5162fe8bdadd0ce12f19772',
-    retainedDigest: '5af8f6dbc6d66c6cef73eafba78d0236f23053cb0d7c2f20caf03a23fee30a6a',
+    retainedDigest: '8d943efc398e35866b82ea111f74382cad386078b5162fe8bdadd0ce12f19772',
   },
   { origin: retail, path: '/consumer-preview/assets/editor-layout.js',
     currentDigest: 'b33394aff18499bb94b4a70753eb888dd25d5073b6787aadf2873b0d39c958df',
@@ -114,7 +114,7 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/editor-model.js',
     currentDigest: 'b0c89aec3d9cc036ec2ff77cec1e75c07844a8389b71c0e713a8c8b7d80c1ce2',
-    retainedDigest: '27bddd61c426bf1483ec7ebbab656a8959c4d1f88149945b726adb1af34f53e5',
+    retainedDigest: 'b0c89aec3d9cc036ec2ff77cec1e75c07844a8389b71c0e713a8c8b7d80c1ce2',
   },
   { origin: retail, path: '/consumer-preview/assets/editor-photo-url.js',
     currentDigest: '3e48b731edf58ca1241546462da08845cc1239d869ae113714bc07d6f721898e',
@@ -150,7 +150,7 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/finder.js',
     currentDigest: '203b51fce64a0f597ec5f02ad39138adf2107d940d8c97ea95cf381819cfe04a',
-    retainedDigest: 'fb923db039a84a3df59e1ada01ba08f28780cc70adf14809234f94a49aceb219',
+    retainedDigest: '203b51fce64a0f597ec5f02ad39138adf2107d940d8c97ea95cf381819cfe04a',
   },
   { origin: retail, path: '/consumer-preview/assets/home.css',
     currentDigest: '3bedaa8768ed4b7da358976814f18ba5cbe61e944f4e8988357a770e59ab347a',
@@ -158,7 +158,7 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/home.js',
     currentDigest: 'b8f6f193a9c4a975f31c69a71593d47b20e0e76c4c0db9d794be2dcde7d4a532',
-    retainedDigest: '2ff6fa45cd0bc83b89256844beb60ad5d86160dc964c8e7a36472fcaae8a1df1',
+    retainedDigest: 'b8f6f193a9c4a975f31c69a71593d47b20e0e76c4c0db9d794be2dcde7d4a532',
   },
   { origin: retail, path: '/consumer-preview/assets/html.js',
     currentDigest: '10285239af1f117dee8edaf73cb105817282c3e297c5921fd2fd533d890b25d0',
@@ -166,15 +166,15 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-city.js',
     currentDigest: 'abcdb87661ee7cf9b7815ada4b4f7046adc6bff116af325f6039b9bdb1b10ec9',
-    retainedDigest: 'ca5f706261980610352a84244e58d9f1bd4f5737bb9af97a65e41faaa9877972',
+    retainedDigest: 'abcdb87661ee7cf9b7815ada4b4f7046adc6bff116af325f6039b9bdb1b10ec9',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-home.css',
     currentDigest: 'd5a98e19ff0d185b30268065b434609655b6789992cbfd6c0e3be365ea2156f6',
-    retainedDigest: '32d70abe7bdd8d35d709cfa63d78a944611e5bfd8c589f9cc7b9bcee5fcc1f72',
+    retainedDigest: 'd5a98e19ff0d185b30268065b434609655b6789992cbfd6c0e3be365ea2156f6',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-home.js',
     currentDigest: '3829f86bed6261aca421671e5b2b45554a2215ec7e6efa4cf50509b0c67c34e2',
-    retainedDigest: 'da3ce9e2f66062e136b3efd975dfaa8bc47067ff064472933fa9eb3a3c83e0f2',
+    retainedDigest: '3829f86bed6261aca421671e5b2b45554a2215ec7e6efa4cf50509b0c67c34e2',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-pages.css',
     currentDigest: 'd0e36ab284cb7cb7b5854f55e4d594e301a6969db12a7efad580004029617be4',
@@ -186,19 +186,15 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-shop.css',
     currentDigest: 'c274051212a3a0c2c919cd8ef989314d21fd45a004900209fb6c2e64bc1ac90e',
-    retainedDigest: '8d42e98047e99ba0a64d3f76d4deed5a0dd6e3332f04487cb37312215660af21',
+    retainedDigest: 'c274051212a3a0c2c919cd8ef989314d21fd45a004900209fb6c2e64bc1ac90e',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich-shop.js',
     currentDigest: '43b2089226955faf2af0ba2f6fd270215b28d55148acb699e5162128fc0d3c62',
-    retainedDigest: 'a04b07c4e216675e02fa410c5708605e6a11de907b85ea3ec6e60fb6d500d275',
+    retainedDigest: '43b2089226955faf2af0ba2f6fd270215b28d55148acb699e5162128fc0d3c62',
   },
   { origin: retail, path: '/consumer-preview/assets/norwich.css',
     currentDigest: '55804cfd20b41e7b591184103282330a4632a6a58a9466204fb35efd83dbd823',
-    retainedDigest: '8d832438fea62eeaf63428ad81b19a4b4f184ab7fd856b375c5da26a11000ce8',
-  },
-  { origin: retail, path: '/consumer-preview/assets/norwich.js',
-    retainedOnly: true,
-    retainedDigest: '2195fbee772b94d4074f938248891bd160ce8200f3404efb45af822577c4a921',
+    retainedDigest: '55804cfd20b41e7b591184103282330a4632a6a58a9466204fb35efd83dbd823',
   },
   { origin: retail, path: '/consumer-preview/assets/order-confirmation.css',
     currentDigest: '60a039b3423f9ccd78105615d053fe219bfea895e7540c7461e7f57344ed00db',
@@ -214,15 +210,15 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/product-content.js',
     currentDigest: '3c12c2867e067cae696842c91507758ea4eb8d44de563465d2ec1779e5405999',
-    retainedDigest: '10b590099e11c15363d5f5327d9e69f5d2d78f809cbd0e8a585efc81fde7d011',
+    retainedDigest: '3c12c2867e067cae696842c91507758ea4eb8d44de563465d2ec1779e5405999',
   },
   { origin: retail, path: '/consumer-preview/assets/product-page.css',
     currentDigest: '445bda9da455a1cdb5ceec1c341d47d76dfcd690e3e4bd426b77ad1c1ebcce65',
-    retainedDigest: 'e8cf7845a9f56e5555afd48c56afed2c25ebbcc9b0e0e70dcdcece9b4e42e8ca',
+    retainedDigest: '445bda9da455a1cdb5ceec1c341d47d76dfcd690e3e4bd426b77ad1c1ebcce65',
   },
   { origin: retail, path: '/consumer-preview/assets/product-page.js',
     currentDigest: '27f5ce39aabcf7c4d551dab3331c8f2acd8bfe635e8d4dc19700d63ce12976ee',
-    retainedDigest: '7c04397717f3d096971f3be880d4da7c6cb38e1a8fb1e86d373c5f78d693b8e7',
+    retainedDigest: '27f5ce39aabcf7c4d551dab3331c8f2acd8bfe635e8d4dc19700d63ce12976ee',
   },
   { origin: retail, path: '/consumer-preview/assets/product-paths.js',
     currentDigest: 'b7c5a4acbcfd36fd5ddaba6c8d6906057e4be6be7c96f4d565c1d1a7c80ee7d0',
@@ -246,30 +242,31 @@ const reviewed = [
   },
   { origin: retail, path: '/consumer-preview/assets/shop-preferences.js',
     currentDigest: 'c5660f954f1492a4a274102e62271966b99b56396160cda0ed2e6da3fc0e7b7b',
+    retainedDigest: 'c5660f954f1492a4a274102e62271966b99b56396160cda0ed2e6da3fc0e7b7b',
   },
   { origin: retail, path: '/consumer-preview/assets/shop.css',
     currentDigest: '51c5f75f819811abb3a078eeef20db0afc12fbe293d148cf36c55fc9645fac9d',
-    retainedDigest: 'e2cb72ffe854abac610f93902ddc6eb87c9d56998692989f5a6ab0a0aa5c4dad',
+    retainedDigest: '51c5f75f819811abb3a078eeef20db0afc12fbe293d148cf36c55fc9645fac9d',
   },
   { origin: retail, path: '/consumer-preview/assets/store.js',
     currentDigest: '1b2621067e30e06788d5b3a94e72977ffa97577a7c38f3e360791d96de09e3b9',
-    retainedDigest: 'a245fab7abcf202356fa72fd0380e4d698b89b8274821536be7219a533fe3c02',
+    retainedDigest: '1b2621067e30e06788d5b3a94e72977ffa97577a7c38f3e360791d96de09e3b9',
   },
   { origin: retail, path: '/consumer-preview/assets/storefront-head.js',
     currentDigest: 'ddf5249b22f73dbd44dabc99861575d15701be1629949cae79693acdbd61c51d',
-    retainedDigest: 'c1712f1a5325dda9fe6e31b8bea7e6a30b94747f3dc61c059ccf96c83b372d51',
+    retainedDigest: 'ddf5249b22f73dbd44dabc99861575d15701be1629949cae79693acdbd61c51d',
   },
   { origin: retail, path: '/consumer-preview/assets/storefront-navigation.css',
     currentDigest: 'df7a850533503e548752be0afcd0caaa57834812a988b9de48f6cf02e459a13f',
-    retainedDigest: '27fd17c550b125d79d4a059c194cc7bf00bb1a5f59114ddcd1c4b78a229ab759',
+    retainedDigest: 'df7a850533503e548752be0afcd0caaa57834812a988b9de48f6cf02e459a13f',
   },
   { origin: retail, path: '/consumer-preview/assets/storefront-views.js',
     currentDigest: '2615bffa275c076afa6b6d8a54aa82db5440fb98456298051e9edacd86e161c0',
-    retainedDigest: '5f9cd76a76d2a87bb5dd1e8591471c30d042d5a506ff47487d263cb629095822',
+    retainedDigest: '2615bffa275c076afa6b6d8a54aa82db5440fb98456298051e9edacd86e161c0',
   },
   { origin: retail, path: '/consumer-preview/assets/style.css',
     currentDigest: '61820860e01e4dd7519bd49b155edc70d4f7499d745ee4020e32dfa0ce0524af',
-    retainedDigest: '3f376209a9920defe77819137dec203ca2db17b92d7bb751f744ccc10b6ef213',
+    retainedDigest: '61820860e01e4dd7519bd49b155edc70d4f7499d745ee4020e32dfa0ce0524af',
   },
   { origin: retail, path: '/consumer-preview/assets/support.css',
     currentDigest: '126d7b74137b85f378dbc1caf69d70e24b6c1c98e2d3b8e41a331907f5f586c4',
@@ -288,13 +285,13 @@ const reviewed = [
     retainedDigest: '8d7e0f31fb766e8a8db96f8cef91a77d737a40c5e7d0a48c986d5794b099f70e',
   },
   { origin: admin, path: '/admin/admin.js',
-    currentLink: '5b64ee861ea6655d64cc',
-    currentDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
+    currentLink: '52518a77a8fa7b23cfc0',
+    currentDigest: '0cdd821db0953dbb05919ba07b6e41b5c69ec4b18b320e2d040c043e06cc1294',
     retainedLink: '5b64ee861ea6655d64cc',
     retainedDigest: '7d6af507be4890e9d20fc01f442eed2a15d2f377c830d8477e05a4db5827421e',
   },
   { origin: admin, path: '/admin/wholesale.js',
-    currentDigest: '60d97ef514c6f0a628f4f9e3fe043c681a9fd0e003da0393c080fb7d80f9d7ba',
+    currentDigest: 'ac5a7a4a05dfe2d01a3eeec9539daecbe09267d47678508349e06f3323651508',
     retainedDigest: '60d97ef514c6f0a628f4f9e3fe043c681a9fd0e003da0393c080fb7d80f9d7ba',
   },
   { origin: admin, path: '/admin/wholesale-invoice-workspace.js',
@@ -336,15 +333,15 @@ const reviewed = [
     retainedDigest: '13fb2429b9bd1d6f6c7ac52d87eb748688a95df3da9cf91f3a856e0f237f5a0d',
   },
   { origin: admin, path: '/admin/wholesale-insights.css',
-    currentLink: '6346b5b02a5341bd4395',
-    currentDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
+    currentLink: 'aef502f31058b87a2236',
+    currentDigest: '807b2b771a2905d253dc00dfd23d03fbba974373cff75a74b396434abead3c7e',
     retainedLink: '6346b5b02a5341bd4395',
     retainedDigest: 'd9b0beda6a90d5380c1d50c291f38a5459e3b73c03e1778c316d55c2288c56c9',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '31817d53714ee2f31773c7753fc475c202d7f9c0528cf26c984bcbb164f9021d',
-    currentRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
-    retainedDigest: '3a5c6138f59dad25fc44509cef3ff83e89cc569f949039eabca5408e1c60c9ce',
+    currentDigest: 'b1399b031c915cd86adf33c99825cbe26e85fdf0266089527e65446c88f18075',
+    currentRawDigest: 'd25c8db61cf69853d21d19db3fdf444422b59c4ef4c8aacac5902282143cb56c',
+    retainedDigest: '31817d53714ee2f31773c7753fc475c202d7f9c0528cf26c984bcbb164f9021d',
     retainedRawDigest: '0471168d492c9b6dc789f66f34d109f9fef86840e9856df2da467b13e15c0a2e',
   },
   { origin: admin, path: '/admin/wholesale-tabs.css',
@@ -378,8 +375,8 @@ const reviewed = [
     retainedDigest: '18e05cf62c75872ca37b602f07053b2d8d2e7e3e8da04729f29d483c6fa6a8dd',
   },
   { origin: admin, path: '/admin/admin.css',
-    currentLink: '99e202eefb037754f52d',
-    currentDigest: '154a755c8534ae50d55a6e0a65f565f177249ff958c84bc3b24da692878bfe99',
+    currentLink: '4f8f7caf8f6f937e5b35',
+    currentDigest: '1051f65a8df0052426c86ff087a7ab62a0803c4b8b6eaa52dd04de3b1393c997',
     retainedLink: '99e202eefb037754f52d',
     retainedDigest: '154a755c8534ae50d55a6e0a65f565f177249ff958c84bc3b24da692878bfe99',
   },
@@ -434,12 +431,12 @@ const reviewed = [
     retainedDigest: 'dd139a320146d1fb95476946051d672cf6107ad233e471a9c3e418b4215098a1',
   },
   { origin: staff, path: '/diary/start.js',
-    currentDigest: '836281d61b728ff0ba2db8bc17c77fe2a99ea7bd96a29294cf6b15d3333871c9',
+    currentDigest: '52ed877415cb9aea7bcab976ef3cbbc3580c944c1966a672143266ad56861aaa',
     retainedDigest: '836281d61b728ff0ba2db8bc17c77fe2a99ea7bd96a29294cf6b15d3333871c9',
   },
   { origin: staff, path: '/diary/today.js',
-    currentLink: 'ef20a9713af653faad06',
-    currentDigest: '1b413fd5f2aab57a70e8c9f4564b89a2d6a8f4b9d7af0587ed8797ff3bc4c9c5',
+    currentLink: 'd046cca82faccc97a632',
+    currentDigest: 'df3c691eba29c8940c5b48113e815f4eba22c40999f51a46b056a68c0e9af844',
     retainedLink: 'ef20a9713af653faad06',
     retainedDigest: '1b413fd5f2aab57a70e8c9f4564b89a2d6a8f4b9d7af0587ed8797ff3bc4c9c5',
   },
@@ -528,7 +525,7 @@ const reviewed = [
     retainedDigest: 'fe2fcea0f3fd84953c8cc3ff7648e0ee6a7acd25fedb97ed6c7f9d765b6904e1',
   },
   { origin: rota, path: '/rota/leave.js',
-    currentDigest: 'cfe9ff08e08a1bab2ac0e5731504f65100a39546ad1c39678a4fd421bc9a95a9',
+    currentDigest: '92d49e6d3a7a0a436dba7bd4dd0cd001995f6276555f176f3c3f34dda9a2dbfe',
     retainedDigest: 'cfe9ff08e08a1bab2ac0e5731504f65100a39546ad1c39678a4fd421bc9a95a9',
   },
   { origin: rota, path: '/rota/sickness.css',
@@ -559,13 +556,23 @@ const reviewed = [
   },
   { origin: admin, path: '/admin/consumer-editor.js',
     currentDigest: '0e9cc487bbf8cdeb2550aec69378e6a8e3ddcb3d3918daeb073fd5fec1b7208b',
-    retainedDigest: '30965d272a50b5faef1e8ff466caad1ee29e1ce42f7dbaf922e9629975559b5a',
+    retainedDigest: '0e9cc487bbf8cdeb2550aec69378e6a8e3ddcb3d3918daeb073fd5fec1b7208b',
   },
   { origin: admin, path: '/admin/royal-mail-checks.js',
-    currentDigest: '7374f44ed6f78ad7151750320357fc064a077b6c05870253276132c92a116cf4',
+    currentDigest: 'cec7369ff3bbb6e6c1258ef4a02ed26faac247af338c910d10f285686aec54b8',
     currentRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
-    retainedDigest: '62cfddc36163d7ed91e3994288f1a974318725505f653e92d914473a018a9e00',
+    retainedDigest: '7374f44ed6f78ad7151750320357fc064a077b6c05870253276132c92a116cf4',
     retainedRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
+  },
+  { origin: staff, path: '/claude-shim.js',
+    currentLink: '938333294423bd68f62e',
+    currentDigest: '19d6ed438376bb30773a0713cd2e2b3244613494d988279fc19136419fbc6439',
+    retainedLink: 'edd3855418698cf8751e',
+    retainedDigest: 'fea5b9d1c020662e4cb5a22234b57b8494e7356f559c6f1c0688da6478603b91',
+  },
+  { origin: trade, path: '/wholesale/wholesale.js',
+    currentDigest: 'bcd1d9bceefeb6aa51d7795d63cde8d9a36f98aaa6e5ee7bf84a2c0d46b4870e',
+    retainedDigest: '71ee235782524bcfc6350d8ee66d257bb8fb594069450dd2ebf505d6072799e6',
   },
 ];
 const retailStaticAssets = [
@@ -593,6 +600,9 @@ const releasedAssets = reviewed.flatMap(({ origin, path, currentLink = current, 
       .map(path => ({ origin, path, digest: retainedDigest, cache: /immutable/ })),
   ];
 });
+const olderRetainedAssets = [
+  { origin: retail, path: version('1d2525c7fc162050fb79', '/consumer-preview/assets/norwich.js'), digest: '2195fbee772b94d4074f938248891bd160ce8200f3404efb45af822577c4a921', cache: /immutable/ },
+];
 const assets = [...releasedAssets, ...retailStaticAssets.map(asset => ({ ...asset, origin: retail, cache: /max-age=86400/ }))];
 
 function pinnedAsset(path) {
@@ -655,7 +665,11 @@ async function verifyAssetPackage(assetRoot, revision, requireIdenticalAssets) {
     assert.ok(manifest.files.includes(path), 'Built browser asset ' + path);
     assert.equal(manifest.byContent[path] ?? manifest.current, currentLink, 'Browser asset fingerprint ' + path);
   }
-  await Promise.all(assets.map(async ({ path, digest }) => {
+  // Synthetic preflight archives only the previous production graph. A complete package
+  // also verifies earlier immutable URLs that we have already published.
+  const packageAssets = [...assets, ...olderRetainedAssets.filter(asset =>
+    manifest.retained.includes(asset.path.split('/')[2]))];
+  await Promise.all(packageAssets.map(async ({ path, digest }) => {
     assert.equal(sha256(await readFile(join(assetRoot, path.slice(1)))), digest, `Asset digest for ${path}`);
   }));
   console.log('Verified the exact package and current and retained browser assets.');
@@ -704,7 +718,7 @@ export async function verifyPublicAsset(request, { origin, path, digest, previou
   assert.equal(actual, digest, `Asset digest for ${path}`);
 }
 
-function verifyPublicAssets(revision, request, liveRetry) {
+function verifyPublicAssets(revision, request, liveRetry, includesOlderAssets = true) {
   const get = makeGet(request);
   const retailSharedAssets = ['storefront-head.js', 'norwich-shop.css', 'norwich.css', 'style.css', 'storefront-navigation.css', 'pages.css', 'checkout.css'];
   const editorialAssets = ['norwich-pages.css', 'norwich-pages.js', 'app.js', 'editorial.css'];
@@ -771,6 +785,10 @@ function verifyPublicAssets(revision, request, liveRetry) {
     ...[staff, admin, rota].map(origin => get('/', origin, 302, { location: '/signin', cache: /no-store/ })),
     get('/orders/', staff, 302, { location: '/signin?next=%2Forders%2F', cache: /no-store/ }),
     get('/api/staff-orders/orders', staff, 401, requiresSignIn),
+    ...['/api/admin/system-health', '/api/admin/backups'].flatMap(path => [
+      get(path, admin, 401, requiresSignIn),
+      ...[retail, trade].map(origin => get(path, origin, 404)),
+    ]),
     ...accountingReads.flatMap(path => [
       ...[admin, rota].map(origin => get(path, origin, 401, requiresSignIn)),
       ...[retail, trade].map(origin => get(path, origin, 404)),
@@ -784,7 +802,7 @@ function verifyPublicAssets(revision, request, liveRetry) {
       get(pinnedAsset(workspace), origin, 404),
       get(pinnedAsset(stylesheet), origin, 404),
     ]),
-    ...assets.map(asset => verifyPublicAsset(request, asset, liveRetry)),
+    ...[...assets, ...(includesOlderAssets ? olderRetainedAssets : [])].map(asset => verifyPublicAsset(request, asset, liveRetry)),
   ]);
 }
 
@@ -802,7 +820,9 @@ async function verifyFixture(appRoot, revision, requireIdenticalAssets) {
       return fixture.runtime.dispatchFetch(url.href, init);
     };
     await verifyPublicRoutes(revision, request);
-    await verifyPublicAssets(revision, request);
+    const manifest = JSON.parse(await readFile(join(appRoot, 'public/_releases/manifest.json'), 'utf8'));
+    await verifyPublicAssets(revision, request, undefined,
+      olderRetainedAssets.every(asset => manifest.retained.includes(asset.path.split('/')[2])));
     const get = makeGet(request);
     const searchPath = '/api/admin/search';
     const search = (origin, cookie) => fixture.runtime.dispatchFetch(origin + searchPath, {
