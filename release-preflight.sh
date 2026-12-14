@@ -27,7 +27,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-payment-import.test.mjs test/wholesale-payment-link-search.test.mjs \
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
-  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs
+  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/rota.test.mjs test/rota-staffing.test.mjs test/rota-planning-signals.test.mjs \
   test/rota-occurrences.test.mjs test/rota-prepare.test.mjs test/rota-week-review.test.mjs

@@ -1,16 +1,12 @@
-## Admin and wholesale
+## Consumer Preview motion
 
-- Add read-only evidence for system health from Admin, including the latest scheduled backup and delivery status with missing or stale evidence identified.
-- Preserve saved order totals across Admin lists, customer order history, search and reconciliation when an older wholesale record is missing its newest total field. In Insights, typed QuickBooks credits and refunds reduce net sales while order counts and purchase cadence follow actual purchases. Charts plot amounts on both sides of zero so refunds stay visible.
-
-## Kitchen Diary and scheduled work
-
-- Group payroll shifts by employee in one pass so monthly payroll and sign-off evidence use the same shifts in the pay period and its opening week without repeated scans.
-- Exclude unfinished holiday quarters from review. Preserve the dates of earlier awards and prevent a month-end leave year from crediting the same quarter twice.
-- Keep handover editing tied to the active shop and retain queued changes through reconnect and reload.
-- Save successor-order staff email and Slack intents in the standing-order transaction so recovery can retry interrupted work using its existing delivery keys.
-- Include the QuickBooks export ID counter and safe wholesale Slack delivery markers in Admin backups. Document separate recovery for private D1 ledgers, KV files and Consumer storage. The Admin export retains recovery evidence and leaves ambiguous provider sends held for reconciliation.
+- Animate details in the Home, Coffee Finder, Shop and product illustrations, plus the empty basket handle.
+- Add local effects to Brew Guides photos and the original roastery and shop photos. The photos, links and timers work if the optional script fails to load. Starting the espresso video clears the poster effect. Saved photo replacements retain their content and drop effects specific to the original.
+- Add directional product transitions and editorial crossfades. Links, Back, keyboard focus and late-loading content keep working. Account and checkout stay out of shared captures.
+- Respect Pause motion, system reduced motion, data saving and the editor canvas. Pause continuous effects offscreen and keep text-led policy pages in their reading layout.
 
 ## Verification
 
-The reviewed source runs through the protected publisher and application Tests workflow before squash merge. Publisher preflight checks the application package, exact current and retained browser assets, health, handover and Insights browser fixtures, plus focused tests for interrupted notifications, backup, holiday awards and legacy payments. Production verification checks the merged release and assets across the existing public routes and access boundaries.
+- The reviewed source passed typecheck, the Worker build and the 163-file retail package build. All 19 focused service, editor and asset checks and 106 storefront and product browser tests passed. Independent review confirmed that all 568 existing editor fields keep their IDs, types and defaults.
+- A 36-visit route survey found no horizontal overflow, uncaught errors or external requests. Chromium and WebKit both passed the missing-effects checks at 390 and 1330 px. The phone walkthrough used WebKit at a mobile viewport.
+- Publisher preflight checks the exact source tree and smoke script, the five changed HTML files, editor inventory and refreshed browser asset digests. Local Worker and hosted production checks verify the storefront release marker and asset references, raw and immutable bytes, the retained production graph, and that the motion files are absent from the prior graph. The protected application Tests run must pass before squash merge.

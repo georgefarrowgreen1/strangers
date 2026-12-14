@@ -15,12 +15,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/strangers-ecosystem-dec14"
+BRANCH = "codex/consumer-motion-dec14"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "9c9c9e6da10b427bc2d6c4b72c3e87b49be67a7f"
-BASE = "737a34cb3aad683041a12a172c8c8660a586573b"
-EXPECTED_TREE = "d61b081b0f51157f499a71e9286f501372cf5d20"
-TITLE = "Improve system health, wholesale recovery and Kitchen Diary handovers"
+EXPECTED = "1cbe7949ea53a690a3dfbe043f613cd0bb13dc4f"
+BASE = "1391a9380f943f73f99f45482f36854ca737a13d"
+EXPECTED_TREE = "e64985b26fe5f91429531cb7d46e035f1e393ffe"
+TITLE = "Add motion to the Consumer Preview"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
