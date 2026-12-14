@@ -49,6 +49,10 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
   test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
+stage crm-services
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  test/crm.test.mjs test/crm-{account-coffee,account-directory,account-support,campaigns,delivery,followups,messages,triggers}.test.mjs \
+  integrations/crm-messaging/test/{bridge,fcm}.test.mjs
 stage rota-services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/rota.test.mjs test/rota-staffing.test.mjs test/rota-planning-signals.test.mjs \
@@ -72,6 +76,8 @@ node --test --test-concurrency=2 \
   test/consumer-checkout-recovery.e2e.test.mjs \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
+stage crm-browser
+node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage rota-browser
 node --test --test-concurrency=2 \
   test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs

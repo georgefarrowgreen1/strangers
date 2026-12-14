@@ -1,11 +1,12 @@
-## Summary
+## Embedded CRM workflows
 
-- Prioritise daily work in Admin and show evidence for scheduled job outcomes, dispatch and handovers.
-- Add sales and paid-hours planning, recurring coverage gaps, and eligible absence-cover suggestions in Rota. Carry unfinished Staff handovers forward at the originating shop.
-- Improve daily payment reconciliation and show recorded noncash, zero-value receipts as informational history without creating an allocation or review decision.
-- Improve wholesale demand planning and make Sales CSV export an explicit download action, including when figures are hidden.
-- Add coffee recommendations, restock planning and consent-based checkout diagnostics in Consumer Preview.
+- Prioritise overdue invoices and deliveries due today. Show the date behind each signal and link directly to filtered records.
+- Make directory rows easier to scan on phones and keep search, filters, paging and keyboard focus predictable. Restore the selected follow-up and scroll position when returning from an account.
+- Put deadlines first on the account screen. Group tasks by state, preserve location context and clarify the history forecast and its scope.
+- Preserve message drafts while switching template options. Coordinate edits with fresh contact and consent details, guard actions when reads fail, and use current eligibility for campaign approvals and scheduled outreach.
 
 ## Verification
 
-Run the publisher preflight and GitHub's protected Tests before squash merge. After Cloudflare builds the merged revision, verify the production smoke check, host boundaries, storefront HTML, reviewed assets and live version.
+- Both audited CRM passes are included in one commit based on the production commit from PR #450. The release tree matches the independently reviewed tree `64a30e92f23f0a6f169adcc3a080673fb02588ef`. The separate Royal Mail tracking change remains outside this release.
+- 45 packaged Chromium checks and 46 service and integration checks passed, with typecheck, both builds and a layout sweep at six widths.
+- Browser and messaging checks used local fixtures. Production verification reads the public release markers and compares current and retained asset digests.
