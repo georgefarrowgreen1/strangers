@@ -143,3 +143,53 @@ test('a matching prior digest cannot make failed response checks retryable', asy
     assert.deepEqual(waits, []);
   }
 });
+
+const newImmutable = {
+  ...unversioned,
+  path: '/_releases/current/rota/staffing-plan.js',
+  previousDigest: undefined,
+  cache: /immutable/,
+  propagation: true,
+};
+const pendingAsset = { status: 404, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } };
+const immutableCurrent = { body: current, headers: { 'cache-control': 'public, immutable' } };
+
+test('a newly published URL retries live 404 responses until the exact immutable asset is served', async () => {
+  const { request, retry, calls, waits } = fixture([pendingAsset, pendingAsset, immutableCurrent]);
+  await verifyPublicAsset(request, newImmutable, retry);
+  assert.deepEqual(calls, Array(3).fill(newImmutable.path));
+  assert.deepEqual(waits, [5_000, 5_000]);
+});
+
+test('a newly published URL still fails if it is missing after the rollout window', async () => {
+  const { request, retry, calls, waits } = fixture([pendingAsset]);
+  await assert.rejects(verifyPublicAsset(request, newImmutable, retry), /HTTP 404 verifying expected asset/);
+  assert.equal(calls.length, 18);
+  assert.equal(waits.length, 17);
+});
+
+test('the first successful status after a 404 must match every header and the exact digest', async () => {
+  for (const next of [
+    { ...immutableCurrent, body: previous },
+    { ...immutableCurrent, headers: { 'cache-control': 'no-store' } },
+    { ...immutableCurrent, headers: { ...immutableCurrent.headers, 'set-cookie': 'unexpected' } },
+  ]) {
+    const { request, retry, calls, waits } = fixture([pendingAsset, next, immutableCurrent]);
+    await assert.rejects(verifyPublicAsset(request, newImmutable, retry));
+    assert.equal(calls.length, 2);
+    assert.deepEqual(waits, [5_000]);
+  }
+});
+
+test('retained assets, local package fixtures, and 404 access-header failures do not retry', async () => {
+  for (const [asset, local, response] of [
+    [{ ...newImmutable, propagation: false }, false, pendingAsset],
+    [newImmutable, true, pendingAsset],
+    [newImmutable, false, { ...pendingAsset, headers: { 'set-cookie': 'unexpected' } }],
+  ]) {
+    const { request, retry, calls, waits } = fixture([response, immutableCurrent]);
+    await assert.rejects(verifyPublicAsset(request, asset, local ? undefined : retry));
+    assert.equal(calls.length, 1);
+    assert.deepEqual(waits, []);
+  }
+});

@@ -1,12 +1,10 @@
-## Consumer Preview motion
+## Summary
 
-- Animate details in the Home, Coffee Finder, Shop and product illustrations, plus the empty basket handle.
-- Add local effects to Brew Guides photos and the original roastery and shop photos. The photos, links and timers work if the optional script fails to load. Starting the espresso video clears the poster effect. Saved photo replacements retain their content and drop effects specific to the original.
-- Add directional product transitions and editorial crossfades. Links, Back, keyboard focus and late-loading content keep working. Account and checkout stay out of shared captures.
-- Respect Pause motion, system reduced motion, data saving and the editor canvas. Pause continuous effects offscreen and keep text-led policy pages in their reading layout.
+- Prioritise daily work in Admin and show evidence for scheduled job outcomes, dispatch and handovers.
+- Add sales and paid-hours planning, recurring coverage gaps, and eligible absence-cover suggestions in Rota. Carry unfinished Staff handovers forward at the originating shop.
+- Improve payment review, wholesale demand planning and the Consumer Preview shopping experience. Checkout diagnostics require explicit opt-in and exclude personal and payment details.
+- Preserve the reviewed source tree and sole production parent. Verify the live app version, protected routes, Storefront HTML, and current and retained browser assets after the protected squash merge.
 
 ## Verification
 
-- The reviewed source passed typecheck, the Worker build and the 163-file retail package build. All 19 focused service, editor and asset checks and 106 storefront and product browser tests passed. Independent review confirmed that all 568 existing editor fields keep their IDs, types and defaults.
-- A 36-visit route survey found no horizontal overflow, uncaught errors or external requests. Chromium and WebKit both passed the missing-effects checks at 390 and 1330 px. The phone walkthrough used WebKit at a mobile viewport.
-- Publisher preflight checks the exact source tree and smoke script, the five changed HTML files, editor inventory and refreshed browser asset digests. Local Worker and hosted production checks verify the storefront release marker and asset references, raw and immutable bytes, the retained production graph, and that the motion files are absent from the prior graph. The protected application Tests run must pass before squash merge.
+The protected publisher runs the existing preflight coverage and the focused workflow regressions before creating the release PR. GitHub's required Tests gate the squash merge. After Cloudflare builds the merged revision, public checks verify the production smoke script and reviewed assets.

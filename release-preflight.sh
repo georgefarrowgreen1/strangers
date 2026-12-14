@@ -27,10 +27,12 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-payment-import.test.mjs test/wholesale-payment-link-search.test.mjs \
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
-  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs
+  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
+  test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/rota.test.mjs test/rota-staffing.test.mjs test/rota-planning-signals.test.mjs \
-  test/rota-occurrences.test.mjs test/rota-prepare.test.mjs test/rota-week-review.test.mjs
+  test/rota-occurrences.test.mjs test/rota-prepare.test.mjs test/rota-week-review.test.mjs \
+  test/rota-staffing-plan.test.mjs test/scheduled-job-health.test.mjs test/insights-planning.test.mjs
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
@@ -67,7 +69,12 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test \
   test/quickbooks-export-api.test.mjs
 node --test --test-concurrency=2 \
-  test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs
+  test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs \
+  test/consumer-restock.e2e.test.mjs test/checkout-diagnostics.e2e.test.mjs \
+  test/insights-planning.e2e.test.mjs test/wholesale-upcoming.e2e.test.mjs
+ROTA_PREPARE_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
+  --test-name-pattern='^(staffing figures stay editable and preserve a recorded zero on desktop and phone|the next published shift carries only this shop.s unfinished handover and keeps the same checklist|Overview keeps urgent alerts and payment exceptions alongside empty or mixed approval queues|late dispatch opens the matching queue and a resolved signal disappears on refresh)$' \
+  test/rota-prepare.e2e.test.mjs test/handover-checklist.e2e.test.mjs test/admin-overview.e2e.test.mjs
 node --test \
   --test-name-pattern='^(a credit-only account shows its net adjustment and zero orders on desktop and phone|mixed sales and refunds show signed coffee amounts around zero without invalid shares)$' \
   test/wholesale-insights.e2e.test.mjs

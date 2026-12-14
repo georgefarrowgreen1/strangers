@@ -15,12 +15,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/consumer-motion-dec14"
+BRANCH = "codex/strangers-operations-dec14"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "1cbe7949ea53a690a3dfbe043f613cd0bb13dc4f"
-BASE = "1391a9380f943f73f99f45482f36854ca737a13d"
-EXPECTED_TREE = "e64985b26fe5f91429531cb7d46e035f1e393ffe"
-TITLE = "Add motion to the Consumer Preview"
+EXPECTED = "b6d74955d78f20a63c566bb99edf1eb266636ed6"
+BASE = "a0ea6c4acd7ac3a58f949b0a8da40d9932408775"
+EXPECTED_TREE = "e4b9eaa35aa8f6d50b2c54e118a73b1f4dee202c"
+TITLE = "Improve Strangers daily operations, staffing, payments, Insights and shopping"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -58,6 +58,21 @@ def command(args, *, env, cwd=None, preflight_tests=False):
     return result.stdout.strip()
 
 
+def read_github_json(args, *, env):
+    """Use bounded 503 recovery for explicit read-only GitHub commands."""
+    pr_read = args[:3] in (["gh", "pr", "view"], ["gh", "pr", "list"])
+    api_read = len(args) == 3 and args[:2] == ["gh", "api"] and not args[2].startswith("-")
+    if not (pr_read or api_read):
+        raise ValueError("Expected a read-only GitHub command.")
+    for attempt in range(3):
+        try:
+            return json.loads(command(args, env=env))
+        except RuntimeError as error:
+            if attempt == 2 or not re.search(r"\bHTTP 503\b", str(error)):
+                raise
+            time.sleep((attempt + 1) * 3)
+
+
 def verify_destination(existing):
     if not existing:
         return None
@@ -88,16 +103,14 @@ def verify_release_pr(pr, *, state="OPEN", url=None):
 def read_release_pr(url, *, env):
     if not PR_URL.fullmatch(url):
         raise RuntimeError("Unexpected release pull request URL.")
-    return json.loads(command(
-        ["gh", "pr", "view", url, "--repo", TARGET, "--json", PR_FIELDS], env=env,
-    ))
+    return read_github_json(["gh", "pr", "view", url, "--repo", TARGET, "--json", PR_FIELDS], env=env)
 
 
 def existing_release_pr(*, env, state="OPEN"):
-    prs = json.loads(command(
+    prs = read_github_json(
         ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
          "--state", state.lower(), "--json", PR_FIELDS], env=env,
-    ))
+    )
     if len(prs) > 1:
         raise RuntimeError("Multiple pull requests match the release branch.")
     if not prs:
@@ -107,9 +120,9 @@ def existing_release_pr(*, env, state="OPEN"):
 
 
 def release_tests(env, pr_number, *, merged=False):
-    runs = json.loads(command(
+    runs = read_github_json(
         ["gh", "api", f"repos/{TARGET}/actions/runs?head_sha={EXPECTED}&event=pull_request&per_page=100"], env=env,
-    ))["workflow_runs"]
+    )["workflow_runs"]
     # GitHub can omit pull_requests after the release branch is deleted.
     return sorted((run for run in runs if run["name"] == "Tests"
                    and run["path"] == ".github/workflows/test.yml"
@@ -222,7 +235,7 @@ def verify_live_release(sha, url, progress, work, env):
     runs = release_tests(env, int(match[1]), merged=True)
     if not runs or runs[0]["status"] != "completed" or runs[0]["conclusion"] != "success":
         raise RuntimeError("The exact protected pull request Tests run did not report success.")
-    commit = json.loads(command(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env))
+    commit = read_github_json(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env)
     if commit["tree"]["sha"] != EXPECTED_TREE or [parent["sha"] for parent in commit["parents"]] != [BASE]:
         raise RuntimeError("The merged production commit does not match the reviewed tree and squash parent.")
     label = release_label(commit, sha)

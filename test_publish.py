@@ -22,6 +22,33 @@ class Progress:
         self.messages.append((title, summary))
 
 
+class VerificationRetryTests(unittest.TestCase):
+    def test_transient_github_503_is_retried_for_commit_metadata(self):
+        args = ["gh", "api", f"repos/{publish.TARGET}/git/commits/{publish.EXPECTED}"]
+        with patch.object(publish, "command", side_effect=[RuntimeError("gh: HTTP 503"), '{"ok": true}']) as command, \
+                patch.object(publish.time, "sleep") as sleep:
+            self.assertEqual(publish.read_github_json(args, env={}), {"ok": True})
+            self.assertEqual(command.call_count, 2)
+            sleep.assert_called_once_with(3)
+
+    def test_persistent_503_and_non_transient_failure_stop(self):
+        args = ["gh", "pr", "view", PR_URL]
+        for status, attempts in [(503, 3), (404, 1), (403, 1)]:
+            with self.subTest(status=status), \
+                    patch.object(publish, "command", side_effect=RuntimeError(f"gh: HTTP {status}")) as command, \
+                    patch.object(publish.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, f"HTTP {status}"):
+                    publish.read_github_json(args, env={})
+                self.assertEqual(command.call_count, attempts)
+
+    def test_retry_helper_rejects_a_write_before_running_it(self):
+        with patch.object(publish, "command") as command:
+            for args in [["gh", "pr", "merge", PR_URL], ["gh", "api", "repos/example", "--method", "PATCH"]]:
+                with self.assertRaisesRegex(ValueError, "read-only"):
+                    publish.read_github_json(args, env={})
+            command.assert_not_called()
+
+
 class AuthenticationTests(unittest.TestCase):
     def test_repository_secret_is_the_only_authentication_source(self):
         source = {"PATH": "/bin", "GH_TOKEN": "untrusted-token", "GITHUB_TOKEN": "job-only-token",
