@@ -42,6 +42,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   --test-name-pattern="^(${update_pattern})$" \
   test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/security-boundary.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/platform-{workers,telemetry}.test.mjs test/{admin-browser-assets,browser-asset-graphs,provider-workers}.test.mjs \
   test/{trade-shadow-report,retail-publication,consumer-products-gateway}.test.mjs
