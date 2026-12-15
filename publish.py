@@ -17,12 +17,13 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/admin-reliability-intelligence"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "2ef84276732af1a4229b09c4aac3fd1037723add"
+ORIGINAL = "2ef84276732af1a4229b09c4aac3fd1037723add"
+PREVIOUS = "d62b70859da3165d80b27c489e99617b1c8a0ed2"
 RELEASE_PR = 456
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-EXPECTED = "d62b70859da3165d80b27c489e99617b1c8a0ed2"
+EXPECTED = "dab1551012106591871ef464c584bf0181867656"
 BASE = "e21410896a978ccfee59bcba9faa934370f4855b"
-EXPECTED_TREE = "0230010d1e6f2c44cc76727ec21325cc2072a8f3"
+EXPECTED_TREE = "51a309b8655e4580e32ac972e683da22ea1e07e2"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -139,7 +140,7 @@ def verify_destination(existing):
     if len(parts) != 2 or parts[1] != BUNDLE_REF:
         raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
     head = parts[0]
-    if head not in {PREVIOUS, EXPECTED}:
+    if head not in {ORIGINAL, PREVIOUS, EXPECTED}:
         raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
     return head
 
@@ -331,7 +332,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, BASE)
+    ancestry = (EXPECTED, PREVIOUS, ORIGINAL, BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -347,7 +348,7 @@ def publish(env, progress, work):
     pr = read_release_pr(env=env)
     if verify_if_merged(pr):
         return
-    allowed_heads = {PREVIOUS, EXPECTED}
+    allowed_heads = {ORIGINAL, PREVIOUS, EXPECTED}
     verify_release_pr(pr, allowed_heads=allowed_heads)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
@@ -360,7 +361,7 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    for commit, parent in ((EXPECTED, PREVIOUS), (PREVIOUS, BASE)):
+    for commit, parent in zip(ancestry, ancestry[1:]):
         parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
         if parents.split() != [commit, parent]:
             raise RuntimeError(f"The reviewed sole parent of {commit} did not match; no branch was pushed.")
@@ -375,7 +376,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the reviewed release",
-                    "Running the isolated storefront check, Admin reliability, customer intelligence, migration and workspace regressions, platform checks, route and asset checks, TypeScript and the Wrangler deployment dry run.")
+                    "Running the isolated storefront check, Admin reliability, customer intelligence history restoration, migration and workspace regressions, platform checks, route and asset checks, TypeScript and the Wrangler deployment dry run.")
     archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -404,11 +405,11 @@ def publish(env, progress, work):
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     head = verify_destination(existing)
     verify_release_pr(read_release_pr(env=env), allowed_heads={head})
-    if head == PREVIOUS:
+    if head in {ORIGINAL, PREVIOUS}:
         # The ancestry checks make this a fast-forward. The exact lease also rejects concurrent ref deletion.
         command(
             ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-             "push", f"--force-with-lease={BUNDLE_REF}:{PREVIOUS}", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
+             "push", f"--force-with-lease={BUNDLE_REF}:{head}", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
             env=env, cwd=source,
         )
     for attempt in range(6):
