@@ -1,11 +1,12 @@
-## Royal Mail parcel tracking
+## Changes
 
-- Refresh saved parcel scans while a Staff or Admin parcel view is open and visible. Keep the last confirmed status after an unsuccessful check and discard results from a previously viewed order or label.
-- Update the Admin parcel register and history while they are open. Show first eligibility separately from a scheduled retry, clear evidence when a booking is replaced, and distinguish the latest tracking attempt from the latest confirmed match in Settings.
-- Wait for late Royal Mail form controls and confirm the tracking reference before accepting a result. Recognise more historical Royal Mail and Parcelforce links on dispatched orders.
+- Give Staff, Admin, Rota, Trade and both shop builds independent browser asset graphs. Keep previously published addresses working for open tabs and saved baskets.
+- Match the coffee preview to the photographed Strangers pouch, including the coffee-specific label and selected net weight.
+- Index wholesale photo lookups and CRM reorder checks. Keep unrelated Trade activity from refreshing Rota. Add read-only reporting comparisons.
+- Add five front Worker targets, private provider adapters, host-specific employee sessions and fallback storefront snapshots. Keep existing routing, sessions, storage and delivery owners in production. The optional targets and bindings require separate activation.
 
 ## Verification
 
-- The candidate contains the reviewed Royal Mail patch on the production commit from PR #451.
-- The review exercised parcel delivery in Staff and Admin, replacement races, read-only consignment updates, settings and eligibility, and the carrier form using local fixtures. The preflight repeats targeted tracking service and browser coverage alongside the existing release checks.
-- Production verification reads public release markers, verifies access boundaries and checks browser asset bytes for the new and retained releases.
+- The reviewed commit is based directly on the production release from PR #453.
+- The release preflight checks platform routing, session isolation, provider recovery, storefront publication and bag selection alongside the existing workspace, migration, accounting and browser checks.
+- Production verification checks public release markers, signed-out boundaries and the exact asset bytes for current and retained versions across the sites.

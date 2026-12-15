@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { verifyAssetPins, verifyPublicAsset } from './production-audit-live-check.mjs';
+import { assetChecks, verifyAssetManifest, verifyAssetPins, verifyPublicAsset } from './production-audit-live-check.mjs';
 
 const previous = 'reviewed previous bytes';
 const current = 'reviewed current bytes';
@@ -59,6 +59,58 @@ test('a removed browser asset keeps only its reviewed immutable digest', () => {
   assert.throws(() => verifyAssetPins({ ...pins, reviewed: [{ ...removed, retainedDigest: undefined }] }), /Previous digest/);
   assert.throws(() => verifyAssetPins({ ...pins, reviewed: [{ ...removed, currentDigest: digest(current) }] }), /Removed asset has a current digest/);
   assert.throws(() => verifyAssetPins({ ...pins, retained: graph, reviewed: [removed] }, true), /require a current asset/);
+});
+
+test('the package verifies content routes and application graph routes independently', () => {
+  const newerGraph = '4'.repeat(20);
+  const olderGraph = '5'.repeat(20);
+  const adminLink = '6'.repeat(20);
+  const previousAdminLink = '7'.repeat(20);
+  const fontPath = '/consumer-preview/assets/nunito-sans.woff2';
+  const fontDigest = digest('woff2 bytes');
+  const script = { ...assetPin, origin: 'https://staffstrangerscoffee.com', path: '/shared/example.js',
+    currentGraphLink: newerGraph, retainedGraphLink: olderGraph,
+    currentGraphDigest: digest('application graph'), retainedGraphDigest: digest('previous application graph'),
+    currentAdminLink: adminLink, currentAdminDigest: digest('Admin profile'),
+    retainedAdminLink: previousAdminLink, retainedAdminDigest: digest('previous Admin profile') };
+  const font = { path: fontPath, type: /font\/woff2/, digest: fontDigest, currentGraphLink: newerGraph, currentGraphDigest: fontDigest };
+  const pins = { current: graph, retained: priorGraph, reviewed: [script], staticAssets: [font] };
+  const source = 'a'.repeat(40);
+  const manifest = { source, current: graph, previous: priorGraph, retained: [graph, priorGraph],
+    files: [script.path, fontPath], byContent: { [script.path]: link },
+    byGraph: { [script.path]: newerGraph, [fontPath]: newerGraph }, byAdmin: { [script.path]: adminLink },
+    retainedGraphIds: [newerGraph, olderGraph] };
+  assert.doesNotThrow(() => verifyAssetPins(pins));
+  assert.doesNotThrow(() => verifyAssetManifest(manifest, source, pins));
+  assert.throws(() => verifyAssetManifest({ ...manifest, byContent: {} }, source, pins), /Browser asset fingerprint/);
+  assert.throws(() => verifyAssetManifest({ ...manifest, byGraph: { [script.path]: newerGraph } }, source, pins), /Application graph fingerprint/);
+  assert.throws(() => verifyAssetManifest({ ...manifest, byAdmin: {} }, source, pins), /Admin profile fingerprint/);
+  assert.throws(() => verifyAssetManifest({ ...manifest, files: [script.path] }, source, pins), /Built application graph asset/);
+  assert.throws(() => verifyAssetManifest({ ...manifest, retainedGraphIds: [newerGraph] }, source, pins), /Packaged application graph/);
+  assert.throws(() => verifyAssetPins({ ...pins, reviewed: [{ ...script, retainedGraphDigest: undefined }] }), /Application graph digest/);
+  for (const [id, hash, propagation] of [[graph, script.currentDigest, true], [link, script.currentDigest, false],
+    [priorGraph, script.retainedDigest, false], [newerGraph, script.currentGraphDigest, true], [olderGraph, script.retainedGraphDigest, false],
+    [adminLink, script.currentAdminDigest, true], [previousAdminLink, script.retainedAdminDigest, false]]) {
+    const check = assetChecks(pins).find(asset => asset.path === `/_releases/${id}${script.path}`);
+    assert.equal(check.digest, hash);
+    assert.equal(check.propagation, propagation);
+  }
+  const fontChecks = assetChecks(pins).filter(check => check.path.endsWith(fontPath));
+  assert.deepEqual(fontChecks.map(check => [check.path, check.digest, check.type]), [
+    [fontPath, fontDigest, /font\/woff2/], [`/_releases/${newerGraph}${fontPath}`, fontDigest, /font\/woff2/],
+  ]);
+  assert.throws(() => assetChecks({ ...pins, reviewed: [{ ...script, retainedGraphLink: newerGraph }] }), /Shared immutable asset digest/);
+});
+
+test('legacy manifests need no graph fields and identical legacy ids cannot mask an application graph change', () => {
+  const source = 'b'.repeat(40);
+  const pins = { ...matchingPins, retained: priorGraph };
+  const legacy = { source, current: graph, previous: priorGraph, retained: [graph, priorGraph], files: [assetPin.path],
+    byContent: { [assetPin.path]: link } };
+  assert.doesNotThrow(() => verifyAssetManifest(legacy, source, pins));
+  assert.throws(() => verifyAssetManifest({ ...legacy, byGraph: { [assetPin.path]: link } }, source, pins), /Application graph fingerprint/);
+  const changedGraph = { ...assetPin, currentGraphLink: graph, currentGraphDigest: digest('graph bytes') };
+  assert.throws(() => verifyAssetPins({ ...matchingPins, reviewed: [changedGraph] }, true), /Identical application graph pins/);
 });
 
 function fixture(responses) {

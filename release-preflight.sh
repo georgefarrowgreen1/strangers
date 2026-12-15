@@ -25,6 +25,8 @@ if [[ "${REQUIRE_IDENTICAL_ASSETS:-0}" == 1 ]]; then
   audit_args+=(--require-identical-assets)
 fi
 stage audit
+grep -Fq 'norwich-pouch-weight' public/consumer-preview/assets/norwich-shop.js
+grep -Fq 'attr(data-net-weight)' public/consumer-preview/assets/norwich-shop.css
 node /tmp/production-audit-live-check.mjs --package public "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
 node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_SHA" "${audit_args[@]}"
 stage typecheck
@@ -40,6 +42,9 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   --test-name-pattern="^(${update_pattern})$" \
   test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  test/platform-{workers,telemetry}.test.mjs test/{admin-browser-assets,browser-asset-graphs,provider-workers}.test.mjs \
+  test/{trade-shadow-report,retail-publication,consumer-products-gateway}.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/royal-mail-{app-settings,consignment,delivery-attention,public-monitor,public-page,tracking-reconciliation}.test.mjs \
   test/wholesale-royal-mail.test.mjs
@@ -69,6 +74,8 @@ stage payment-browser
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 stage workspace-browser
+node --test --test-concurrency=1 test/platform-browser.lab.mjs \
+  test/admin-retail-publication.e2e.test.mjs test/retail-publication.e2e.test.mjs
 node --test --test-concurrency=1 test/today.e2e.test.mjs
 node --test --test-concurrency=1 \
   --test-name-pattern='^slow Trade Account opening respects newer views and drafts on (phone|desktop)$' \
