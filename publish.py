@@ -22,9 +22,11 @@ MODULE_FIX = "cdd286fcc218660623061f4d22fe5663a39a9020"
 ROTA_FIX = "a8ca7da3ab049c28af0628aec7d29ba37d1a04c3"
 RELEASE_PR = 454
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-EXPECTED = "0143fa90e70950a62a4702d3dff00217ac9733da"
+PREVIOUS = "0143fa90e70950a62a4702d3dff00217ac9733da"
+INVOICE_FIX = "6924c6ed6d72cb924e3a07b0b62b69980d276762"
+EXPECTED = "7370b6d2061bec7eadf399c215758f97cc2d0222"
 BASE = "244b1065023acb5f2a39535b68d27c0750bb2825"
-EXPECTED_TREE = "f5486110b7290cbcd88b90b04cb6c74b9a0159ef"
+EXPECTED_TREE = "18b09e70b5e1db2a40eb0d170cb6e1ccd757eb42"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -44,7 +46,7 @@ PREFLIGHT_STAGES = (
     (b"rota-services", "Checking Rota and Insights services"),
     (b"browser-setup", "Installing browser test dependencies"),
     (b"crm-browser", "Checking embedded CRM workflows in the browser"),
-    (b"payment-browser", "Checking Payments and QuickBooks in the browser"),
+    (b"payment-browser", "Checking held invoice reviews, Payments and QuickBooks in the browser"),
     (b"workspace-browser", "Checking sign-in, coffee packaging and workspace flows in the browser"),
     (b"rota-browser", "Checking Rota, payroll and workflow regressions in the browser"),
     (b"resilience", "Checking backup, recovery and reporting"),
@@ -141,7 +143,7 @@ def verify_destination(existing):
     if len(parts) != 2 or parts[1] != BUNDLE_REF:
         raise RuntimeError("The destination branch response was unexpected; refusing to publish.")
     head = parts[0]
-    if head not in {ORIGINAL, EXPECTED}:
+    if head not in {PREVIOUS, EXPECTED}:
         raise RuntimeError("The destination branch has other work; refusing to overwrite it.")
     return head
 
@@ -333,7 +335,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, ROTA_FIX, MODULE_FIX, ORIGINAL, BASE)
+    ancestry = (EXPECTED, INVOICE_FIX, PREVIOUS, ROTA_FIX, MODULE_FIX, ORIGINAL, BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -349,7 +351,7 @@ def publish(env, progress, work):
     pr = read_release_pr(env=env)
     if verify_if_merged(pr):
         return
-    allowed_heads = {ORIGINAL, EXPECTED}
+    allowed_heads = {PREVIOUS, EXPECTED}
     verify_release_pr(pr, allowed_heads=allowed_heads)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
@@ -377,7 +379,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the reviewed release",
-                    "Running platform and packaging checks alongside existing workspace regressions, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
+                    "Running held invoice, platform and packaging checks alongside existing workspace regressions, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -406,11 +408,11 @@ def publish(env, progress, work):
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
     head = verify_destination(existing)
     verify_release_pr(read_release_pr(env=env), allowed_heads={head})
-    if head == ORIGINAL:
+    if head == PREVIOUS:
         # The ancestry checks make this a fast-forward. The exact lease also rejects concurrent ref deletion.
         command(
             ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-             "push", f"--force-with-lease={BUNDLE_REF}:{ORIGINAL}", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
+             "push", f"--force-with-lease={BUNDLE_REF}:{PREVIOUS}", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
             env=env, cwd=source,
         )
     for attempt in range(6):

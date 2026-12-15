@@ -209,9 +209,9 @@ test at test/rota.test.mjs:35:1
     def test_destination_branch_cannot_be_overwritten(self):
         with self.assertRaisesRegex(RuntimeError, "release branch was not found"):
             publish.verify_destination("")
-        for reviewed in (publish.ORIGINAL, publish.EXPECTED):
+        for reviewed in (publish.PREVIOUS, publish.EXPECTED):
             self.assertEqual(publish.verify_destination(f"{reviewed} {publish.BUNDLE_REF}"), reviewed)
-        for head in (publish.BASE, publish.MODULE_FIX, publish.ROTA_FIX, "unrelated"):
+        for head in (publish.BASE, publish.ORIGINAL, publish.MODULE_FIX, publish.ROTA_FIX, publish.INVOICE_FIX, "unrelated"):
             with self.subTest(head=head), self.assertRaisesRegex(RuntimeError, "other work"):
                 publish.verify_destination(f"{head} {publish.BUNDLE_REF}")
         with self.assertRaisesRegex(RuntimeError, "response was unexpected"):
@@ -226,6 +226,18 @@ class PayloadTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(refs.split(), [publish.EXPECTED, publish.BUNDLE_REF])
+
+    def test_bundle_requires_only_the_reviewed_previous_pr_head(self):
+        bundle = publish.ROOT / "wholesale-staff-integration.bundle"
+        with bundle.open("rb") as stream:
+            header = stream.read(65536).split(b"\n\n", 1)[0].splitlines()
+            parents = [line[1:].split()[0].decode("ascii") for line in header if line.startswith(b"-")]
+        self.assertEqual(parents, [publish.PREVIOUS])
+
+    def test_release_stages_match_the_protected_preflight(self):
+        script = (publish.ROOT / "release-preflight.sh").read_bytes().splitlines()
+        self.assertEqual([line.split()[1] for line in script if line.startswith(b"stage ")],
+                         [marker for marker, _ in publish.PREFLIGHT_STAGES])
 
     def test_base_must_match_the_reviewed_main_ref(self):
         with patch.object(publish, "command", return_value=f"{publish.BASE}\trefs/heads/main"):
@@ -245,10 +257,10 @@ class PayloadTests(unittest.TestCase):
             self.assertEqual(publish.read_release_pr(env={}), pr)
             self.assertEqual(command.call_args.args[0][3], PR_URL)
         self.assertEqual(publish.verify_release_pr(pr), publish.EXPECTED)
-        previous = pr | {"headRefOid": publish.ORIGINAL}
+        previous = pr | {"headRefOid": publish.PREVIOUS}
         with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
             publish.verify_release_pr(previous)
-        self.assertEqual(publish.verify_release_pr(previous, allowed_heads={publish.ORIGINAL}), publish.ORIGINAL)
+        self.assertEqual(publish.verify_release_pr(previous, allowed_heads={publish.PREVIOUS}), publish.PREVIOUS)
         for change in ({"url": f"https://github.com/{publish.TARGET}/pull/124"},
                        {"url": "https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
@@ -263,6 +275,7 @@ class PayloadTests(unittest.TestCase):
                     "head_repository": {"full_name": publish.TARGET}, "pull_requests": []}
         latest = reviewed | {"id": 2, "pull_requests": [{"number": PR_NUMBER}]}
         runs = [reviewed, latest, latest | {"id": 11, "head_sha": publish.MODULE_FIX},
+                latest | {"id": 14, "head_sha": publish.PREVIOUS}, latest | {"id": 15, "head_sha": publish.INVOICE_FIX},
                 latest | {"id": 13, "head_sha": publish.ROTA_FIX},
                 latest | {"id": 12, "head_sha": publish.ORIGINAL}, reviewed | {"id": 3, "head_sha": publish.BASE},
                 reviewed | {"id": 4, "path": "other.yml"}, reviewed | {"id": 5, "event": "push"},
@@ -300,12 +313,12 @@ class PayloadTests(unittest.TestCase):
                 fetch.assert_not_called()
 
     def check_publication(self, failure, *, parent_line=None, module_parent_line=None,
-                          rota_parent_line=None, original_parent_line=None,
-                          smoke_blob=None, tree=None, branch="original", observed_head=None,
+                          rota_parent_line=None, original_parent_line=None, previous_parent_line=None, invoice_parent_line=None,
+                          smoke_blob=None, tree=None, branch="previous", observed_head=None,
                           merged=False, closed=False, checks_pass=False, lag=0, merge_after=None,
                           public_tree="9" * 40):
-        remote_head = {"original": publish.ORIGINAL, "expected": publish.EXPECTED, "missing": ""}[branch]
-        first_head = observed_head or (publish.EXPECTED if merged else remote_head or publish.ORIGINAL)
+        remote_head = {"previous": publish.PREVIOUS, "expected": publish.EXPECTED, "missing": ""}[branch]
+        first_head = observed_head or (publish.EXPECTED if merged else remote_head or publish.PREVIOUS)
         pr = {"url": PR_URL, "state": "MERGED" if merged else "CLOSED" if closed else "OPEN",
               "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": first_head, "isDraft": False,
               "isCrossRepository": False, "autoMergeRequest": None, "mergeCommit": {"oid": "f" * 40}}
@@ -344,7 +357,11 @@ class PayloadTests(unittest.TestCase):
                     return module_parent_line or f"{publish.MODULE_FIX} {publish.ORIGINAL}"
                 if args[-1] == publish.ROTA_FIX:
                     return rota_parent_line or f"{publish.ROTA_FIX} {publish.MODULE_FIX}"
-                return parent_line or f"{publish.EXPECTED} {publish.ROTA_FIX}"
+                if args[-1] == publish.PREVIOUS:
+                    return previous_parent_line or f"{publish.PREVIOUS} {publish.ROTA_FIX}"
+                if args[-1] == publish.INVOICE_FIX:
+                    return invoice_parent_line or f"{publish.INVOICE_FIX} {publish.PREVIOUS}"
+                return parent_line or f"{publish.EXPECTED} {publish.INVOICE_FIX}"
             return responses.get(prefix, "")
 
         conclusion = "success" if checks_pass else "failure"
@@ -369,7 +386,7 @@ class PayloadTests(unittest.TestCase):
         self.assertTrue(all(args[3] == PR_URL for args in commands if args[:3] == ["gh", "pr", "view"]))
         pushes = [args for args in commands if args[0] == "git" and "push" in args]
         self.assertEqual([args[args.index("push"):] for args in pushes],
-                         [["push", f"--force-with-lease={publish.BUNDLE_REF}:{publish.ORIGINAL}",
+                         [["push", f"--force-with-lease={publish.BUNDLE_REF}:{publish.PREVIOUS}",
                            "origin", f"{publish.BUNDLE_REF}:{publish.BUNDLE_REF}"]])
         preflight = next(args for args in commands if args[0] == "docker")
         base_archive = [args for args in commands if args[:2] == ["git", "archive"] and args[-2:] == ["--", "public"]]
@@ -380,7 +397,7 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual("REQUIRE_IDENTICAL_ASSETS=1" in preflight, publish.REQUIRE_UNCHANGED_PUBLIC)
 
     def test_intermediate_corrections_are_never_publishable_heads(self):
-        for head in (publish.MODULE_FIX, publish.ROTA_FIX):
+        for head in (publish.ORIGINAL, publish.MODULE_FIX, publish.ROTA_FIX, publish.INVOICE_FIX):
             with self.subTest(head=head):
                 commands = self.check_publication("did not match the reviewed release", observed_head=head)
                 self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
@@ -427,7 +444,7 @@ class PayloadTests(unittest.TestCase):
 
     def test_earlier_head_merged_without_the_correction_stops(self):
         commands = self.check_publication("did not match the reviewed release", merged=True,
-                                          observed_head=publish.ORIGINAL, checks_pass=False)
+                                          observed_head=publish.PREVIOUS, checks_pass=False)
         self.assertEqual([args[:3] for args in commands], [["gh", "pr", "view"]])
 
     def test_unreviewed_source_smoke_blob_stops_before_publication(self):
@@ -454,6 +471,14 @@ class PayloadTests(unittest.TestCase):
             with self.subTest(parent_line=parent_line):
                 commands = self.check_publication("reviewed sole parent", parent_line=parent_line)
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
+
+    def test_previous_pr_head_must_descend_from_rota_fix(self):
+        commands = self.check_publication("reviewed sole parent", previous_parent_line=f"{publish.PREVIOUS} {publish.ORIGINAL}")
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+
+    def test_invoice_fix_must_descend_from_the_previous_pr_head(self):
+        commands = self.check_publication("reviewed sole parent", invoice_parent_line=f"{publish.INVOICE_FIX} {publish.ORIGINAL}")
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_original_head_must_descend_directly_from_reviewed_production(self):
         commands = self.check_publication("reviewed sole parent", original_parent_line=f"{publish.ORIGINAL} {'d' * 40}")

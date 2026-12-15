@@ -42,6 +42,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   --test-name-pattern="^(${update_pattern})$" \
   test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/payment-hub-held-invoices.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/security-boundary.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/platform-{workers,telemetry}.test.mjs test/{admin-browser-assets,browser-asset-graphs,provider-workers}.test.mjs \
@@ -72,6 +73,7 @@ npm install --no-save --no-audit --no-fund playwright@1.63.0
 stage crm-browser
 node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage payment-browser
+node --test --test-name-pattern='^Admin Overview opens' test/auto-invoicing.e2e.test.mjs
 node --test --test-concurrency=1 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 stage workspace-browser
@@ -128,7 +130,7 @@ node --test --test-concurrency=2 \
   test/consumer-restock.e2e.test.mjs test/checkout-diagnostics.e2e.test.mjs \
   test/insights-planning.e2e.test.mjs test/wholesale-upcoming.e2e.test.mjs
 ROTA_PREPARE_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
-  --test-name-pattern='^(staffing figures stay editable and preserve a recorded zero on desktop and phone|the next published shift carries only this shop.s unfinished handover and keeps the same checklist|Overview keeps urgent alerts and payment exceptions alongside empty or mixed approval queues|late dispatch opens the matching queue and a resolved signal disappears on refresh)$' \
+  --test-name-pattern='^(cover choices agree with London rest and use the preview.s contract when choices stack|staffing figures stay editable and preserve a recorded zero on desktop and phone|the next published shift carries only this shop.s unfinished handover and keeps the same checklist|Overview keeps urgent alerts and payment exceptions alongside empty or mixed approval queues|late dispatch opens the matching queue and a resolved signal disappears on refresh)$' \
   test/rota-prepare.e2e.test.mjs test/handover-checklist.e2e.test.mjs test/admin-overview.e2e.test.mjs
 node --test \
   --test-name-pattern='^(a credit-only account shows its net adjustment and zero orders on desktop and phone|mixed sales and refunds show signed coffee amounts around zero without invalid shares)$' \
