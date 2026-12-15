@@ -41,6 +41,9 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+  test/royal-mail-{app-settings,consignment,delivery-attention,public-monitor,public-page,tracking-reconciliation}.test.mjs \
+  test/wholesale-royal-mail.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
   test/migration.test.mjs test/quickbooks-migration.test.mjs test/quickbooks-payment-register.test.mjs \
   test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
@@ -106,6 +109,11 @@ stage accounting-export
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test \
   test/quickbooks-export-api.test.mjs
 stage workflow-browser
+node --test --test-concurrency=1 \
+  test/royal-mail-{public-form,setup-checks,tracked-parcels}.e2e.test.mjs
+node --test --test-concurrency=1 \
+  --test-name-pattern='^(staff and Admin refresh the printed Parcelforce label through the public monitor|(staff|Admin) sees fresh saved scans after a failed tracking check without refreshing again|Admin tracking pauses while hidden and drops a read after the user switches orders)$' \
+  test/staff-orders-royal-mail.e2e.test.mjs
 node --test --test-concurrency=2 \
   test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs \
   test/consumer-restock.e2e.test.mjs test/checkout-diagnostics.e2e.test.mjs \

@@ -1,12 +1,11 @@
-## Embedded CRM workflows
+## Royal Mail parcel tracking
 
-- Prioritise overdue invoices and deliveries due today. Show the date behind each signal and link directly to filtered records.
-- Make directory rows easier to scan on phones and keep search, filters, paging and keyboard focus predictable. Restore the selected follow-up and scroll position when returning from an account.
-- Put deadlines first on the account screen. Group tasks by state, preserve location context and clarify the history forecast and its scope.
-- Preserve message drafts while switching template options. Coordinate edits with fresh contact and consent details, guard actions when reads fail, and use current eligibility for campaign approvals and scheduled outreach.
+- Refresh saved parcel scans while a Staff or Admin parcel view is open and visible. Keep the last confirmed status after an unsuccessful check and discard results from a previously viewed order or label.
+- Update the Admin parcel register and history while they are open. Show first eligibility separately from a scheduled retry, clear evidence when a booking is replaced, and distinguish the latest tracking attempt from the latest confirmed match in Settings.
+- Wait for late Royal Mail form controls and confirm the tracking reference before accepting a result. Recognise more historical Royal Mail and Parcelforce links on dispatched orders.
 
 ## Verification
 
-- Both audited CRM passes are included in one commit based on the production commit from PR #450. The application matches the independently reviewed CRM changes. The History browser fixture waits for the selected account header to settle and uses Chromium to convert computed CSS colours before checking contrast. The separate Royal Mail tracking change remains outside this release.
-- 45 packaged Chromium checks and 46 service and integration checks passed, with typecheck, both builds and a layout sweep at six widths.
-- Browser and messaging checks used local fixtures. Production verification reads the public release markers and compares current and retained asset digests.
+- The candidate contains the reviewed Royal Mail patch on the production commit from PR #451.
+- The review exercised parcel delivery in Staff and Admin, replacement races, read-only consignment updates, settings and eligibility, and the carrier form using local fixtures. The preflight repeats targeted tracking service and browser coverage alongside the existing release checks.
+- Production verification reads public release markers, verifies access boundaries and checks browser asset bytes for the new and retained releases.

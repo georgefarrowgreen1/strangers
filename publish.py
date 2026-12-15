@@ -15,12 +15,12 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/embedded-crm-dec14"
+BRANCH = "codex/royal-mail-tracking-dec15"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "b4232ac09407a012065c0c48041a7971ae89714f"
-BASE = "bf74efa08d45fbfe9b9478d85c141bb1992ae1ab"
-EXPECTED_TREE = "162f135b3b8c0572e9ef79c28a5a70878599a91f"
-TITLE = "Improve embedded CRM workflows and preserve customer context"
+EXPECTED = "56cc5d0020f235743bc03cd0974b7ace1d54e344"
+BASE = "8846c50f5a8e39297d5dfd9a8ce2a0e6cd39d369"
+EXPECTED_TREE = "9ff37da6ecdf4b106597eef66ad14e54ea2186b3"
+TITLE = "Recover Royal Mail tracking and refresh open parcel views"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -36,7 +36,7 @@ PREFLIGHT_STAGES = (
     (b"audit", "Checking the packaged assets and Worker routes"),
     (b"typecheck", "Checking TypeScript"),
     (b"release-regressions", "Checking the storefront inventory and scheduled-job regressions"),
-    (b"services", "Checking application services and migrations"),
+    (b"services", "Checking Royal Mail tracking, application services and migrations"),
     (b"crm-services", "Checking embedded CRM and messaging services"),
     (b"rota-services", "Checking Rota and Insights services"),
     (b"browser-setup", "Installing browser test dependencies"),
@@ -46,7 +46,7 @@ PREFLIGHT_STAGES = (
     (b"rota-browser", "Checking Rota, payroll and workflow regressions in the browser"),
     (b"resilience", "Checking backup, recovery and reporting"),
     (b"accounting-export", "Checking QuickBooks exports"),
-    (b"workflow-browser", "Checking the released workflows in the browser"),
+    (b"workflow-browser", "Checking parcel tracking and released workflows in the browser"),
 )
 PREFLIGHT_POLL_SECONDS = 3
 PREFLIGHT_HEARTBEAT_SECONDS = 60
@@ -385,7 +385,7 @@ def publish(env, progress, work):
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
     # Mount the source archive and preflight scripts. Repository credentials stay on the host.
     progress.update("Testing the reviewed release",
-                    "Running embedded CRM browser and service checks, existing workspace regressions, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
+                    "Running Royal Mail tracking browser and service checks alongside existing workspace regressions, route and asset checks, TypeScript, and the Wrangler deployment dry run.")
     archive = work / "reviewed-source.tar"
     base_assets = work / "base-assets.tar"
     command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
@@ -405,7 +405,7 @@ def publish(env, progress, work):
         "bash", "/tmp/release-preflight.sh",
     ], env=runner, preflight_tests=True, preflight_progress=progress)
     progress.update("Reviewed release preflight passed",
-                    "Embedded CRM, Consumer Preview, Staff Rota, payroll, Admin and Staff tests passed alongside the Worker build, route and asset checks, TypeScript, and smoke tests. GitHub will now run the protected Tests workflow.")
+                    "Royal Mail, embedded CRM, Consumer Preview, Staff Rota, payroll, Admin and Staff tests passed alongside the Worker build, route and asset checks, TypeScript, and smoke tests. GitHub will now run the protected Tests workflow.")
     review = existing_release_pr(env=env)
     if verify_if_merged(review):
         return
