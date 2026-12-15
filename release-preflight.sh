@@ -90,6 +90,7 @@ node --test --test-concurrency=2 \
   test/editor-integration.e2e.test.mjs test/diary-note-draft.e2e.test.mjs \
   test/iphone-workspace.e2e.test.mjs test/staff-workspace-layout.e2e.test.mjs test/wholesale-ux.e2e.test.mjs
 stage rota-browser
+node --test test/rota-identity.e2e.test.mjs
 node --test --test-concurrency=2 \
   test/rota-edit-recovery.e2e.test.mjs test/rota-occurrences.e2e.test.mjs test/payroll-export.e2e.test.mjs
 node --test --test-name-pattern='rota on a (phone|iPad): plan, fill, publish' test/rota.e2e.test.mjs
