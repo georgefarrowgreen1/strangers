@@ -38,6 +38,17 @@ PROTECTED_JOBS = {
     "shard 4 of 4": (152393547007, None),
     "test": (152404094612, "Every shard passed"),
 }
+MERGED = "c300786ec96d9f80ff7361b0e6d2924510664adc"
+MAIN_RUN = 49514694259
+MAIN_RUN_PATH = f"repos/{TARGET}/actions/runs/{MAIN_RUN}"
+MAIN_RUN_URL = f"https://github.com/{TARGET}/actions/runs/{MAIN_RUN}"
+MAIN_JOBS = {
+    "shard 1 of 4": (152438177893, None),
+    "shard 2 of 4": (152438177906, None),
+    "shard 3 of 4": (152438177389, "Site test in a browser"),
+    "shard 4 of 4": (152438177967, None),
+    "test": (152448341877, "Every shard passed"),
+}
 ROOT = Path(__file__).resolve().parent
 
 PREFLIGHT_STAGES = (
@@ -218,15 +229,19 @@ def reviewed_tests(env, *, merged=False):
 def verify_failed_attempt(run, env):
     if run["run_attempt"] == 1 and (run["status"], run["conclusion"]) != ("completed", "failure"):
         raise RuntimeError("The reviewed first Tests attempt is not a completed failure.")
-    jobs = read_github_json(["gh", "api", PROTECTED_RUN_PATH + "/attempts/1/jobs?per_page=100"], env=env)["jobs"]
+    verify_first_attempt_jobs(env, PROTECTED_RUN_PATH, PROTECTED_RUN, EXPECTED, PROTECTED_JOBS)
+
+
+def verify_first_attempt_jobs(env, run_path, run_id, sha, reviewed_jobs):
+    jobs = read_github_json(["gh", "api", run_path + "/attempts/1/jobs?per_page=100"], env=env)["jobs"]
     expected = {name: (job_id, "failure" if failed_step else "success", (failed_step,) if failed_step else ())
-                for name, (job_id, failed_step) in PROTECTED_JOBS.items()}
+                for name, (job_id, failed_step) in reviewed_jobs.items()}
     observed = {job["name"]: (job["id"], job["conclusion"],
                               tuple(step["name"] for step in job["steps"] if step["conclusion"] == "failure"))
                 for job in jobs}
     if (len(jobs) != len(expected) or observed != expected
             or any((job["status"], job["run_id"], job["run_attempt"], job["head_sha"])
-                   != ("completed", PROTECTED_RUN, 1, EXPECTED) for job in jobs)):
+                   != ("completed", run_id, 1, sha) for job in jobs)):
         raise RuntimeError("The completed jobs did not match the reviewed isolated Tests failure.")
 
 
@@ -344,6 +359,78 @@ def use_saved_merge_identity(pr, url, env):
         raise RuntimeError("The PR head changed; no merge setting was changed.")
     if pr["state"] == "OPEN" and pr.get("autoMergeRequest"):
         command(["gh", "pr", "merge", url, "--repo", TARGET, "--disable-auto"], env=env)
+
+
+def verify_merged_release(env):
+    pr = read_release_pr(RETRY_URL, env=env)
+    verify_release_pr(pr, state="MERGED", url=RETRY_URL)
+    if pr["mergeCommit"]["oid"] != MERGED:
+        raise RuntimeError("The merged pull request did not match the verified release.")
+    run = reviewed_tests(env, merged=True)
+    if (run["run_attempt"], run["status"], run["conclusion"]) != (2, "completed", "success"):
+        raise RuntimeError("The reviewed protected pull request Tests run must have passed.")
+    main = read_github_json(["gh", "api", f"repos/{TARGET}/commits/main"], env=env)
+    if (main["sha"] != MERGED or main["commit"]["tree"]["sha"] != EXPECTED_TREE
+            or [parent["sha"] for parent in main["parents"]] != [BASE]):
+        raise RuntimeError("Current main did not match the verified revision, tree and squash parent.")
+
+
+def read_reviewed_main_run(env):
+    run = read_github_json(["gh", "api", MAIN_RUN_PATH], env=env)
+    if ((run["id"], run["workflow_id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
+            MAIN_RUN, TEST_WORKFLOW, "Tests", ".github/workflows/test.yml", "push", "main", MERGED)
+            or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))
+            or run.get("pull_requests")):
+        raise RuntimeError("The main Tests run did not match the reviewed workflow and revision.")
+    if run["run_attempt"] not in (1, 2):
+        raise RuntimeError("An unexpected main Tests attempt was started.")
+    return run
+
+
+def retry_failed_main_jobs(*, env, progress):
+    def needs_retry(run):
+        if run["run_attempt"] == 2:
+            return False
+        if (run["status"], run["conclusion"]) != ("completed", "failure"):
+            raise RuntimeError("The reviewed first main Tests attempt is not a completed failure.")
+        return True
+
+    run = read_reviewed_main_run(env)
+    if not needs_retry(run):
+        return
+    verify_first_attempt_jobs(env, MAIN_RUN_PATH, MAIN_RUN, MERGED, MAIN_JOBS)
+    verify_merged_release(env)
+    if not needs_retry(read_reviewed_main_run(env)):
+        return
+    progress.update("Retrying reviewed failed main Tests jobs",
+                    f"Retrying shard 3 and its aggregate on `{MERGED}`.", url=MAIN_RUN_URL)
+    try:
+        command(["gh", "api", "--method", "POST", MAIN_RUN_PATH + "/rerun-failed-jobs"], env=env)
+    except RuntimeError:
+        if read_reviewed_main_run(env)["run_attempt"] == 2:
+            return
+        raise
+    for _ in range(12):
+        if read_reviewed_main_run(env)["run_attempt"] == 2:
+            return
+        time.sleep(5)
+    raise RuntimeError(f"GitHub accepted a retry but has yet to report the new attempt: {MAIN_RUN_URL}")
+
+
+def recover_main_tests(env, progress, work):
+    verify_merged_release(env)
+    retry_failed_main_jobs(env=env, progress=progress)
+    progress.update("Waiting for the reviewed main Tests retry", "Checking attempt 2 on the deployed revision.", url=MAIN_RUN_URL)
+    deadline = time.monotonic() + 2220
+    while time.monotonic() < deadline:
+        run = read_reviewed_main_run(env)
+        if run["run_attempt"] == 2 and run["status"] == "completed":
+            if run["conclusion"] != "success":
+                raise RuntimeError(f"The main Tests retry concluded {run['conclusion']}: {MAIN_RUN_URL}")
+            verify_live_release(MERGED, RETRY_URL, progress, work, env)
+            return
+        time.sleep(10)
+    raise RuntimeError(f"The reviewed main Tests retry is still pending: {MAIN_RUN_URL}")
 
 
 def release_label(commit, sha):
@@ -528,9 +615,9 @@ def main():
         env = runner_environment(auth_dir, os.environ)
         try:
             authenticate(env, progress)
-            publish(env, progress, work)
+            recover_main_tests(env, progress, work)
         except Exception as error:
-            progress.update("Publication stopped", str(error), conclusion="failure")
+            progress.update("Tests retry or live recheck stopped", str(error), conclusion="failure")
             raise SystemExit(1) from None
         finally:
             shutil.rmtree(auth_dir, ignore_errors=True)
