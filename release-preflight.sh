@@ -32,6 +32,7 @@ node /tmp/production-audit-live-check.mjs --fixture "$PWD" "$WORKERS_CI_COMMIT_S
 stage typecheck
 npm run typecheck
 stage release-regressions
+node --test test/branded-retail-package.test.mjs
 update_cases=(
   'all consumer routes have editable content and the generated inventory matches the storefront'
   'scheduled QuickBooks recovery retries a transient error and reports a safe capacity category'
