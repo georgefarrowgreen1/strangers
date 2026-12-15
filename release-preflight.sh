@@ -60,6 +60,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
   test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
 stage crm-services
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/admin-insight-boundaries.test.mjs test/admin-reliability-intelligence.test.mjs
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/crm.test.mjs test/crm-{account-coffee,account-directory,account-support,campaigns,delivery,followups,messages,triggers}.test.mjs \
   integrations/crm-messaging/test/{bridge,fcm}.test.mjs
@@ -71,6 +72,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 stage browser-setup
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 stage crm-browser
+INTELLIGENCE_PACKAGE="$PWD/public" node --test test/admin-reliability-intelligence.e2e.test.mjs
 node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage payment-browser
 node --test --test-name-pattern='^Admin Overview opens' test/auto-invoicing.e2e.test.mjs

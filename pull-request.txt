@@ -1,11 +1,16 @@
-## Changes
+## Admin reliability and deployment
 
-- Handle two Workers adding the same CRM reorder column during an upgrade. Check that D1 now reports the expected text column before continuing the migration.
-- Continue creating the due-date index and populating review data. Keep unrelated database errors visible.
-- Preserve existing records, migration IDs and all browser assets.
+- Review service evidence, scheduled jobs and recent incidents. Open affected reports in Activity.
+- Compare the current browser and Worker versions, database readiness and archived builds. Check packaged dependencies before a release replaces the existing assets.
+- Keep production publishing and rollback reviews in the protected release workflow.
+
+## Customer intelligence
+
+- Compare two complete six-week periods of dispatched wholesale order values by account. Distinguish missing prices, no baseline and no orders.
+- Respect CRM switches. Open account records and assign tasks through the existing editor.
+- Add migration 117 for a partial date index on dispatched wholesale orders. Existing order records and customer settings remain unchanged.
 
 ## Verification
 
-- Simulate overlapping startup requests in local D1. Both requests see the column missing and attempt to add it. The original code reproduced the duplicate-column error.
-- Check that a different column, missing column, wrong type and database lock all fail.
-- Run the existing deployment checks and compare the unchanged browser assets with the previous production release.
+- Tested Admin access, task permissions, London clock changes, trend boundaries, query planning, package validation and refresh failures.
+- Exercised the new workflows on 320, 390, 768 and 1440 pixel viewports, including a packaged build. Ran TypeScript, migration, Admin, CRM, release and platform regression checks and a production dry run.

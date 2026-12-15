@@ -12,7 +12,7 @@ from unittest.mock import patch
 import publish
 
 
-PR_NUMBER = publish.RETRY_PR
+PR_NUMBER = 123
 PR_URL = f"https://github.com/{publish.TARGET}/pull/{PR_NUMBER}"
 
 
@@ -558,120 +558,16 @@ class MergeIdentityTests(unittest.TestCase):
 
 
 class PublisherEntryPointTests(unittest.TestCase):
-    def test_entrypoint_authenticates_and_runs_only_main_tests_recovery(self):
+    def test_entrypoint_authenticates_and_runs_publication(self):
         progress = Progress()
         with (patch.object(publish, "Progress", return_value=progress),
               patch.object(publish, "runner_environment", return_value={}),
               patch.object(publish, "authenticate") as authenticate,
-              patch.object(publish, "publish") as release,
-              patch.object(publish, "recover_main_tests") as recover):
+              patch.object(publish, "publish") as release):
             publish.main()
         authenticate.assert_called_once_with({}, progress)
-        release.assert_not_called()
-        recover.assert_called_once()
-        self.assertEqual(recover.call_args.args[:2], ({}, progress))
-
-
-class MainRecoveryTests(unittest.TestCase):
-    first = {"id": publish.MAIN_RUN, "workflow_id": publish.TEST_WORKFLOW, "name": "Tests",
-             "path": ".github/workflows/test.yml", "event": "push", "head_branch": "main",
-             "head_sha": publish.MERGED, "repository": {"full_name": publish.TARGET},
-             "head_repository": {"full_name": publish.TARGET}, "pull_requests": [],
-             "run_attempt": 1, "status": "completed", "conclusion": "failure"}
-    second = first | {"run_attempt": 2, "status": "in_progress", "conclusion": None}
-    jobs = [{"name": name, "id": job_id, "status": "completed", "run_id": publish.MAIN_RUN,
-             "run_attempt": 1, "head_sha": publish.MERGED, "conclusion": "failure" if step else "success",
-             "steps": [{"name": step, "conclusion": "failure"}] if step else []}
-            for name, (job_id, step) in publish.MAIN_JOBS.items()]
-    pr = {"url": PR_URL, "state": "MERGED", "baseRefName": "main", "headRefName": publish.BRANCH,
-          "headRefOid": publish.EXPECTED, "isCrossRepository": False, "isDraft": False,
-          "mergeCommit": {"oid": publish.MERGED}}
-    main = {"sha": publish.MERGED, "commit": {"tree": {"sha": publish.EXPECTED_TREE}}, "parents": [{"sha": publish.BASE}]}
-    successful_protected = {"run_attempt": 1, "status": "completed", "conclusion": "success"}
-
-    def test_only_the_reviewed_main_push_can_be_retried(self):
-        with patch.object(publish, "read_github_json", return_value=self.first) as read:
-            self.assertEqual(publish.read_reviewed_main_run({}), self.first)
-            read.assert_called_once_with(["gh", "api", publish.MAIN_RUN_PATH], env={})
-        for changes in ({"id": publish.PROTECTED_RUN}, {"workflow_id": 1}, {"name": "Workers"},
-                        {"path": "other.yml"}, {"event": "pull_request"}, {"head_branch": publish.BRANCH},
-                        {"head_sha": publish.EXPECTED}, {"pull_requests": [{"number": PR_NUMBER}]},
-                        {"repository": {"full_name": "another/repository"}},
-                        {"head_repository": {"full_name": "another/repository"}}, {"run_attempt": 3}):
-            with self.subTest(changes=changes), patch.object(publish, "read_github_json", return_value=self.first | changes):
-                with self.assertRaisesRegex(RuntimeError, "did not match the reviewed workflow|unexpected main Tests attempt"):
-                    publish.read_reviewed_main_run({})
-
-    def test_recovery_requires_exact_merged_pr_current_main_tree_and_parent(self):
-        changes = [({}, {}, {}), ({"state": "OPEN"}, {}, {}), ({"mergeCommit": {"oid": publish.EXPECTED}}, {}, {}),
-                   ({}, {"sha": publish.BASE}, {}), ({}, {"commit": {"tree": {"sha": "a" * 40}}}, {}),
-                   ({}, {"parents": [{"sha": publish.EXPECTED}]}, {}), ({}, {}, {"conclusion": "failure"})]
-        for pr, main, protected in changes:
-            with (self.subTest(pr=pr, main=main, protected=protected),
-                  patch.object(publish, "read_release_pr", return_value=self.pr | pr),
-                  patch.object(publish, "reviewed_tests", return_value=self.successful_protected | protected),
-                  patch.object(publish, "read_github_json", return_value=self.main | main)):
-                if pr or main or protected:
-                    with self.assertRaisesRegex(RuntimeError, "reviewed release|verified release|Current main|must have passed"):
-                        publish.verify_merged_release({})
-                else:
-                    publish.verify_merged_release({})
-
-    def check_retry(self, runs, *, jobs=None, posts=0, error=None, post_error=None):
-        with (patch.object(publish, "read_reviewed_main_run", side_effect=runs), patch.object(publish, "verify_merged_release"),
-              patch.object(publish, "read_github_json", return_value={"jobs": self.jobs if jobs is None else jobs}) as read,
-              patch.object(publish, "command", side_effect=post_error) as command):
-            if error:
-                with self.assertRaisesRegex(RuntimeError, error):
-                    publish.retry_failed_main_jobs(env={}, progress=Progress())
-            else:
-                publish.retry_failed_main_jobs(env={}, progress=Progress())
-            self.assertEqual(command.call_count, posts)
-            if posts:
-                command.assert_called_once_with(["gh", "api", "--method", "POST", publish.MAIN_RUN_PATH + "/rerun-failed-jobs"], env={})
-                read.assert_called_once_with(["gh", "api", publish.MAIN_RUN_PATH + "/attempts/1/jobs?per_page=100"], env={})
-
-    def test_requests_only_the_reviewed_failed_jobs_once(self):
-        self.check_retry([self.first, self.first, self.second], posts=1)
-        self.check_retry([self.first, self.first, self.second], posts=1, post_error=RuntimeError("HTTP 409"))
-        self.check_retry([self.first, self.second])
-        self.check_retry([self.second])
-
-    def test_incomplete_first_attempt_or_different_failure_cannot_retry(self):
-        self.check_retry([self.first | {"status": "in_progress", "conclusion": None}], error="not a completed failure")
-        for changed in ({"run_id": publish.PROTECTED_RUN}, {"head_sha": publish.EXPECTED}, {"run_attempt": 2},
-                        {"status": "in_progress"}, {"id": 1}, {"conclusion": "failure"},
-                        {"steps": [{"name": "Typecheck and API tests", "conclusion": "failure"}]}):
-            with self.subTest(changed=changed):
-                self.check_retry([self.first], jobs=[self.jobs[0] | changed, *self.jobs[1:]], error="reviewed isolated Tests failure")
-        self.check_retry([self.first], jobs=self.jobs[:-1], error="reviewed isolated Tests failure")
-
-    def test_main_guard_is_rechecked_before_submitting_a_retry(self):
-        with (patch.object(publish, "read_reviewed_main_run", return_value=self.first),
-              patch.object(publish, "read_github_json", return_value={"jobs": self.jobs}),
-              patch.object(publish, "verify_merged_release", side_effect=RuntimeError("Current main changed")),
-              patch.object(publish, "command") as command):
-            with self.assertRaisesRegex(RuntimeError, "Current main changed"):
-                publish.retry_failed_main_jobs(env={}, progress=Progress())
-            command.assert_not_called()
-
-    def test_main_tests_must_pass_on_attempt_two_before_live_recheck(self):
-        for conclusion in ("success", "failure"):
-            completion = self.second | {"status": "completed", "conclusion": conclusion}
-            with (self.subTest(conclusion=conclusion), patch.object(publish, "verify_merged_release") as verify,
-                  patch.object(publish, "retry_failed_main_jobs") as retry, patch.object(publish.time, "sleep"),
-                  patch.object(publish, "read_reviewed_main_run", side_effect=[self.second, completion]),
-                  patch.object(publish, "verify_live_release") as live):
-                progress, work = Progress(), Path("/temporary/recovery")
-                if conclusion == "success":
-                    publish.recover_main_tests({}, progress, work)
-                    live.assert_called_once_with(publish.MERGED, PR_URL, progress, work, {})
-                else:
-                    with self.assertRaisesRegex(RuntimeError, "main Tests retry concluded failure"):
-                        publish.recover_main_tests({}, progress, work)
-                    live.assert_not_called()
-                verify.assert_called_once_with({})
-                retry.assert_called_once_with(env={}, progress=progress)
+        release.assert_called_once()
+        self.assertEqual(release.call_args.args[:2], ({}, progress))
 
 
 if __name__ == "__main__":
