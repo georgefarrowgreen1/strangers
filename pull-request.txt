@@ -1,12 +1,11 @@
 ## Changes
 
-- Give Staff, Admin, Rota, Trade and both shop builds independent browser asset graphs. Keep previously published addresses working for open tabs and saved baskets.
-- Match the coffee preview to the photographed Strangers pouch, including the coffee-specific label and selected net weight.
-- Index wholesale photo lookups and CRM reorder checks. Keep unrelated Trade activity from refreshing Rota. Add read-only reporting comparisons.
-- Add five front Worker targets, private provider adapters, host-specific employee sessions and fallback storefront snapshots. Keep existing routing, sessions, storage and delivery owners in production. The optional targets and bindings require separate activation.
+- Handle two Workers adding the same CRM reorder column during an upgrade. Check that D1 now reports the expected text column before continuing the migration.
+- Continue creating the due-date index and populating review data. Keep unrelated database errors visible.
+- Preserve existing records, migration IDs and all browser assets.
 
 ## Verification
 
-- The reviewed commit is based directly on the production release from PR #453.
-- The release preflight checks platform routing, session isolation, provider recovery, storefront publication and bag selection alongside the existing workspace, migration, accounting and browser checks.
-- Production verification checks public release markers, signed-out boundaries and the exact asset bytes for current and retained versions across the sites.
+- Simulate overlapping startup requests in local D1. Both requests see the column missing and attempt to add it. The original code reproduced the duplicate-column error.
+- Check that a different column, missing column, wrong type and database lock all fail.
+- Run the existing deployment checks and compare the unchanged browser assets with the previous production release.
