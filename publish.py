@@ -15,11 +15,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/admin-2-1-queue-check"
+BRANCH = "codex/admin-2-1-compatible"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "3ef51586a7b3723432d8d740837dffff511bd7e4"
+EXPECTED = "95b2577fcb9ee197446a78bd1c74b0b4ef902943"
 BASE = "d8ff1ad44c3b1a3f303da243451839eb245a8884"
-EXPECTED_TREE = "fe20d9c2ded283a9217e7f2ad6979658c59d0750"
+EXPECTED_TREE = "419ecb5f4ffa8c5f8df791f9c5d823d68a0f0a4b"
 TITLE = "Release Admin 2.1 with unified customer and payment workflows and historical coffee insights"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
