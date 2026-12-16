@@ -1,10 +1,11 @@
-## Strangers Admin 2.0
+## Admin 2.1
 
-- Organise Admin around Today, Customers, Orders, Roastery and People on desktop and mobile. Preserve direct links and access to specialist tools.
-- Connect dashboard priorities, search, notifications, shortcuts and personal display settings. Keep hidden figures private when an alert is open.
-- Improve customer contacts and sales insights, order filters and previews, stock coverage, batch planning and weekly rota coverage.
-- Keep unknown amounts and stock counts distinct from confirmed zeroes. Preserve existing account, billing and fulfilment controls.
+Bring Payments into the Admin dashboard, improve customer billing, collections and payment matching, and refine the order alert settings, menus and Today notices for mobile and desktop.
+
+Customers → Insights now shows historical QuickBooks payments and coffee purchases. It keeps confirmed receipts, reviewed accounting lines and dispatched website orders separate. Customer totals require verified ownership. Incomplete coverage is labelled and the reports load on demand.
+
+The release also includes Admin 2.0.1 fixes, deployment diagnostics, balanced test groups and page size checks.
 
 ## Verification
 
-The release includes regression coverage for navigation, mobile layouts, keyboard focus, privacy, held notifications, stock and scheduling. It builds on the current customer directory and QuickBooks lookup release. The protected publisher checks the candidate against the previous production assets and verifies the merged Worker after deployment.
+The historical insights checks cover incomplete syncs, customer scope, split payments, duplicate and internal sales, pack sizes, calendar years and privacy. TypeScript, 26 service checks, six browser checks and the six-hub performance budget test passed locally. The publisher verifies the reviewed package and retains previous browser assets through deployment.

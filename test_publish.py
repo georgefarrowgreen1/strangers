@@ -12,8 +12,8 @@ from unittest.mock import patch
 import publish
 
 
-PR_NUMBER = publish.RELEASE_PR
-PR_URL = publish.RELEASE_URL
+PR_NUMBER = 123
+PR_URL = f"https://github.com/{publish.TARGET}/pull/{PR_NUMBER}"
 
 
 class Progress:
@@ -25,18 +25,6 @@ class Progress:
 
 
 class VerificationRetryTests(unittest.TestCase):
-    def test_bundle_requires_only_the_pinned_pull_request_parent(self):
-        bundle = publish.ROOT / "wholesale-staff-integration.bundle"
-        with bundle.open("rb") as stream:
-            header = stream.read(65536).split(b"\n\n", 1)[0].splitlines()
-            parents = [line[1:].split()[0].decode("ascii") for line in header if line.startswith(b"-")]
-        self.assertEqual(parents, [publish.PREVIOUS])
-
-    def test_release_stages_match_the_protected_preflight(self):
-        script = (publish.ROOT / "release-preflight.sh").read_bytes().splitlines()
-        self.assertEqual([line.split()[1] for line in script if line.startswith(b"stage ")],
-                         [marker for marker, _ in publish.PREFLIGHT_STAGES])
-
     def test_transient_github_503_is_retried_for_commit_metadata(self):
         args = ["gh", "api", f"repos/{publish.TARGET}/git/commits/{publish.EXPECTED}"]
         with patch.object(publish, "command", side_effect=[RuntimeError("gh: HTTP 503"), '{"ok": true}']) as command, \
@@ -219,10 +207,8 @@ test at test/rota.test.mjs:35:1
                 self.assertNotIn("private-deploy-token", json.dumps(request.call_args.args[2]))
 
     def test_destination_branch_cannot_be_overwritten(self):
-        with self.assertRaisesRegex(RuntimeError, "release branch was not found"):
-            publish.verify_destination("")
-        for reviewed in (publish.PREVIOUS, publish.EXPECTED):
-            self.assertEqual(publish.verify_destination(f"{reviewed} {publish.BUNDLE_REF}"), reviewed)
+        self.assertIsNone(publish.verify_destination(""))
+        self.assertEqual(publish.verify_destination(f"{publish.EXPECTED} {publish.BUNDLE_REF}"), publish.EXPECTED)
         for head in (publish.BASE, "unrelated"):
             with self.subTest(head=head), self.assertRaisesRegex(RuntimeError, "other work"):
                 publish.verify_destination(f"{head} {publish.BUNDLE_REF}")
@@ -239,6 +225,18 @@ class PayloadTests(unittest.TestCase):
         )
         self.assertEqual(refs.split(), [publish.EXPECTED, publish.BUNDLE_REF])
 
+    def test_bundle_requires_only_the_pinned_production_parent(self):
+        bundle = publish.ROOT / "wholesale-staff-integration.bundle"
+        with bundle.open("rb") as stream:
+            header = stream.read(65536).split(b"\n\n", 1)[0].splitlines()
+            parents = [line[1:].split()[0].decode("ascii") for line in header if line.startswith(b"-")]
+        self.assertEqual(parents, [publish.BASE])
+
+    def test_release_stages_match_the_protected_preflight(self):
+        script = (publish.ROOT / "release-preflight.sh").read_bytes().splitlines()
+        self.assertEqual([line.split()[1] for line in script if line.startswith(b"stage ")],
+                         [marker for marker, _ in publish.PREFLIGHT_STAGES])
+
     def test_base_must_match_the_reviewed_main_ref(self):
         with patch.object(publish, "command", return_value=f"{publish.BASE}\trefs/heads/main"):
             publish.verify_base(env={}, cwd=None)
@@ -254,15 +252,12 @@ class PayloadTests(unittest.TestCase):
               "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": publish.EXPECTED,
               "isDraft": False, "isCrossRepository": False}
         with patch.object(publish, "command", return_value=json.dumps(pr)) as command:
-            self.assertEqual(publish.read_release_pr(env={}), pr)
+            self.assertEqual(publish.read_release_pr(PR_URL, env={}), pr)
             self.assertEqual(command.call_args.args[0][3], PR_URL)
-        self.assertEqual(publish.verify_release_pr(pr), publish.EXPECTED)
-        previous = pr | {"headRefOid": publish.PREVIOUS}
+        self.assertEqual(publish.verify_release_pr(pr), PR_URL)
         with self.assertRaisesRegex(RuntimeError, "did not match the reviewed release"):
-            publish.verify_release_pr(previous)
-        self.assertEqual(publish.verify_release_pr(previous, allowed_heads={publish.PREVIOUS}), publish.PREVIOUS)
-        for change in ({"url": f"https://github.com/{publish.TARGET}/pull/124"},
-                       {"url": "https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
+            publish.verify_release_pr(pr | {"url": f"https://github.com/{publish.TARGET}/pull/124"}, url=PR_URL)
+        for change in ({"url": "https://github.com/another/repo/pull/123"}, {"state": "CLOSED"},
                        {"baseRefName": "other"}, {"headRefName": "other"},
                        {"headRefOid": publish.BASE}, {"isDraft": True}, {"isCrossRepository": True}):
             with self.subTest(change=change):
@@ -274,7 +269,7 @@ class PayloadTests(unittest.TestCase):
                     "head_sha": publish.EXPECTED, "head_branch": publish.BRANCH, "workflow_id": publish.TEST_WORKFLOW,
                     "head_repository": {"full_name": publish.TARGET}, "pull_requests": []}
         latest = reviewed | {"id": 2, "pull_requests": [{"number": PR_NUMBER}]}
-        runs = [reviewed, latest, latest | {"id": 11, "head_sha": publish.PREVIOUS}, reviewed | {"id": 3, "head_sha": publish.BASE},
+        runs = [reviewed, latest, reviewed | {"id": 3, "head_sha": publish.BASE},
                 reviewed | {"id": 4, "path": "other.yml"}, reviewed | {"id": 5, "event": "push"},
                 reviewed | {"id": 6, "head_branch": "other"}, reviewed | {"id": 7, "head_repository": None},
                 reviewed | {"id": 8, "head_repository": {"full_name": "other/StrangersRepo"}},
@@ -309,16 +304,15 @@ class PayloadTests(unittest.TestCase):
                     publish.verify_live_release("a" * 40, url, Progress(), Path("/temporary/release"), {})
                 fetch.assert_not_called()
 
-    def check_publication(self, failure, *, parent_line=None, previous_parent_line=None,
-                          smoke_blob=None, tree=None, branch="previous", observed_head=None,
-                          merged=False, closed=False, checks_pass=False, lag=0, merge_after=None,
-                          public_tree="9" * 40):
-        remote_head = {"previous": publish.PREVIOUS, "expected": publish.EXPECTED, "missing": ""}[branch]
-        first_head = observed_head or (publish.EXPECTED if merged else remote_head or publish.PREVIOUS)
+    def check_publication(self, failure, *, parent_line=None, smoke_blob=None, tree=None, branch="missing",
+                          existing=False, observed_head=None, merged=False, closed=False, checks_pass=False,
+                          merge_after=None, public_tree="9" * 40):
+        remote_head = {"expected": publish.EXPECTED, "changed": publish.BASE, "missing": ""}[branch]
         pr = {"url": PR_URL, "state": "MERGED" if merged else "CLOSED" if closed else "OPEN",
-              "baseRefName": "main", "headRefName": publish.BRANCH, "headRefOid": first_head, "isDraft": False,
+              "baseRefName": "main", "headRefName": publish.BRANCH,
+              "headRefOid": observed_head or publish.EXPECTED, "isDraft": False,
               "isCrossRepository": False, "autoMergeRequest": None, "mergeCommit": {"oid": "f" * 40}}
-        pushed, squashed, preflight_done = False, False, False
+        pushed, created, squashed, preflight_done = False, False, False, False
         responses = {
             ("git", "rev-parse", publish.BRANCH): publish.EXPECTED,
             ("git", "rev-parse", publish.EXPECTED + "^{tree}"): tree or publish.EXPECTED_TREE,
@@ -326,30 +320,29 @@ class PayloadTests(unittest.TestCase):
             ("git", "rev-parse", publish.BASE + ":public"): "9" * 40,
             ("git", "rev-parse", publish.EXPECTED + ":scripts/production-smoke.mjs"): smoke_blob or publish.EXPECTED_SMOKE_BLOB,
             ("git", "ls-remote", "--heads"): f"{remote_head} {publish.BUNDLE_REF}" if remote_head else "",
+            ("git", "rev-list", "--parents"): parent_line or f"{publish.EXPECTED} {publish.BASE}",
         }
 
         def response(args, **kwargs):
-            nonlocal pushed, squashed, lag, preflight_done
+            nonlocal pushed, created, squashed, preflight_done
             prefix = tuple(args[:3])
             if args[0] == "docker":
                 preflight_done = True
-            if prefix == ("gh", "pr", "view"):
+            if prefix in (("gh", "pr", "list"), ("gh", "pr", "view")):
+                current = pr
                 if squashed or (preflight_done and merge_after == "preflight") or (pushed and merge_after == "push"):
-                    return json.dumps(pr | {"state": "MERGED", "headRefOid": publish.EXPECTED})
-                if pushed:
-                    if lag:
-                        lag -= 1
-                        return json.dumps(pr)
-                    return json.dumps(pr | {"headRefOid": publish.EXPECTED})
-                return json.dumps(pr)
+                    current = pr | {"state": "MERGED"}
+                if prefix == ("gh", "pr", "list"):
+                    self.assertIn("all", args)
+                    return json.dumps([current] if existing or created or merged or closed or current is not pr else [])
+                return json.dumps(current)
+            if prefix == ("gh", "pr", "create"):
+                created = True
+                return PR_URL
             if prefix == ("gh", "pr", "merge"):
                 squashed = True
             if args[0] == "git" and "push" in args:
                 pushed = True
-            if prefix == ("git", "rev-list", "--parents"):
-                if args[-1] == publish.PREVIOUS:
-                    return previous_parent_line or f"{publish.PREVIOUS} {publish.BASE}"
-                return parent_line or f"{publish.EXPECTED} {publish.PREVIOUS}"
             return responses.get(prefix, "")
 
         conclusion = "success" if checks_pass else "failure"
@@ -368,95 +361,99 @@ class PayloadTests(unittest.TestCase):
                 live.assert_not_called()
         return [call.args[0] for call in mock.call_args_list]
 
-    def test_updates_only_the_existing_pr_and_stops_if_required_tests_fail(self):
-        commands = self.check_publication("Tests concluded failure", lag=2)
-        self.assertFalse(any(args[:3] in (["gh", "pr", "create"], ["gh", "pr", "merge"]) for args in commands))
-        self.assertTrue(all(args[3] == PR_URL for args in commands if args[:3] == ["gh", "pr", "view"]))
+    def test_creates_a_protected_pr_after_preflight_and_stops_if_tests_fail(self):
+        commands = self.check_publication("Tests concluded failure")
+        self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
         pushes = [args for args in commands if args[0] == "git" and "push" in args]
         self.assertEqual([args[args.index("push"):] for args in pushes],
-                         [["push", f"--force-with-lease={publish.BUNDLE_REF}:{publish.PREVIOUS}",
+                         [["push", f"--force-with-lease={publish.BUNDLE_REF}:",
                            "origin", f"{publish.BUNDLE_REF}:{publish.BUNDLE_REF}"]])
         preflight = next(args for args in commands if args[0] == "docker")
+        create = next(args for args in commands if args[:3] == ["gh", "pr", "create"])
+        self.assertEqual(create[3:], ["--repo", publish.TARGET, "--head", publish.BRANCH, "--base", "main",
+                                       "--title", publish.TITLE, "--body-file", str(publish.ROOT / "pull-request.txt")])
         base_archive = [args for args in commands if args[:2] == ["git", "archive"] and args[-2:] == ["--", "public"]]
         self.assertEqual(len(base_archive), 1)
         self.assertEqual(base_archive[0][-3], publish.BASE)
         self.assertLess(commands.index(preflight), commands.index(pushes[0]))
+        self.assertLess(commands.index(pushes[0]), commands.index(create))
         self.assertTrue(any("target=/tmp/base-assets.tar,readonly" in arg for arg in preflight))
         self.assertEqual("REQUIRE_IDENTICAL_ASSETS=1" in preflight, publish.REQUIRE_UNCHANGED_PUBLIC)
 
-    def test_corrected_pr_already_updated_does_not_push_again(self):
-        commands = self.check_publication("Tests concluded failure", branch="expected")
+    def test_matching_open_pr_does_not_push_or_create_again(self):
+        commands = self.check_publication("Tests concluded failure", branch="expected", existing=True)
         self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
+    def test_branch_from_an_interrupted_creation_is_reused(self):
+        commands = self.check_publication("Tests concluded failure", branch="expected")
+        self.assertFalse(any("push" in args for args in commands))
+        self.assertEqual(sum(args[:3] == ["gh", "pr", "create"] for args in commands), 1)
+
     def test_matching_merge_during_preflight_uses_live_verification_without_push(self):
-        commands = self.check_publication(None, branch="expected", merge_after="preflight")
+        commands = self.check_publication(None, branch="expected", existing=True, merge_after="preflight")
         self.assertTrue(any(args[0] == "docker" for args in commands))
         self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "merge"] for args in commands))
 
     def test_matching_merge_after_push_uses_live_verification_without_another_merge(self):
         commands = self.check_publication(None, merge_after="push")
         self.assertEqual(sum(args[0] == "git" and "push" in args for args in commands), 1)
-        self.assertFalse(any(args[:3] == ["gh", "pr", "merge"] for args in commands))
+        self.assertFalse(any(args[:3] in (["gh", "pr", "create"], ["gh", "pr", "merge"]) for args in commands))
 
-    def test_corrected_head_is_required_at_protected_squash(self):
+    def test_reviewed_head_is_required_at_protected_squash(self):
         commands = self.check_publication(None, checks_pass=True)
         merges = [args for args in commands if args[:3] == ["gh", "pr", "merge"]]
         self.assertEqual(merges, [["gh", "pr", "merge", PR_URL, "--repo", publish.TARGET, "--squash",
                                   "--delete-branch", "--match-head-commit", publish.EXPECTED]])
 
     def test_existing_publication_stops_if_pr_does_not_show_the_reviewed_head(self):
-        commands = self.check_publication("did not match the reviewed release", observed_head=publish.BASE)
+        commands = self.check_publication("did not match the reviewed release", existing=True, observed_head=publish.BASE)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_closed_pr_stops_before_preflight(self):
         commands = self.check_publication("did not match the reviewed release", closed=True)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
-    def test_pr_and_branch_must_agree_before_updating(self):
-        commands = self.check_publication("did not match the reviewed release", observed_head=publish.EXPECTED)
-        self.assertFalse(any("push" in args for args in commands))
+    def test_conflicting_branch_stops_before_push_or_pr_creation(self):
+        commands = self.check_publication("other work", branch="changed")
+        self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
 
     def test_open_pr_with_missing_branch_stops_before_push(self):
-        commands = self.check_publication("branch was not found", branch="missing")
-        self.assertFalse(any("push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
+        commands = self.check_publication("open pull request branch was not found", existing=True)
+        self.assertFalse(any("push" in args for args in commands))
 
     def test_merged_publication_only_verifies_live_release(self):
         commands = self.check_publication(None, merged=True)
-        self.assertEqual([args[:3] for args in commands], [["gh", "pr", "view"]])
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(commands[0][:3], ["gh", "pr", "list"])
 
-    def test_earlier_head_merged_without_the_correction_stops(self):
-        commands = self.check_publication("did not match the reviewed release", merged=True,
-                                          observed_head=publish.PREVIOUS, checks_pass=False)
-        self.assertEqual([args[:3] for args in commands], [["gh", "pr", "view"]])
+    def test_unreviewed_head_merged_stops(self):
+        commands = self.check_publication("did not match the reviewed release", merged=True, observed_head=publish.BASE)
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_unreviewed_source_smoke_blob_stops_before_publication(self):
-        commands = self.check_publication("smoke script blob verification failed", smoke_blob="d" * 40)
-        self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
+        commands = self.check_publication("smoke script blob verification failed", smoke_blob="a" * 40)
+        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_unreviewed_source_tree_stops_before_publication(self):
-        commands = self.check_publication("tree verification failed", tree="d" * 40)
+        commands = self.check_publication("Source tree verification failed", tree="a" * 40)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_changed_public_tree_stops_a_release_reviewed_with_identical_assets(self):
         with patch.object(publish, "REQUIRE_UNCHANGED_PUBLIC", True):
-            commands = self.check_publication("requires an unchanged public tree", public_tree="8" * 40)
+            commands = self.check_publication("requires an unchanged public tree", public_tree="a" * 40)
         self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
     def test_asset_changing_releases_can_disable_the_identical_assets_requirement(self):
         with patch.object(publish, "REQUIRE_UNCHANGED_PUBLIC", False):
-            commands = self.check_publication("Tests concluded failure", public_tree="8" * 40)
-        preflight = next(args for args in commands if args[0] == "docker")
-        self.assertNotIn("REQUIRE_IDENTICAL_ASSETS=1", preflight)
+            commands = self.check_publication("Tests concluded failure", public_tree="a" * 40)
+        self.assertTrue(any(args[0] == "docker" for args in commands))
 
     def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
-        for parent_line in (f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):
+        for parent_line in (publish.EXPECTED, f"{publish.EXPECTED} {publish.BASE} {'a' * 40}",
+                            f"{publish.EXPECTED} {'b' * 40}"):
             with self.subTest(parent_line=parent_line):
-                commands = self.check_publication("reviewed sole parent", parent_line=parent_line)
-                self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
-
-    def test_previous_head_must_still_descend_directly_from_reviewed_production(self):
-        commands = self.check_publication("reviewed sole parent", previous_parent_line=f"{publish.PREVIOUS} {'d' * 40}")
-        self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
+                commands = self.check_publication("sole parent", parent_line=parent_line)
+                self.assertFalse(any(args[0] == "docker" or "push" in args for args in commands))
 
 
 class LiveVersionTests(unittest.TestCase):
