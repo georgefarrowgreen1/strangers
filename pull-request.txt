@@ -5,6 +5,7 @@
 - Improve Settings, Insights, People, customer follow-ups, Payment Hub, Wholesale and consumer administration on desktop and mobile.
 - Improve workspace reads, session checks on return, scheduled work, performance measurements and recovery rehearsals.
 - Restore the latest confirmed day or week note when discarding a subsequent edit. Cover delayed diary refreshes on phones and desktops.
+- Keep the next wholesale order action focused after resolving a conflict, including when an earlier search is pending.
 
 ## Rollout
 
