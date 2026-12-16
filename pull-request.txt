@@ -1,18 +1,14 @@
-## Strangers workspace rebuild
+## Admin and roastery workflows
 
-This release keeps the existing pages, account permissions and provider settings. It builds on the packing improvements in #457 and the Royal Mail compatibility change in #458.
+- Add the Roasting Hub to plan production against order demand, count stock and trace a batch from its green lot through quality review and release.
+- Add per-admin shortcuts to Today and Search. Keep navigation and print controls available during long tasks and background updates.
+- Improve Settings, Insights, People, customer follow-ups, Payment Hub, Wholesale and consumer administration on desktop and mobile.
+- Improve workspace reads, session checks on return, scheduled work, performance measurements and recovery rehearsals.
 
-- Reuse revision-checked Overview and Staff Orders data, keep private data scoped to the current session, and batch Rota and reporting reads.
-- Commit guarded order changes, audit evidence and invoicing intent together. Keep live updates from interrupting packing confirmations or the first Royal Mail form.
-- Reduce Payment Hub startup work, keep current QuickBooks allocation rules and maintain compact CRM order facts as orders change.
-- Recheck access when a workspace resumes, isolate retail publication signing and separate scheduled work by responsibility.
+## Rollout
 
-## Rollout and recovery
+Migration 123 adds roasting records. Existing roasted stock needs a fresh count. Retain the current production bindings and queue settings. See [Roasting Hub](docs/roasting-hub.md), [shift architecture](docs/shift-architecture.md) and [recovery](docs/recovery-rehearsal.md).
 
-[Release sequence, checks, capacity measurements and rollback](docs/shift-architecture.md) cover additive migrations 118–122. Retain #458 as the oldest rollback build while the new triggers are installed. Leave the session mode, queue bindings and optional telemetry unchanged. No staff session rotation is part of this release.
+## Checks
 
-## Evidence
-
-The combined local API suite passed. Both optional 100,000-payment comparisons passed against synthetic fixtures. Phone, tablet and desktop tests cover delayed queue refreshes, confirmation, keyboard focus, and dispatch handoff. The packaged asset audit includes the prior release.
-
-Local capacity measurements are synthetic. Production tail latency, simultaneous use across shops and a full recovery drill require separate operational measurements.
+Local checks covered the production package, TypeScript, migrations, dispatch and print flows, workspace suspension, keyboard navigation, mobile layouts and roast planning. The publisher checks current and retained assets and verifies the live release after the protected Tests run and Cloudflare build.
