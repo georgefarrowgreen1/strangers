@@ -17,13 +17,14 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/shift-ready-rebuild"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "cd1e8612c1fc4068cb3527c078ab7130eb71ae28"
+ORIGINAL = "cd1e8612c1fc4068cb3527c078ab7130eb71ae28"
+PREVIOUS = "153e47cdeef3432c9f99779415e47c1399b5ce90"
 PREVIOUS_BASE = "6130a01feecf073238f714953a5878401230ec6a"
 RELEASE_PR = 460
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-EXPECTED = "153e47cdeef3432c9f99779415e47c1399b5ce90"
+EXPECTED = "955e21c61ef5a467059406fc0c87bf1608a16875"
 BASE = "9fdc0ac82c9f7b88bbe6de68db559857e27a0ad3"
-EXPECTED_TREE = "108cd5ea597602c1dbd109959de39fe3a139d51c"
+EXPECTED_TREE = "c4a3368edf32f07a9ea13a8828f5d544b130cf17"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -332,7 +333,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, BASE, PREVIOUS_BASE)
+    ancestry = (EXPECTED, PREVIOUS, ORIGINAL, BASE, PREVIOUS_BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -363,7 +364,10 @@ def publish(env, progress, work):
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
     # PR 459 advanced main after the first review. Require the exact merge
     # of that release and our tested branch, both from the pinned original base.
-    for commit, parent_list in ((EXPECTED, [PREVIOUS, BASE]), (PREVIOUS, [PREVIOUS_BASE]), (BASE, [PREVIOUS_BASE])):
+    for commit, parent_list in (
+        (EXPECTED, [PREVIOUS]), (PREVIOUS, [ORIGINAL, BASE]),
+        (ORIGINAL, [PREVIOUS_BASE]), (BASE, [PREVIOUS_BASE]),
+    ):
         parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
         if parents.split() != [commit, *parent_list]:
             raise RuntimeError(f"The reviewed parents of {commit} did not match; no branch was pushed.")
