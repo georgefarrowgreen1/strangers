@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/admin-2-release"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "25f8d9e89963709c68b7d3242d29f8790548c5fe"
-BASE = "0cd93d464603889b9389efb988dfe835d6b0bb89"
-EXPECTED_TREE = "7fd591bdccf8bad4f786d3ffd811a9a554ffab6a"
+EXPECTED = "17a66babe0a18d630129fc0b29be930455d6f3ea"
+BASE = "375c8a8fa85cf23b521d13f51ee0844c459541fc"
+EXPECTED_TREE = "7c08e02ae2156da4967403d8a59437b7eb63942d"
 TITLE = "Launch Strangers Admin 2.0 across Today, Customers, Orders, Roastery and People"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
