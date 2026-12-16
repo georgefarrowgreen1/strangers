@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = 'ca333a2b0d1dc25d6fdf';
+const current = '43fa3d37f275a5450c0a';
 const retained = 'cfc1928cb6e5a2d25476';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -565,8 +565,8 @@ const reviewed = [
     retainedGraphDigest: '8d7e0f31fb766e8a8db96f8cef91a77d737a40c5e7d0a48c986d5794b099f70e',
   },
   { origin: admin, path: '/admin/admin.js',
-    currentLink: '04b1bf0cdde016667f06',
-    currentDigest: '5d72ec4e7f779e7b6837748dc57518749f885c55581326a47735411b359f9f2f',
+    currentLink: 'bc8b4cf2487032754e39',
+    currentDigest: '1db711943f2550943d3884af6018198cebb376037dbd6a90e3bfb535b4d53cfc',
     retainedLink: '8044c76edd88f4da6702',
     retainedDigest: '76a02ad2739258281debb1e55d7066d5820e38d44e9b6a93250a5987a93ac00f',
   },
@@ -643,7 +643,7 @@ const reviewed = [
     retainedDigest: '71ae8f862c592e409dcb2c03303664f4c85a2b40153e9549e3bbeb96d61986c4',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: '364ea6b28454d873445400d457912113f41d4260ac40c96d4ee20b6dcb9cc40a',
+    currentDigest: '46f4483d12de56bdbf44d6d6fd55e5951cad78fc8e7f5bfd4dbbc33ce1871d51',
     currentRawDigest: '7d5a920531ee1fafb8fa71945f23b6970e02763805eb63d9c3f932ea76383176',
     currentGraphLink: 'ce9df98999b8d9112bac',
     currentGraphDigest: '737fb3ead65574490db8c1011b34cc6b4524f6e48ea8765b446fd30e8b27fc2f',
@@ -943,7 +943,7 @@ const reviewed = [
     retainedGraphDigest: '0e9cc487bbf8cdeb2550aec69378e6a8e3ddcb3d3918daeb073fd5fec1b7208b',
   },
   { origin: admin, path: '/admin/royal-mail-checks.js',
-    currentDigest: '38e98d2d4f43b75934e88efdc8db5b4b392b85677a9407f3c05dcf87ad011a48',
+    currentDigest: '1f06b94c5a5cc6da79936f76463cf4f8b567c4d7f9f889fb641842d15b8dc6c3',
     currentRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
     currentGraphLink: 'ce9df98999b8d9112bac',
     currentGraphDigest: '88d3a35736fa2b8932de1d6237bf091bc4b05d8fd743f77ba64d4bacd3d01d42',

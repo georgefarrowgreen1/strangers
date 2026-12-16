@@ -39,7 +39,8 @@ update_cases=(
   'a standing recovery failure is recorded and the same cron still delivers queued notifications'
 )
 update_pattern=$(IFS='|'; printf '%s' "${update_cases[*]}")
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+# Match application CI's two API workers and cap independent browser files at two.
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   --test-name-pattern="^(${update_pattern})$" \
   test/consumer-editor-model.test.mjs test/quickbooks-webhook-security.test.mjs test/production-audit-2026-11-16.test.mjs
 stage services
@@ -48,10 +49,10 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
   test/platform-{workers,telemetry}.test.mjs test/{admin-browser-assets,browser-asset-graphs,provider-workers}.test.mjs \
   test/{trade-shadow-report,retail-publication,consumer-products-gateway}.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/royal-mail-{app-settings,consignment,delivery-attention,public-monitor,public-page,tracking-reconciliation}.test.mjs \
   test/wholesale-royal-mail.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/production-smoke.test.mjs test/admin-audit-frontend.test.mjs test/production-guards.test.mjs \
   test/migration.test.mjs test/quickbooks-migration.test.mjs test/quickbooks-payment-register.test.mjs \
   test/quickbooks-payment-receipts.test.mjs test/quickbooks-payment-reservations.test.mjs \
@@ -61,8 +62,8 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
   test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
 stage crm-services
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 test/admin-insight-boundaries.test.mjs test/admin-reliability-intelligence.test.mjs
-node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=1 \
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin-insight-boundaries.test.mjs test/admin-reliability-intelligence.test.mjs
+node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 \
   test/crm.test.mjs test/crm-{account-coffee,account-directory,account-support,campaigns,delivery,followups,messages,triggers}.test.mjs \
   integrations/crm-messaging/test/{bridge,fcm}.test.mjs
 stage rota-services
@@ -74,16 +75,16 @@ stage browser-setup
 npm install --no-save --no-audit --no-fund playwright@1.63.0
 stage crm-browser
 INTELLIGENCE_PACKAGE="$PWD/public" node --test test/admin-reliability-intelligence.e2e.test.mjs
-node --test --test-concurrency=1 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
+node --test --test-concurrency=2 test/crm-*.e2e.test.mjs test/customers-navigation.e2e.test.mjs
 stage payment-browser
 node --test --test-name-pattern='^Admin Overview opens' test/auto-invoicing.e2e.test.mjs
-node --test --test-concurrency=1 \
+node --test --test-concurrency=2 \
   test/payment-hub*.e2e.test.mjs test/quickbooks-history-insights.e2e.test.mjs
 stage workspace-browser
 node --test --test-concurrency=1 test/platform-browser.lab.mjs \
   test/admin-retail-publication.e2e.test.mjs test/retail-publication.e2e.test.mjs
-node --test --test-concurrency=1 test/today.e2e.test.mjs
-node --test --test-concurrency=1 \
+node --test --test-concurrency=2 test/today.e2e.test.mjs
+node --test --test-concurrency=2 \
   --test-name-pattern='^slow Trade Account opening respects newer views and drafts on (phone|desktop)$' \
   test/wholesale-customer-ui.e2e.test.mjs
 node --test --test-concurrency=2 \
@@ -123,7 +124,7 @@ stage accounting-export
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test \
   test/quickbooks-export-api.test.mjs
 stage workflow-browser
-node --test --test-concurrency=1 \
+node --test --test-concurrency=2 \
   test/royal-mail-{public-form,setup-checks,tracked-parcels}.e2e.test.mjs
 node --test --test-concurrency=1 \
   --test-name-pattern='^(staff and Admin refresh the printed Parcelforce label through the public monitor|(staff|Admin) sees fresh saved scans after a failed tracking check without refreshing again|Admin tracking pauses while hidden and drops a read after the user switches orders)$' \
@@ -132,7 +133,7 @@ node --test --test-concurrency=2 \
   test/admin-system-health.e2e.test.mjs test/handover-compose.e2e.test.mjs \
   test/consumer-restock.e2e.test.mjs test/checkout-diagnostics.e2e.test.mjs \
   test/insights-planning.e2e.test.mjs test/wholesale-upcoming.e2e.test.mjs
-ROTA_PREPARE_VERIFY_PACKAGED=1 node --test --test-concurrency=1 \
+ROTA_PREPARE_VERIFY_PACKAGED=1 node --test --test-concurrency=2 \
   --test-name-pattern='^(cover choices agree with London rest and use the preview.s contract when choices stack|staffing figures stay editable and preserve a recorded zero on desktop and phone|the next published shift carries only this shop.s unfinished handover and keeps the same checklist|Overview keeps urgent alerts and payment exceptions alongside empty or mixed approval queues|late dispatch opens the matching queue and a resolved signal disappears on refresh)$' \
   test/rota-prepare.e2e.test.mjs test/handover-checklist.e2e.test.mjs test/admin-overview.e2e.test.mjs
 node --test \
