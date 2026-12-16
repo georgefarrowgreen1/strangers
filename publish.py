@@ -22,9 +22,10 @@ PREVIOUS = "153e47cdeef3432c9f99779415e47c1399b5ce90"
 PREVIOUS_BASE = "6130a01feecf073238f714953a5878401230ec6a"
 RELEASE_PR = 460
 RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-EXPECTED = "0f0ee4a4b9473d064365cb4dc21bedb6284a05af"
-BASE = "9fdc0ac82c9f7b88bbe6de68db559857e27a0ad3"
-EXPECTED_TREE = "f368c9a8ebe702fefc1ecec07eef098b943d7421"
+EXPECTED = "ddc07f6df5e023c362f10579a8cefb4adf89d4fe"
+PACKING = "9fdc0ac82c9f7b88bbe6de68db559857e27a0ad3"
+BASE = "e7bf5147a4deee081c6a42b3033f43e6e42b976b"
+EXPECTED_TREE = "bfc681078f86751e85fbb7ed4d61250e324636a6"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
@@ -333,7 +334,7 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, ORIGINAL, BASE, PREVIOUS_BASE)
+    ancestry = (EXPECTED, PREVIOUS, ORIGINAL, BASE, PACKING, PREVIOUS_BASE)
     if len(set(ancestry)) != len(ancestry) or not all(
         re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
     ):
@@ -362,11 +363,11 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    # PR 459 advanced main after the first review. Require the exact merge
-    # of that release and our tested branch, both from the pinned original base.
+    # PRs 459 and 461 advanced main. Require both reviewed merges
+    # and the parent of each independent release from the original base.
     for commit, parent_list in (
-        (EXPECTED, [PREVIOUS]), (PREVIOUS, [ORIGINAL, BASE]),
-        (ORIGINAL, [PREVIOUS_BASE]), (BASE, [PREVIOUS_BASE]),
+        (EXPECTED, [PREVIOUS, BASE]), (PREVIOUS, [ORIGINAL, PACKING]),
+        (ORIGINAL, [PREVIOUS_BASE]), (PACKING, [PREVIOUS_BASE]), (BASE, [PACKING]),
     ):
         parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
         if parents.split() != [commit, *parent_list]:

@@ -336,12 +336,14 @@ class PayloadTests(unittest.TestCase):
                 pushed = True
             if prefix == ("git", "rev-list", "--parents"):
                 if args[-1] == publish.PREVIOUS:
-                    return previous_parent_line or f"{publish.PREVIOUS} {publish.ORIGINAL} {publish.BASE}"
+                    return previous_parent_line or f"{publish.PREVIOUS} {publish.ORIGINAL} {publish.PACKING}"
                 if args[-1] == publish.ORIGINAL:
                     return f"{publish.ORIGINAL} {publish.PREVIOUS_BASE}"
                 if args[-1] == publish.BASE:
-                    return f"{publish.BASE} {publish.PREVIOUS_BASE}"
-                return parent_line or f"{publish.EXPECTED} {publish.PREVIOUS}"
+                    return f"{publish.BASE} {publish.PACKING}"
+                if args[-1] == publish.PACKING:
+                    return f"{publish.PACKING} {publish.PREVIOUS_BASE}"
+                return parent_line or f"{publish.EXPECTED} {publish.PREVIOUS} {publish.BASE}"
             return responses.get(prefix, "")
 
         conclusion = "success" if checks_pass else "failure"
@@ -441,7 +443,7 @@ class PayloadTests(unittest.TestCase):
         self.assertNotIn("REQUIRE_IDENTICAL_ASSETS=1", preflight)
 
     def test_rollback_or_merge_commit_source_never_reaches_preflight_or_push(self):
-        for parent_line in (f"{publish.EXPECTED} {publish.BASE}", f"{publish.EXPECTED} {publish.PREVIOUS} {publish.BASE}", f"{publish.EXPECTED} {publish.BASE} {publish.PREVIOUS}", f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):
+        for parent_line in (f"{publish.EXPECTED} {publish.BASE}", f"{publish.EXPECTED} {publish.PREVIOUS}", f"{publish.EXPECTED} {publish.BASE} {publish.PREVIOUS}", f"{publish.EXPECTED} {'d' * 40}", f"{publish.EXPECTED} {publish.BASE} {'d' * 40}"):
             with self.subTest(parent_line=parent_line):
                 commands = self.check_publication("reviewed parents", parent_line=parent_line)
                 self.assertFalse(any(args[0] == "docker" or "push" in args or args[:3] == ["gh", "pr", "create"] for args in commands))
