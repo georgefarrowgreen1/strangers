@@ -1,16 +1,9 @@
-## Admin reliability and deployment
+## Royal Mail box plans
 
-- Review service evidence, scheduled jobs and recent incidents. Open affected reports in Activity.
-- Compare the current browser and Worker versions, database readiness and archived builds. Check packaged dependencies before a release replaces the existing assets.
-- Keep production publishing and rollback reviews in the protected release workflow.
+Accept a successful single-order box-plan claim when D1 also counts dependent trigger writes. The order and revision guard still rejects a stale claim that changes zero rows.
 
-## Customer intelligence
+This compatibility release precedes the workspace migrations and provides a rollback point for them. It leaves the database schema, browser assets, booking rules and provider settings unchanged.
 
-- Compare two complete six-week periods of dispatched wholesale order values by account. Distinguish missing prices, no baseline and no orders.
-- Respect CRM switches. Open account records and assign tasks through the existing editor.
-- Add migration 117 for a partial date index on dispatched wholesale orders. Existing order records and customer settings remain unchanged.
+## Checks
 
-## Verification
-
-- Tested Admin access, task permissions, London clock changes, trend boundaries, query planning, package validation and refresh failures.
-- Exercised the new workflows on 320, 390, 768 and 1440 pixel viewports, including a packaged build. Ran TypeScript, migration, Admin, CRM, release and platform regression checks and a production dry run.
+The two-box dispatch regression passed locally with the new revision triggers. The protected publisher checks the application against the current production parent and verifies that its public tree is unchanged.
