@@ -15,33 +15,18 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/royal-mail-trigger-compat"
+BRANCH = "codex/shift-ready-rebuild"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-PREVIOUS = "87c6ec8da1d68080b99c8552eefa7b23bc6ad0d2"
-PREVIOUS_BASE = "d707ea666424327fb81174f0459a957bfe9de993"
-RELEASE_PR = 458
-RELEASE_URL = f"https://github.com/{TARGET}/pull/{RELEASE_PR}"
-EXPECTED = "c452539d21f718784976eab91949f1900c1de7d2"
-BASE = "9e32e04415389c442f8028a24de735ee5d62aaa9"
-EXPECTED_TREE = "4bea2f6b95b85efee9b6071d088e979280827b33"
-REQUIRE_UNCHANGED_PUBLIC = True
+EXPECTED = "cd1e8612c1fc4068cb3527c078ab7130eb71ae28"
+BASE = "6130a01feecf073238f714953a5878401230ec6a"
+EXPECTED_TREE = "4e6446b80b9de2cdaf3ef64664ed5500656c3fa3"
+TITLE = "Rebuild Strangers workspace performance and transactional order processing"
+REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
 EXPECTED_USER_ID = 292799750
 PR_URL = re.compile(rf"https://github\.com/{re.escape(TARGET)}/pull/([1-9][0-9]*)")
 PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isDraft,isCrossRepository,mergeCommit,autoMergeRequest"
 TEST_WORKFLOW = 398685429
-RETRY_PR = RELEASE_PR
-RETRY_URL = f"https://github.com/{TARGET}/pull/{RETRY_PR}"
-PROTECTED_RUN = 49776942128
-PROTECTED_RUN_PATH = f"repos/{TARGET}/actions/runs/{PROTECTED_RUN}"
-PROTECTED_RUN_URL = f"https://github.com/{TARGET}/actions/runs/{PROTECTED_RUN}"
-PROTECTED_JOBS = {
-    "shard 1 of 4": (153349902324, None),
-    "shard 2 of 4": (153349902453, None),
-    "shard 3 of 4": (153349902141, "Typecheck and API tests"),
-    "shard 4 of 4": (153349902441, None),
-    "test": (153359516325, "Every shard passed"),
-}
 ROOT = Path(__file__).resolve().parent
 
 PREFLIGHT_STAGES = (
@@ -179,6 +164,20 @@ def read_release_pr(url, *, env):
     return read_github_json(["gh", "pr", "view", url, "--repo", TARGET, "--json", PR_FIELDS], env=env)
 
 
+def existing_release_pr(*, env):
+    prs = read_github_json(
+        ["gh", "pr", "list", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+         "--state", "all", "--json", PR_FIELDS], env=env,
+    )
+    if len(prs) > 1:
+        raise RuntimeError("Multiple pull requests match the release branch.")
+    if not prs:
+        return None
+    pr = prs[0]
+    verify_release_pr(pr, state="MERGED" if pr["state"] == "MERGED" else "OPEN")
+    return pr
+
+
 def release_tests(env, pr_number, *, merged=False):
     runs = read_github_json(
         ["gh", "api", f"repos/{TARGET}/actions/runs?head_sha={EXPECTED}&event=pull_request&per_page=100"], env=env,
@@ -193,135 +192,6 @@ def release_tests(env, pr_number, *, merged=False):
                    and ({pr["number"] for pr in run.get("pull_requests") or []} == {pr_number}
                         or (merged and not run.get("pull_requests")))),
                   key=lambda run: run["id"], reverse=True)
-
-
-PUBLISHER = "georgefarrowgreen1/strangers"
-PREFLIGHT_COMMIT = "66cc5d2fcce717fef4cc5005129b0dcae21fbb41"
-PREFLIGHT_TREE = "a2de2fa31b686fb91e5336249139bf7e55a01780"
-PREFLIGHT_RUN = 49769919026
-PREFLIGHT_SUITE = 134529373404
-PREFLIGHT_CHECK = 153330833965
-PREFLIGHT_FILES = (
-    ".github/workflows/publish-wholesale.yml",
-    "release-preflight.sh",
-    "production-audit-live-check.mjs",
-    "wholesale-staff-integration.bundle",
-)
-
-
-def publisher_record(path):
-    # These records are public. A shallow checkout and the existing workflow
-    # permissions suffice. No application credentials go to the publisher API.
-    request = urllib.request.Request(f"https://api.github.com/repos/{PUBLISHER}/{path}",
-                                     headers={"Accept": "application/vnd.github+json"})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                return json.load(response)
-        except urllib.error.HTTPError as error:
-            if attempt == 2 or error.code not in (502, 503, 504):
-                raise
-            time.sleep(3 * (attempt + 1))
-
-
-def verify_previous_preflight():
-    # The pinned publisher can report this exact failure only after its isolated
-    # preflight completed and it advanced this PR to the reviewed revision.
-    run = publisher_record(f"actions/runs/{PREFLIGHT_RUN}")
-    expected = {
-        "id": PREFLIGHT_RUN, "workflow_id": 412287913, "check_suite_id": PREFLIGHT_SUITE,
-        "event": "push", "name": "Publish Strangers updates", "path": ".github/workflows/publish-wholesale.yml",
-        "head_branch": "codex/strangers-wholesale-publisher", "head_sha": PREFLIGHT_COMMIT,
-        "run_attempt": 2, "status": "completed", "conclusion": "failure",
-    }
-    if (any(run.get(key) != value for key, value in expected.items())
-            or any((run.get(field) or {}).get("full_name") != PUBLISHER for field in ("repository", "head_repository"))):
-        raise RuntimeError("The reviewed publisher run or attempt did not match.")
-    check = publisher_record(f"check-runs/{PREFLIGHT_CHECK}")
-    if (check["id"] != PREFLIGHT_CHECK or check["head_sha"] != PREFLIGHT_COMMIT
-            or check["check_suite"]["id"] != PREFLIGHT_SUITE or check["app"]["id"] != 15368
-            or check["name"] != "Strangers deployment publisher" or check["status"] != "completed"
-            or check["conclusion"] != "failure" or check["output"]["title"] != "Publication stopped"
-            or check["output"]["summary"] != f"Tests concluded failure; the PR has been left for review: {RETRY_URL}"):
-        raise RuntimeError("The previous publisher did not stop at this PR's protected Tests gate.")
-    commit = publisher_record(f"git/commits/{PREFLIGHT_COMMIT}")
-    tree = publisher_record(f"git/trees/{PREFLIGHT_TREE}?recursive=1")
-    if (commit["sha"] != PREFLIGHT_COMMIT or commit["tree"]["sha"] != PREFLIGHT_TREE
-            or tree["sha"] != PREFLIGHT_TREE or tree["truncated"]):
-        raise RuntimeError("The reviewed publisher tree could not be verified.")
-    files = {item["path"]: item["sha"] for item in tree["tree"] if item["type"] == "blob" and item["mode"] == "100644"}
-    if files.get("publish.py") != "f05f0c05c142169db0806a68538aa2f2925aa0b7":
-        raise RuntimeError("The reviewed publisher program did not match.")
-    for name in PREFLIGHT_FILES:
-        contents = (ROOT / name).read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(contents)).encode() + b"\x00" + contents).hexdigest()
-        if files.get(name) != digest:
-            raise RuntimeError(f"The checked preflight input changed: {name}")
-
-
-def verify_retry_pr(env):
-    pr = read_github_json(["gh", "api", f"repos/{TARGET}/pulls/{RETRY_PR}"], env=env)
-    if (pr["number"] != RETRY_PR or pr["state"] != "open" or pr["draft"]
-            or any(pr[side]["repo"]["full_name"] != TARGET or pr[side]["ref"] != ref or pr[side]["sha"] != sha
-                   for side, ref, sha in (("head", BRANCH, EXPECTED), ("base", "main", BASE)))):
-        raise RuntimeError("The protected pull request no longer matches the reviewed head and base.")
-
-
-def reviewed_tests(env, *, merged=False):
-    runs = release_tests(env, RETRY_PR, merged=merged)
-    if not runs or runs[0]["id"] != PROTECTED_RUN or runs[0]["workflow_id"] != TEST_WORKFLOW:
-        raise RuntimeError("The latest protected pull request Tests run did not match the reviewed retry.")
-    run = read_github_json(["gh", "api", PROTECTED_RUN_PATH], env=env)
-    actual_prs = {pr["number"] for pr in run.get("pull_requests") or []}
-    if ((run["id"], run["workflow_id"], run["name"], run["path"], run["event"], run["head_branch"], run["head_sha"]) != (
-            PROTECTED_RUN, TEST_WORKFLOW, "Tests", ".github/workflows/test.yml", "pull_request", BRANCH, EXPECTED)
-            or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))
-            or (actual_prs != {RETRY_PR} and not (merged and not actual_prs))):
-        raise RuntimeError("The Tests run did not match the reviewed workflow and revision.")
-    if run["run_attempt"] not in (1, 2):
-        raise RuntimeError("An unexpected protected Tests attempt was started.")
-    return run
-
-
-def verify_failed_attempt(run, env):
-    if run["run_attempt"] == 1 and (run["status"], run["conclusion"]) != ("completed", "failure"):
-        raise RuntimeError("The reviewed first Tests attempt is not a completed failure.")
-    jobs = read_github_json(["gh", "api", PROTECTED_RUN_PATH + "/attempts/1/jobs?per_page=100"], env=env)["jobs"]
-    expected = {name: (job_id, "failure" if failed_step else "success", (failed_step,) if failed_step else ())
-                for name, (job_id, failed_step) in PROTECTED_JOBS.items()}
-    observed = {job["name"]: (job["id"], job["conclusion"],
-                              tuple(step["name"] for step in job["steps"] if step["conclusion"] == "failure"))
-                for job in jobs}
-    if (len(jobs) != len(expected) or observed != expected
-            or any((job["status"], job["run_id"], job["run_attempt"], job["head_sha"])
-                   != ("completed", PROTECTED_RUN, 1, EXPECTED) for job in jobs)):
-        raise RuntimeError("The completed jobs did not match the reviewed isolated Tests failure.")
-
-
-def retry_failed_jobs(*, env, progress, source, pr):
-    run = reviewed_tests(env)
-    verify_failed_attempt(run, env)
-    verify_base(env=env, cwd=source)
-    verify_retry_pr(env)
-    run = reviewed_tests(env)
-    if run["run_attempt"] == 1 and (run["status"], run["conclusion"]) != ("completed", "failure"):
-        raise RuntimeError("The reviewed first Tests attempt is not a completed failure.")
-    use_saved_merge_identity(pr, RETRY_URL, env)
-    if run["run_attempt"] == 2:
-        return
-    progress.update("Retrying reviewed failed Tests jobs",
-                    f"Retrying shard 3 and its aggregate on `{EXPECTED}`.", url=PROTECTED_RUN_URL)
-    try:
-        command(["gh", "api", "--method", "POST", PROTECTED_RUN_PATH + "/rerun-failed-jobs"], env=env)
-    except RuntimeError:
-        if reviewed_tests(env)["run_attempt"] == 2:
-            return
-        raise
-    for _ in range(12):
-        if reviewed_tests(env)["run_attempt"] == 2:
-            return
-        time.sleep(5)
-    raise RuntimeError(f"GitHub accepted a retry but has yet to report the new attempt: {PROTECTED_RUN_URL}")
 
 
 class Progress:
@@ -433,10 +303,11 @@ def release_label(commit, sha):
 def verify_live_release(sha, url, progress, work, env):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise RuntimeError("Unexpected production revision.")
-    if url != RETRY_URL:
+    match = PR_URL.fullmatch(url)
+    if not match:
         raise RuntimeError("Unexpected production pull request URL.")
-    run = reviewed_tests(env, merged=True)
-    if (run["run_attempt"], run["status"], run["conclusion"]) != (2, "completed", "success"):
+    runs = release_tests(env, int(match[1]), merged=True)
+    if not runs or runs[0]["status"] != "completed" or runs[0]["conclusion"] != "success":
         raise RuntimeError("The exact protected pull request Tests run did not report success.")
     commit = read_github_json(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env)
     if commit["tree"]["sha"] != EXPECTED_TREE or [parent["sha"] for parent in commit["parents"]] != [BASE]:
@@ -476,26 +347,19 @@ def verify_live_release(sha, url, progress, work, env):
 
 
 def publish(env, progress, work):
-    ancestry = (EXPECTED, PREVIOUS, BASE, PREVIOUS_BASE)
-    if len(set(ancestry)) != len(ancestry) or not all(
-        re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (*ancestry, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)
-    ):
-        raise RuntimeError("The app commits, production base, tree and smoke blob must be pinned before publication.")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in (EXPECTED, BASE, EXPECTED_TREE, EXPECTED_SMOKE_BLOB)):
+        raise RuntimeError("The app commit, production base, tree and smoke blob must be pinned before publication.")
     progress.update("Verifying source", f"Authorised. Verifying the tested commit `{EXPECTED}`.")
-    url = RETRY_URL
 
-    def finished(pr):
-        if pr["state"] == "MERGED":
-            verify_release_pr(pr, state="MERGED", url=url)
-            verify_live_release(pr["mergeCommit"]["oid"], url, progress, work, env)
-            return True
-        verify_release_pr(pr, url=url)
-        return False
+    def verify_if_merged(pr):
+        if pr is None or pr["state"] != "MERGED":
+            return False
+        url = verify_release_pr(pr, state="MERGED")
+        verify_live_release(pr["mergeCommit"]["oid"], url, progress, work, env)
+        return True
 
-    if finished(read_release_pr(url, env=env)):
+    if verify_if_merged(existing_release_pr(env=env)):
         return
-    verify_retry_pr(env)
-    verify_failed_attempt(reviewed_tests(env), env)
     source = work / "StrangersRepo"
     command(["git", "clone", "--no-checkout", f"https://github.com/{TARGET}.git", str(source)], env=env)
     bundle = str(ROOT / "wholesale-staff-integration.bundle")
@@ -507,12 +371,9 @@ def publish(env, progress, work):
     tree = command(["git", "rev-parse", EXPECTED + "^{tree}"], env=env, cwd=source)
     if tree != EXPECTED_TREE:
         raise RuntimeError("Source tree verification failed; no branch was pushed.")
-    # PR 457 advanced main after the first review. Require the exact merge
-    # of that release and our tested branch, both from the pinned original base.
-    for commit, parent_list in ((EXPECTED, [PREVIOUS, BASE]), (PREVIOUS, [PREVIOUS_BASE]), (BASE, [PREVIOUS_BASE])):
-        parents = command(["git", "rev-list", "--parents", "-n", "1", commit], env=env, cwd=source)
-        if parents.split() != [commit, *parent_list]:
-            raise RuntimeError(f"The reviewed parents of {commit} did not match; no branch was pushed.")
+    parents = command(["git", "rev-list", "--parents", "-n", "1", EXPECTED], env=env, cwd=source)
+    if parents.split() != [EXPECTED, BASE]:
+        raise RuntimeError("The reviewed production base is not the sole parent of the source commit; no branch was pushed.")
     if REQUIRE_UNCHANGED_PUBLIC:
         candidate_public = command(["git", "rev-parse", f"{EXPECTED}:public"], env=env, cwd=source)
         base_public = command(["git", "rev-parse", f"{BASE}:public"], env=env, cwd=source)
@@ -522,38 +383,87 @@ def publish(env, progress, work):
     smoke_blob = command(["git", "rev-parse", EXPECTED + ":scripts/production-smoke.mjs"], env=env, cwd=source)
     if smoke_blob != EXPECTED_SMOKE_BLOB:
         raise RuntimeError("Source smoke script blob verification failed; no branch was pushed.")
-    progress.update("Verifying the completed preflight", f"Checking the prior protected publisher run and inputs for `{EXPECTED}`.")
-    verify_previous_preflight()
-    progress.update("Previous preflight verified",
-                    f"Confirmed the identical source bundle, workflow, preflight and asset audit for `{EXPECTED}`.",
-                    url=f"https://github.com/{PUBLISHER}/actions/runs/{PREFLIGHT_RUN}")
-    pr = read_release_pr(url, env=env)
-    if finished(pr):
+    # Mount the source archive and preflight scripts. Repository credentials stay on the host.
+    progress.update("Testing the reviewed release",
+                    "Running Admin reliability, customer intelligence, migration and workspace regressions, platform checks, route and asset checks, TypeScript and the Wrangler deployment dry run.")
+    archive = work / "reviewed-source.tar"
+    base_assets = work / "base-assets.tar"
+    command(["git", "archive", "--format=tar", "--output", str(archive), EXPECTED], env=env, cwd=source)
+    command(["git", "archive", "--format=tar", "--output", str(base_assets), BASE, "--", "public"], env=env, cwd=source)
+    runner = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR") if key in os.environ}
+    preflight = ROOT / "release-preflight.sh"
+    release_check = ROOT / "production-audit-live-check.mjs"
+    identical_assets = ["--env", "REQUIRE_IDENTICAL_ASSETS=1"] if REQUIRE_UNCHANGED_PUBLIC else []
+    command([
+        "docker", "run", "--rm", "--init", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--shm-size=1g", "--mount", f"type=bind,source={archive},target=/tmp/source.tar,readonly",
+        "--mount", f"type=bind,source={base_assets},target=/tmp/base-assets.tar,readonly",
+        "--mount", f"type=bind,source={preflight},target=/tmp/release-preflight.sh,readonly",
+        "--mount", f"type=bind,source={release_check},target=/tmp/production-audit-live-check.mjs,readonly",
+        "--env", "CI=1", "--env", f"WORKERS_CI_COMMIT_SHA={EXPECTED}", *identical_assets,
+        "mcr.microsoft.com/playwright:v1.63.0-noble",
+        "bash", "/tmp/release-preflight.sh",
+    ], env=runner, preflight_tests=True, preflight_progress=progress)
+    progress.update("Reviewed release preflight passed",
+                    "Admin reliability, customer intelligence, migrations, Payment Hub, platform, Royal Mail, CRM, Consumer Preview, Rota, payroll, Admin and Staff tests passed alongside the Worker build, route and asset checks, TypeScript and smoke tests. GitHub will now run the protected Tests workflow.")
+    review = existing_release_pr(env=env)
+    if verify_if_merged(review):
         return
     verify_base(env=env, cwd=source)
     existing = command(["git", "ls-remote", "--heads", "origin", BRANCH], env=env, cwd=source)
-    if verify_destination(existing) is None:
-        raise RuntimeError("The open pull request branch was not found.")
-    retry_failed_jobs(env=env, progress=progress, source=source, pr=pr)
-    progress.update(f"Protected PR #{RETRY_PR} verified; waiting for Tests",
-                    f"[{url}]({url})\n\nWaiting for the protected Tests retry on the reviewed head before squash merge.", url=url)
+    head = verify_destination(existing)
+    if head is None:
+        if review:
+            raise RuntimeError("The open pull request branch was not found; refusing to publish.")
+        command(
+            ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+             "push", f"--force-with-lease={BUNDLE_REF}:", "origin", f"{BUNDLE_REF}:{BUNDLE_REF}"],
+            env=env, cwd=source,
+        )
+        review = existing_release_pr(env=env)
+        if verify_if_merged(review):
+            return
+        verify_base(env=env, cwd=source)
+    if review:
+        url = review["url"]
+    else:
+        url = command(
+            ["gh", "pr", "create", "--repo", TARGET, "--head", BRANCH, "--base", "main",
+             "--title", TITLE, "--body-file", str(ROOT / "pull-request.txt")], env=env,
+        ).splitlines()[-1]
+    pr = read_release_pr(url, env=env)
+    verify_release_pr(pr, state="MERGED" if pr["state"] == "MERGED" else "OPEN", url=url)
+    if verify_if_merged(pr):
+        return
+    pr_number = int(url.rsplit("/", 1)[1])
+    progress.update(f"PR #{pr_number} published; waiting for Tests",
+                    f"[{url}]({url})\n\nWaiting for protected Tests on the reviewed head before squash merge.", url=url)
     print(f"Pull request: {url}", flush=True)
     # Allow the required Tests job its 30-minute budget and time for GitHub to report the result.
     deadline = time.monotonic() + 2220
     merge_busy_since = None
 
+    def finished(pr):
+        if pr["headRefOid"] != EXPECTED:
+            raise RuntimeError("The PR head changed; no merge was requested by this publisher.")
+        if pr["state"] == "MERGED":
+            verify_release_pr(pr, state="MERGED", url=url)
+            return verify_if_merged(pr)
+        verify_release_pr(pr, url=url)
+        return False
+
     while time.monotonic() < deadline:
         pr = read_release_pr(url, env=env)
         if finished(pr):
             return
-        run = reviewed_tests(env)
-        if run["run_attempt"] == 2 and run["status"] == "completed":
-            if run["conclusion"] != "success":
+        use_saved_merge_identity(pr, url, env)
+        tests = release_tests(env, pr_number)
+        if tests and tests[0]["status"] == "completed":
+            if tests[0]["conclusion"] != "success":
+                run = tests[0]
                 raise RuntimeError(f"Tests concluded {run['conclusion']}; the PR has been left for review: {url}")
             try:
                 verify_base(env=env, cwd=source)
-                verify_retry_pr(env)
-                use_saved_merge_identity(pr, url, env)
                 command(
                     ["gh", "pr", "merge", url, "--repo", TARGET, "--squash", "--delete-branch",
                      "--match-head-commit", EXPECTED], env=env,
@@ -572,7 +482,7 @@ def publish(env, progress, work):
                 if time.monotonic() - merge_busy_since >= 60:
                     raise
         time.sleep(10)
-    progress.update("PR ready; retry checks still running", f"[{url}]({url})\n\nProtected Tests are still pending for the reviewed retry.", conclusion="neutral", url=url)
+    progress.update("PR ready; checks still running", f"[{url}]({url})\n\nThe PR remains open. The target repository's existing auto-merge workflow can squash it after its required checks pass.", conclusion="neutral", url=url)
 
 
 def main():
