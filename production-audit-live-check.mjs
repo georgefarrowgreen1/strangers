@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '34562af75d343a20cfe6';
+const current = '06abf7f2f188c5baf3e5';
 const retained = '2c75da42d9a32c22a22d';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -643,7 +643,7 @@ const reviewed = [
     retainedDigest: '71ae8f862c592e409dcb2c03303664f4c85a2b40153e9549e3bbeb96d61986c4',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: 'be8512740d6bbefa4f057f95d3b34489c15fb7aec8e01eaeb892dad01a325b5e',
+    currentDigest: 'dd0e6cb6a799b6645812f3a4e9a170191ef0072a1166239b42150bab9e061b1c',
     currentRawDigest: 'f64603478d4ec6baa5058361fa2a7f8d11e89122e94284fc6d0d772d6a7426da',
     currentGraphLink: 'be8e47373c5cc47f7b17',
     currentGraphDigest: '2beed3645d2b0d639b3c6f71e2ed714f630afc2f0b1788ae5250fa777f0b0ec5',
@@ -943,7 +943,7 @@ const reviewed = [
     retainedGraphDigest: '0e9cc487bbf8cdeb2550aec69378e6a8e3ddcb3d3918daeb073fd5fec1b7208b',
   },
   { origin: admin, path: '/admin/royal-mail-checks.js',
-    currentDigest: '75ea10486d29ef81928e72d41b4e098dfac8c2707035262a3d5847e8684d10aa',
+    currentDigest: '9083c52ebd4b9e8f54d457b0ed20ae570909deecba45f836753ba1f5538271db',
     currentRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
     currentGraphLink: 'be8e47373c5cc47f7b17',
     currentGraphDigest: '13e6d1f74bbd6f9044828bb295214373306c18b0bb2abb92c7651226e93a8e4a',
@@ -953,8 +953,8 @@ const reviewed = [
     retainedGraphDigest: 'e71e60ab2c5528d70de5c68c97aae16ccd1e57b050c00b231c806d73848c7a43',
   },
   { origin: staff, path: '/claude-shim.js',
-    currentLink: '3a73700dfd76692cdeb0',
-    currentDigest: 'a31a7aacb8bdd9b609c2282d0e0a3f7f4b36e997ed0af461b9a788b9ac3e5715',
+    currentLink: 'b601abd51e77c4df9d0a',
+    currentDigest: 'b956e7df84f91ef3cfe0809ff4a5dceba73da4ddb5117d5cfa250e944eb6b6c1',
     retainedLink: '3a73700dfd76692cdeb0',
     retainedDigest: 'a31a7aacb8bdd9b609c2282d0e0a3f7f4b36e997ed0af461b9a788b9ac3e5715',
   },

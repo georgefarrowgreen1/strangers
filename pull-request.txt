@@ -4,6 +4,7 @@
 - Add per-admin shortcuts to Today and Search. Keep navigation and print controls available during long tasks and background updates.
 - Improve Settings, Insights, People, customer follow-ups, Payment Hub, Wholesale and consumer administration on desktop and mobile.
 - Improve workspace reads, session checks on return, scheduled work, performance measurements and recovery rehearsals.
+- Restore the latest confirmed day or week note when discarding a subsequent edit. Cover delayed diary refreshes on phones and desktops.
 
 ## Rollout
 

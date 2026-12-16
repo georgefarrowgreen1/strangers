@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/roasting-admin-workspaces"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "c07d041a873a93c79384bcb3fbbb73d533bbfb49"
+EXPECTED = "d637e793b2fc698b5e5e82de28e7d2f338985288"
 BASE = "7660e9fb5a7509179c141ce4e049ed9eca04a4f3"
-EXPECTED_TREE = "4a16796c1cfbdafe3d697a340f352a72c4e4289f"
+EXPECTED_TREE = "fcafe2a89b6d9a7c417c1e61aee38ce29d6909a2"
 TITLE = "Launch Roasting Hub and refine Admin workflows, search and shift reliability"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
