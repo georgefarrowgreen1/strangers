@@ -59,7 +59,7 @@ node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-
   test/quickbooks-payment-import.test.mjs test/wholesale-payment-link-search.test.mjs \
   test/quickbooks-allocation-shadow.test.mjs test/quickbooks-audit-fixes.test.mjs \
   test/quickbooks-history-routing.test.mjs test/quickbooks-history-scheduler.test.mjs \
-  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search*.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
+  test/quickbooks-history-feed.test.mjs test/crm-account-billing.test.mjs test/admin-search-{commerce,core,finance}.test.mjs test/site-assets.test.mjs test/consumer-editor-ssr.test.mjs \
   test/checkout-diagnostics.test.mjs test/request-lifetime.test.mjs test/admin-overview.test.mjs
 stage crm-services
 node --experimental-strip-types --no-warnings=ExperimentalWarning --test --test-concurrency=2 test/admin-insight-boundaries.test.mjs test/admin-reliability-intelligence.test.mjs
@@ -88,7 +88,7 @@ node --test --test-concurrency=2 \
   --test-name-pattern='^slow Trade Account opening respects newer views and drafts on (phone|desktop)$' \
   test/wholesale-customer-ui.e2e.test.mjs
 node --test --test-concurrency=2 \
-  test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
+  test/admin-search-navigation.e2e.test.mjs test/admin-activity-layout.e2e.test.mjs test/admin-settings.e2e.test.mjs test/workspace-controls.e2e.test.mjs \
   test/admin-hide-figures.e2e.test.mjs test/consumer-collection.e2e.test.mjs \
   test/consumer-editor-responsive.e2e.test.mjs test/consumer-storefront.e2e.test.mjs \
   test/consumer-shopping-preferences.e2e.test.mjs test/consumer-product-experience.e2e.test.mjs \

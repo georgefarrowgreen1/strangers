@@ -1,11 +1,9 @@
-## Admin 2.1
+## Admin 2.2
 
-Bring Payments into the Admin dashboard, improve customer billing, collections and payment matching, and refine the order alert settings, menus and Today notices for mobile and desktop.
+Bring the rota planner into Admin → People, consolidate customer tools, and share wholesale order entry between Admin and Staff. Improve search navigation, payment lookups, access checks and draft recovery. Refine mobile and desktop behaviour across the staff, trade and consumer sites.
 
-Customers → Insights now shows historical QuickBooks payments and coffee purchases. It keeps confirmed receipts, reviewed accounting lines and dispatched website orders separate. Customer totals require verified ownership. Incomplete coverage is labelled and the reports load on demand.
-
-The release also includes Admin 2.0.1 fixes, deployment diagnostics, balanced test groups and page size checks.
+Migration 125 adds two partial indexes for GBP receipt searches by customer name and payment reference. It does not change receipt amounts or allocations.
 
 ## Verification
 
-The historical insights checks cover incomplete syncs, customer scope, split payments, duplicate and internal sales, pack sizes, calendar years and privacy. TypeScript, 26 service checks, six browser checks and the six-hub performance budget test passed locally. The publisher verifies the reviewed package and retains previous browser assets through deployment.
+The local audit covered 203 API and 200 browser test files including reruns, 252 layout checks, a 150-user simulation and a 100,000-receipt search fixture. TypeScript and the production build passed. The protected publisher also checks the current package and retained assets, signed-out access, migrations and browser workflows.
