@@ -33,11 +33,11 @@ PROTECTED_RUN = 50081324411
 PROTECTED_RUN_PATH = f"repos/{TARGET}/actions/runs/{PROTECTED_RUN}"
 PROTECTED_RUN_URL = f"https://github.com/{TARGET}/actions/runs/{PROTECTED_RUN}"
 PROTECTED_JOBS = {
-    "shard 1 of 4": (154402576509, "Site test in a browser"),
-    "shard 2 of 4": (154402575999, None),
-    "shard 3 of 4": (154402576186, None),
-    "shard 4 of 4": (154402576329, "Site test in a browser"),
-    "test": (154417609340, "Every shard passed"),
+    "shard 1 of 4": (154418381050, None),
+    "shard 2 of 4": (154418383500, None),
+    "shard 3 of 4": (154418484922, None),
+    "shard 4 of 4": (154418381787, "Site test in a browser"),
+    "test": (154431070471, "Every shard passed"),
 }
 ROOT = Path(__file__).resolve().parent
 
@@ -275,15 +275,15 @@ def reviewed_tests(env, *, merged=False):
             or any((run.get(field) or {}).get("full_name") != TARGET for field in ("repository", "head_repository"))
             or (actual_prs != {RETRY_PR} and not (merged and not actual_prs))):
         raise RuntimeError("The Tests run did not match the reviewed workflow and revision.")
-    if run["run_attempt"] not in (1, 2):
+    if run["run_attempt"] not in (2, 3):
         raise RuntimeError("An unexpected protected Tests attempt was started.")
     return run
 
 
 def verify_failed_attempt(run, env):
-    if run["run_attempt"] == 1 and (run["status"], run["conclusion"]) != ("completed", "failure"):
-        raise RuntimeError("The reviewed first Tests attempt is not a completed failure.")
-    jobs = read_github_json(["gh", "api", PROTECTED_RUN_PATH + "/attempts/1/jobs?per_page=100"], env=env)["jobs"]
+    if run["run_attempt"] == 2 and (run["status"], run["conclusion"]) != ("completed", "failure"):
+        raise RuntimeError("The reviewed second Tests attempt is not a completed failure.")
+    jobs = read_github_json(["gh", "api", PROTECTED_RUN_PATH + "/attempts/2/jobs?per_page=100"], env=env)["jobs"]
     expected = {name: (job_id, "failure" if failed_step else "success", (failed_step,) if failed_step else ())
                 for name, (job_id, failed_step) in PROTECTED_JOBS.items()}
     observed = {job["name"]: (job["id"], job["conclusion"],
@@ -291,7 +291,7 @@ def verify_failed_attempt(run, env):
                 for job in jobs}
     if (len(jobs) != len(expected) or observed != expected
             or any((job["status"], job["run_id"], job["run_attempt"], job["head_sha"])
-                   != ("completed", PROTECTED_RUN, 1, EXPECTED) for job in jobs)):
+                   != ("completed", PROTECTED_RUN, 2, EXPECTED) for job in jobs)):
         raise RuntimeError("The completed jobs did not match the reviewed isolated Tests failure.")
 
 
@@ -301,21 +301,21 @@ def retry_failed_jobs(*, env, progress, source, pr):
     verify_base(env=env, cwd=source)
     verify_retry_pr(env)
     run = reviewed_tests(env)
-    if run["run_attempt"] == 1 and (run["status"], run["conclusion"]) != ("completed", "failure"):
-        raise RuntimeError("The reviewed first Tests attempt is not a completed failure.")
+    if run["run_attempt"] == 2 and (run["status"], run["conclusion"]) != ("completed", "failure"):
+        raise RuntimeError("The reviewed second Tests attempt is not a completed failure.")
     use_saved_merge_identity(pr, RETRY_URL, env)
-    if run["run_attempt"] == 2:
+    if run["run_attempt"] == 3:
         return
     progress.update("Retrying reviewed failed Tests jobs",
-                    f"Retrying shards 1 and 4 and the aggregate check on `{EXPECTED}`.", url=PROTECTED_RUN_URL)
+                    f"Retrying shard 4 and the aggregate check on `{EXPECTED}`.", url=PROTECTED_RUN_URL)
     try:
         command(["gh", "api", "--method", "POST", PROTECTED_RUN_PATH + "/rerun-failed-jobs"], env=env)
     except RuntimeError:
-        if reviewed_tests(env)["run_attempt"] == 2:
+        if reviewed_tests(env)["run_attempt"] == 3:
             return
         raise
     for _ in range(12):
-        if reviewed_tests(env)["run_attempt"] == 2:
+        if reviewed_tests(env)["run_attempt"] == 3:
             return
         time.sleep(5)
     raise RuntimeError(f"GitHub accepted a retry but has yet to report the new attempt: {PROTECTED_RUN_URL}")
@@ -433,7 +433,7 @@ def verify_live_release(sha, url, progress, work, env):
     if url != RETRY_URL:
         raise RuntimeError("Unexpected production pull request URL.")
     run = reviewed_tests(env, merged=True)
-    if (run["run_attempt"], run["status"], run["conclusion"]) != (2, "completed", "success"):
+    if (run["run_attempt"], run["status"], run["conclusion"]) != (3, "completed", "success"):
         raise RuntimeError("The exact protected pull request Tests run did not report success.")
     commit = read_github_json(["gh", "api", f"repos/{TARGET}/git/commits/{sha}"], env=env)
     if commit["tree"]["sha"] != EXPECTED_TREE or [parent["sha"] for parent in commit["parents"]] != [BASE]:
@@ -542,7 +542,7 @@ def publish(env, progress, work):
         if finished(pr):
             return
         run = reviewed_tests(env)
-        if run["run_attempt"] == 2 and run["status"] == "completed":
+        if run["run_attempt"] == 3 and run["status"] == "completed":
             if run["conclusion"] != "success":
                 raise RuntimeError(f"Tests concluded {run['conclusion']}; the PR has been left for review: {url}")
             try:

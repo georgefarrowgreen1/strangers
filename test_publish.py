@@ -296,7 +296,7 @@ class PayloadTests(unittest.TestCase):
                               ("b" * 40, [{"sha": publish.BASE}])):
             commit = {"tree": {"sha": tree}, "parents": parents}
             with (self.subTest(commit=commit),
-                  patch.object(publish, "reviewed_tests", return_value={"run_attempt": 2, "status": "completed", "conclusion": "success"}),
+                  patch.object(publish, "reviewed_tests", return_value={"run_attempt": 3, "status": "completed", "conclusion": "success"}),
                   patch.object(publish, "command", return_value=json.dumps(commit)),
                   patch.object(publish.urllib.request, "urlopen") as fetch):
                 with self.assertRaisesRegex(RuntimeError, "reviewed tree and squash parent"):
@@ -353,7 +353,7 @@ class PayloadTests(unittest.TestCase):
               patch.object(publish, "verify_base"), patch.object(publish, "verify_retry_pr"),
               patch.object(publish.time, "sleep"), patch.object(publish, "verify_live_release") as live,
               patch.object(publish, "verify_failed_attempt"), patch.object(publish, "retry_failed_jobs") as retry,
-              patch.object(publish, "reviewed_tests", return_value={"run_attempt": 2, "status": "completed", "conclusion": conclusion})):
+              patch.object(publish, "reviewed_tests", return_value={"run_attempt": 3, "status": "completed", "conclusion": conclusion})):
             progress, work = Progress(), Path("/temporary/release")
             if failure is None:
                 publish.publish({}, progress, work)
@@ -536,17 +536,17 @@ class RetryTests(unittest.TestCase):
              "path": ".github/workflows/test.yml", "event": "pull_request", "head_branch": publish.BRANCH,
              "head_sha": publish.EXPECTED, "repository": {"full_name": publish.TARGET},
              "head_repository": {"full_name": publish.TARGET}, "pull_requests": [{"number": PR_NUMBER}],
-             "run_attempt": 1, "status": "completed", "conclusion": "failure"}
-    second = first | {"run_attempt": 2, "status": "in_progress", "conclusion": None}
+             "run_attempt": 2, "status": "completed", "conclusion": "failure"}
+    second = first | {"run_attempt": 3, "status": "in_progress", "conclusion": None}
     jobs = [{"name": name, "id": job_id, "status": "completed", "run_id": publish.PROTECTED_RUN,
-             "run_attempt": 1, "head_sha": publish.EXPECTED, "conclusion": "failure" if step else "success",
+             "run_attempt": 2, "head_sha": publish.EXPECTED, "conclusion": "failure" if step else "success",
              "steps": [{"name": step, "conclusion": "failure"}] if step else []}
             for name, (job_id, step) in publish.PROTECTED_JOBS.items()]
     pr = {"state": "OPEN", "headRefOid": publish.EXPECTED, "autoMergeRequest": None}
 
     def test_only_confirmed_failed_steps_are_pinned(self):
         self.assertEqual({name: step for name, (_, step) in publish.PROTECTED_JOBS.items() if step},
-                         {"shard 1 of 4": "Site test in a browser", "shard 4 of 4": "Site test in a browser", "test": "Every shard passed"})
+                         {"shard 4 of 4": "Site test in a browser", "test": "Every shard passed"})
         self.assertTrue(all(isinstance(job_id, int) and job_id > 0 for job_id, _ in publish.PROTECTED_JOBS.values()))
         self.assertEqual(len({job_id for job_id, _ in publish.PROTECTED_JOBS.values()}), 5)
 
@@ -570,7 +570,7 @@ class RetryTests(unittest.TestCase):
                          failure="not a completed failure")
 
     def test_retry_stops_if_the_jobs_differ_from_the_review(self):
-        for changed in ({"status": "in_progress"}, {"run_attempt": 2}, {"run_id": publish.PROTECTED_RUN + 1},
+        for changed in ({"status": "in_progress"}, {"run_attempt": 3}, {"run_id": publish.PROTECTED_RUN + 1},
                         {"head_sha": publish.BASE}, {"id": 1}, {"conclusion": "cancelled"},
                         {"steps": [{"name": "Unexpected step", "conclusion": "failure"}]}):
             with self.subTest(changed=changed):
@@ -604,7 +604,7 @@ class RetryTests(unittest.TestCase):
             if posts:
                 command.assert_called_once_with(["gh", "api", "--method", "POST",
                                                  publish.PROTECTED_RUN_PATH + "/rerun-failed-jobs"], env={})
-                read.assert_called_once_with(["gh", "api", publish.PROTECTED_RUN_PATH + "/attempts/1/jobs?per_page=100"], env={})
+                read.assert_called_once_with(["gh", "api", publish.PROTECTED_RUN_PATH + "/attempts/2/jobs?per_page=100"], env={})
 
     def test_changed_pr_head_or_base_stops_before_the_retry(self):
         pr = {"number": PR_NUMBER, "state": "open", "draft": False,
@@ -624,7 +624,7 @@ class RetryTests(unittest.TestCase):
         with patch.object(publish, "release_tests", return_value=[self.first]):
             with patch.object(publish, "read_github_json", return_value=self.first):
                 self.assertEqual(publish.reviewed_tests({}), self.first)
-            for changed in ({"run_attempt": 3}, {"workflow_id": 1}, {"id": publish.PROTECTED_RUN + 1},
+            for changed in ({"run_attempt": 4}, {"workflow_id": 1}, {"id": publish.PROTECTED_RUN + 1},
                             {"pull_requests": [{"number": PR_NUMBER + 1}]}, {"head_sha": publish.BASE},
                             {"repository": {"full_name": "another/repository"}}):
                 with self.subTest(changed=changed), patch.object(publish, "read_github_json", return_value=self.first | changed):
@@ -695,7 +695,7 @@ class LiveVersionTests(unittest.TestCase):
             summary = work / "summary"
             log = StringIO()
             with (patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary)),
-                  patch.object(publish, "reviewed_tests", return_value={"run_attempt": 2, "status": "completed", "conclusion": "success"}),
+                  patch.object(publish, "reviewed_tests", return_value={"run_attempt": 3, "status": "completed", "conclusion": "success"}),
                   patch.object(publish, "command", side_effect=execute),
                   patch.object(publish, "EXPECTED_SMOKE_BLOB", smoke_blob),
                   patch.object(publish.urllib.request, "urlopen", return_value=BytesIO(script)),
