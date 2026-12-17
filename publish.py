@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/admin-2-2"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "5efd02e3451c660c5058cb5b6a842af47182f6bf"
+EXPECTED = "32c6699854cdb3bec3235861beaf6ee702a1c342"
 BASE = "e3e5c4a89bd091f17e06d0198e81609a6ae2c1b3"
-EXPECTED_TREE = "14470a44bda7741b864d83506fa3736aeae7f187"
+EXPECTED_TREE = "befa081d7cf055e117d29fa34933cb2c09ce54b3"
 TITLE = "Release Admin 2.2 with unified People, customer, order and payment workflows"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
