@@ -1,9 +1,9 @@
 ## Changes
-- Simplify Admin search to one box, four quick searches and a short hub list, with a full directory and action finder.
-- Put site, category, dates, status, amount ranges and reference shortcuts in one panel. Preserve filters and selection when returning to search.
-- Search customer aliases, invoice and receipt references, order history, shifts and Roastery records. Keep permissions, figure privacy and source-specific retries intact.
+- Use the centred Strangers mark and a shared layout on wholesale invoices, account statements and shop receipts.
+- Preserve original invoices alongside current copies with verified payments, part-paid balances, separate cash receipts and credit and refund evidence. Keep account documents behind ownership and finance checks.
+- Hold cancelled orders for finance review and recheck before automatic exports and email. Show confirmed cancellations, full and partial refunds and net payments on shop receipts.
 
 ## Verification
-- 145 local checks across search, finance, orders, the rota, Admin and Roastery, including responsive layouts and draft recovery.
-- TypeScript, production browser build and checks of current and retained asset digests.
-- No storage migration or change to the deployment workflow.
+- Added coverage for payment evidence, customer isolation, cancellations, PDF output, accounting adjustments and responsive document controls.
+- Checked current and retained browser assets against the production parent.
+- No database migration, refund processing or change to branch protection.
