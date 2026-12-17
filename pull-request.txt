@@ -1,9 +1,9 @@
-## Changes
-- Use the centred Strangers mark and a shared layout on wholesale invoices, account statements and shop receipts.
-- Preserve original invoices alongside current copies with verified payments, part-paid balances, separate cash receipts and credit and refund evidence. Keep account documents behind ownership and finance checks.
-- Hold cancelled orders for finance review and recheck before automatic exports and email. Show confirmed cancellations, full and partial refunds and net payments on shop receipts.
+## Accounts and finance
+- Give wholesale buyers dated statements, verified history, transfer references and eligible hosted QuickBooks checkout. Show invoice questions and replies on their account.
+- Add opt-in reminders, account holds and limits, continuous reconciliation, collection forecasts and historical sales and coffee margin reporting.
+- Tie credit requests, verified adjustments, secure invoice links and statement access to the customer and invoice. Protect held balances across the buyer account and reminder flows.
+- Stabilise staff browser checks and release verification. Balance the test groups using prior run times without changing test coverage or concurrency.
 
-## Verification
-- Added coverage for payment evidence, customer isolation, cancellations, PDF output, accounting adjustments and responsive document controls.
-- Checked current and retained browser assets against the production parent.
-- No database migration, refund processing or change to branch protection.
+## Verification and rollout
+- Migration 126 is additive. Existing accounts start with no credit limits or automated reminders. Backups clear reminder approval.
+- Test customer data isolation, held balances, stale and duplicate operations, provider evidence, mobile and desktop controls and prior asset retention. No real payments, credit notes, refunds or messages are initiated by this release.
