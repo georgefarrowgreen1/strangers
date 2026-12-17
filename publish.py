@@ -17,9 +17,9 @@ import urllib.error
 TARGET = "strangerscoffee/StrangersRepo"
 BRANCH = "codex/finance-intelligence"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "f3a4023c59cbbcbb95e50210301949c7b664ecf9"
-BASE = "0ba6f9fe16a9d88e218e7577226f93cb586a6967"
-EXPECTED_TREE = "4d79ba96c0c48fcf92651d62c97b715f096b078b"
+EXPECTED = "3d1a3d01a5df416146c814a04f419d212fcdfe87"
+BASE = "61c56a4ccb73d3411e3a20e3d8b1f1227ac58dfd"
+EXPECTED_TREE = "f31b675ee82116196a42a107a76554bd06f22e75"
 TITLE = "Add wholesale accounts and finance controls, insights and reconciliation with release reliability improvements"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "bcd671b57ea7f916b4b37e2f3f585dc24a2b5f0b"
