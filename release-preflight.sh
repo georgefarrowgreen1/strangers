@@ -83,7 +83,7 @@ node --test --test-concurrency=2 \
 stage workspace-browser
 node --test --test-concurrency=1 test/platform-browser.lab.mjs \
   test/admin-retail-publication.e2e.test.mjs test/retail-publication.e2e.test.mjs
-node --test --test-concurrency=2 test/today.e2e.test.mjs
+node --test --test-concurrency=2 test/today.e2e.test.mjs test/diary-editors.e2e.test.mjs
 node --test --test-concurrency=2 \
   --test-name-pattern='^slow Trade Account opening respects newer views and drafts on (phone|desktop)$' \
   test/wholesale-customer-ui.e2e.test.mjs
