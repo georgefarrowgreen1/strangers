@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const current = '30e8f73cac109bf5ca16';
+const current = 'ad27892cb514cef21dec';
 const retained = '49522dbca9927a8084f1';
 const trade = 'https://strangerscoffee.trade';
 const staff = 'https://staffstrangerscoffee.com';
@@ -645,7 +645,7 @@ const reviewed = [
     retainedDigest: 'b035f63a824a796b8a1af88573cbde16d0685f173603b4b3e938e5b7eb8936a4',
   },
   { origin: admin, path: '/admin/wholesale-insights.js',
-    currentDigest: 'ed02ffb881ca4e001acf99a2a55fc2f7ca214b88589d36306aa6f8e0a02c980f',
+    currentDigest: '3b96ea140a85848cdf7b4662e05c2392cc026cdad5bfc90929d07f55dc442ea1',
     currentRawDigest: 'e3a5fa600545856374419375c70707c2e6afedbaa2c070aaf52099269b4e8149',
     currentGraphLink: '727d656d857a658ba1bb',
     currentGraphDigest: 'ae0b885ffd6ed121126be40ecfbbdf8b4f4736327d8822317e4af06ca71837be',
@@ -709,8 +709,8 @@ const reviewed = [
     retainedGraphDigest: '000fe7fa31a16af27b5eba81df5a66f258a4a4fe901afb59e619fad42af49da5',
   },
   { origin: admin, path: '/admin/admin.css',
-    currentLink: 'b451aead487069635347',
-    currentDigest: 'd4082aff43e335802f87c43a9f16311cceb0fd0569f00c9c1a450be49ff6f3dc',
+    currentLink: 'c3e847269d04848dafb6',
+    currentDigest: '9f61814a0919bcc3bd2d6167aba5283c19a515ae2ebb0a85ff4a3622914ba196',
     retainedLink: 'a62d4c8473f7c6a418c0',
     retainedDigest: '31718892950dd426a7137e62be7fe0cc91e07ca1c807639b8ec7cdef1e173ef7',
   },
@@ -753,8 +753,8 @@ const reviewed = [
     retainedGraphDigest: 'd0968270c306114474a16654b2cb524459ebdfd321e6c32525d0b759e246c78f',
   },
   { origin: admin, path: '/admin/wholesale-workspace.css',
-    currentLink: '6bdbd88a3d3af959737b',
-    currentDigest: 'efa28a0736a5fee19187b9a2c31f6e3abecaa612ec02260e9ff596eadfae1da7',
+    currentLink: '796d1b0438e1d1979c58',
+    currentDigest: 'd7a7be04c9573026497251fe809cc9ef424e02b222c0eef69b2a884788798193',
     retainedLink: '6bdbd88a3d3af959737b',
     retainedDigest: 'efa28a0736a5fee19187b9a2c31f6e3abecaa612ec02260e9ff596eadfae1da7',
   },
@@ -945,7 +945,7 @@ const reviewed = [
     retainedGraphDigest: 'f731eb4a82ff0e4fd92fd503a0da10769b26945a137f93c41e81a46c449391de',
   },
   { origin: admin, path: '/admin/royal-mail-checks.js',
-    currentDigest: '9ebe12e2265f96e2377956e4e5fba766315064c4719482b2c9d3a067fcd45ac6',
+    currentDigest: '27a80cd15a765915696eeed0fea948b0713f7449a365170ec8adf70cce84f5ed',
     currentRawDigest: 'a42d79957f39e00e1c3292bf335c94356cd4f193c0c2f258dc3b9b1869924bc2',
     currentGraphLink: '727d656d857a658ba1bb',
     currentGraphDigest: '1f8d62483899e233acfab411867d2c16038ba64db512a7433beca3cf0be5e0ec',
