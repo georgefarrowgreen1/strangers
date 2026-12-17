@@ -7,3 +7,5 @@ Migration 125 adds two partial indexes for GBP receipt searches by customer name
 ## Verification
 
 The local audit covered 203 API and 200 browser test files including reruns, 252 layout checks, a 150-user simulation and a 100,000-receipt search fixture. TypeScript and the production build passed. The protected publisher also checks the current package and retained assets, signed-out access, migrations and browser workflows.
+
+The first publisher run identified a missing DOM fixture for the billing directory. The corrected test also verifies that navigating within the directory preserves its results and reopening it requests current data. Both billing tests passed locally after this change.
