@@ -15,11 +15,11 @@ import urllib.error
 
 
 TARGET = "strangerscoffee/StrangersRepo"
-BRANCH = "codex/finance-documents-release"
+BRANCH = "codex/finance-documents-verified"
 BUNDLE_REF = f"refs/heads/{BRANCH}"
-EXPECTED = "916a776bb4a67f1c7afb5d23206730df23bcc9ed"
+EXPECTED = "61df2982ec89263b2b5cccaaf58f61bf952ee44b"
 BASE = "e98d633de58051abea3bc81e364164f42c465c26"
-EXPECTED_TREE = "f74fc537da927fa2f006e42aa07e73a816d340c2"
+EXPECTED_TREE = "522bbf7371a1fc184ad5129140d282103a2d389e"
 TITLE = "Release branded invoices, statements and verified payment and refund documents"
 REQUIRE_UNCHANGED_PUBLIC = False
 EXPECTED_SMOKE_BLOB = "d442fcb28e495b9cd5b7d41ae9e1e44d3315da1e"
