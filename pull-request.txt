@@ -1,13 +1,9 @@
-## Admin 2.2
-
-Bring the rota planner into Admin → People, consolidate customer tools, and share wholesale order entry between Admin and Staff. Improve search navigation, payment lookups, access checks and draft recovery. Refine mobile and desktop behaviour across the staff, trade and consumer sites.
-
-Migration 125 adds two partial indexes for GBP receipt searches by customer name and payment reference. It does not change receipt amounts or allocations.
+## Changes
+- Simplify Admin search to one box, four quick searches and a short hub list, with a full directory and action finder.
+- Put site, category, dates, status, amount ranges and reference shortcuts in one panel. Preserve filters and selection when returning to search.
+- Search customer aliases, invoice and receipt references, order history, shifts and Roastery records. Keep permissions, figure privacy and source-specific retries intact.
 
 ## Verification
-
-The local audit covered 203 API and 200 browser test files including reruns, 252 layout checks, a 150-user simulation and a 100,000-receipt search fixture. TypeScript and the production build passed. The protected publisher also checks the current package and retained assets, signed-out access, migrations and browser workflows.
-
-The first publisher run identified a missing DOM fixture for the billing directory. The corrected test also verifies that navigating within the directory preserves its results and reopening it requests current data. Both billing tests passed locally after this change.
-
-The workspace navigation check now waits for the destination section during same-document navigation. This prevents reading the previous ready heading before the next animation frame. The exact breadcrumb, parent hub and ready heading are still checked.
+- 145 local checks across search, finance, orders, the rota, Admin and Roastery, including responsive layouts and draft recovery.
+- TypeScript, production browser build and checks of current and retained asset digests.
+- No storage migration or change to the deployment workflow.
